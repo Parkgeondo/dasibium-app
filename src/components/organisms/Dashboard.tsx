@@ -44,7 +44,6 @@ export function ExpiryCard({
     <button type="button" className={styles.expiry} onClick={onClick}>
       <span className={styles.expiryTop}>
         <span className={styles.label}>{label}</span>
-        <AssetIcon name="expiry-dots" width={24} height={6} />
       </span>
       <span className={styles.name}>
         {unit} {name}
@@ -57,12 +56,15 @@ export function ExpiryCard({
 export function NoticeRow({
   icon,
   tinted = false,
+  sub,
   children,
   onClick,
 }: {
   icon: AssetIconName;
   /** 브랜드 틴트 박스를 두를지 */
   tinted?: boolean;
+  /** 누르면 어디로 가는지 — "대화 열기" 처럼 짧게 */
+  sub?: ReactNode;
   children: ReactNode;
   onClick?: () => void;
 }) {
@@ -76,7 +78,10 @@ export function NoticeRow({
         ) : (
           <AssetIcon name={icon} size={29} />
         )}
-        <p>{children}</p>
+        <p>
+          {children}
+          {sub && <span className={styles.noticeSub}>{sub}</span>}
+        </p>
       </span>
       <AssetIcon name="chevron-right" size={16} rotate={-90} />
     </button>

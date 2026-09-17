@@ -220,7 +220,7 @@ export default function TenantItemDetail() {
               setTimeout(() => navigate(-1), 700);
             }}
           >
-            저장하기
+            {verdict === 'raised' ? '이의 등록하기' : '확인했어요'}
           </Button>
         </CtaBar>
       }
@@ -362,7 +362,7 @@ export default function TenantItemDetail() {
                 </button>
               )}
 
-              <Field label="이의 사유" required variant="form">
+              <Field label="이의 사유" required>
                 {(id) => (
                   <Textarea
                     id={id}

@@ -89,17 +89,17 @@
   color: var(--text-disable);
 }
 .brand {
-  color: var(--brand-primary);
+  color: var(--text-brand);
 }
 .success {
-  color: var(--semantic-success);
+  color: var(--semantic-success-text);
 }
 .warning {
-  color: var(--semantic-warning);
+  color: var(--semantic-warning-text);
 }
 .error {
-  color: var(--semantic-error);
+  color: var(--semantic-error-text);
 }
 .info {
-  color: var(--semantic-info);
+  color: var(--semantic-info-text);
 }

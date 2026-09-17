@@ -27,16 +27,21 @@ export function InfoRow({
 }
 
 export function Avatar({ name }: { name: string }) {
-  return <span className={styles.avatar}>{name.slice(0, 1)}</span>;
+  return (
+    <span className={styles.avatar} aria-hidden="true">
+      {name.slice(0, 1)}
+    </span>
+  );
 }
 
 /** 진행 막대 — 마법사 단계, 점유율 등 */
-export function ProgressBar({ value }: { value: number }) {
+export function ProgressBar({ value, label }: { value: number; label?: string }) {
   const pct = Math.max(0, Math.min(100, value));
   return (
     <div
       className={styles.progress}
       role="progressbar"
+      aria-label={label}
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -80,21 +85,35 @@ export function PinMarker({
     .filter(Boolean)
     .join(' ');
   const style = { left: `${x}%`, top: `${y}%` };
-  if (!onClick) return <span className={cls} style={style}>{no}</span>;
+  if (!onClick)
+    return (
+      <span className={cls} style={style}>
+        {no}
+      </span>
+    );
   return (
-    <button type="button" className={cls} style={style} onClick={onClick} aria-label={`핀 ${no}`}>
+    <button
+      type="button"
+      className={cls}
+      style={style}
+      onClick={onClick}
+      aria-label={`핀 ${no}`}
+      aria-pressed={selected}
+    >
       {no}
     </button>
   );
 }
 
+/** 목업용 iOS 상태바. 실제 정보가 아니라 스크린리더엔 숨긴다. */
 export function StatusBar({ dark = false, solid = false }: { dark?: boolean; solid?: boolean }) {
   return (
     <div
       className={`${styles.statusBar} ${dark ? styles.statusBarDark : ''} ${solid ? styles.statusBarSolid : ''}`}
+      aria-hidden="true"
     >
       <span>9:41</span>
-      <span className={styles.statusIcons} aria-hidden="true">
+      <span className={styles.statusIcons}>
         <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor">
           <rect x="0" y="7" width="3" height="4" rx="1" />
           <rect x="4.5" y="5" width="3" height="6" rx="1" />
@@ -113,8 +132,8 @@ export function StatusBar({ dark = false, solid = false }: { dark?: boolean; sol
 
 export function Toast({ children }: { children: ReactNode }) {
   return (
-    <div className={styles.toast} role="status">
-      <span className={styles.toastCheck}>
+    <div className={styles.toast} role="status" aria-live="polite">
+      <span className={styles.toastCheck} aria-hidden="true">
         <Icon name="check" size={12} />
       </span>
       {children}
@@ -122,52 +141,7 @@ export function Toast({ children }: { children: ReactNode }) {
   );
 }
 
-export interface RadioOption<T extends string> {
-  value: T;
-  label: ReactNode;
-  /** 선택됐을 때 강조할 색 — Figma `889:2298` 파손 여부 토글처럼 옵션마다 의미색이 다를 때 준다 */
-  tone?: 'success' | 'warning';
-}
-
-/** 가로로 나란한 선택지 (파손 여부 / 청구 없음 같은 양자택일) — 한 테두리 안에 칸이 나뉜 세그먼트 컨트롤 */
-export function RadioRow<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: RadioOption<T>[];
-  value: T | null;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div className={styles.radioRow} role="radiogroup">
-      {options.map((o) => {
-        const on = value === o.value;
-        return (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            className={[
-              styles.radio,
-              on && styles.radioOn,
-              on && o.tone === 'success' && styles.radioSuccess,
-              on && o.tone === 'warning' && styles.radioWarning,
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            onClick={() => onChange(o.value)}
-          >
-            <span className={styles.radioDot} />
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
+/** 동의 항목 — 22px 체크박스 + 14 Regular. 행 전체가 44 이상의 탭 영역이다. */
 export function Checkbox({
   checked,
   onChange,
@@ -185,7 +159,7 @@ export function Checkbox({
       className={styles.checkRow}
       onClick={() => onChange(!checked)}
     >
-      <span className={`${styles.checkBox} ${checked ? styles.checkBoxOn : ''}`}>
+      <span className={`${styles.checkBox} ${checked ? styles.checkBoxOn : ''}`} aria-hidden="true">
         <Icon name="check" size={14} />
       </span>
       <span>{children}</span>

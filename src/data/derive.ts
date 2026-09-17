@@ -23,9 +23,10 @@ export function daysUntil(dot: string, today: string = TODAY): number | null {
 }
 
 /** 세입자 카드의 D-day 배지 문구. 지났거나 날짜가 없으면 배지를 안 단다 */
+/** 만료 30일 이내에만 D-day 를 띄운다 — 멀리 남은 계약까지 빨간 알약을 달면 위계가 사라진다 */
 export function ddayLabel(endDate: string): string | undefined {
   const d = daysUntil(endDate);
-  return d != null && d >= 0 ? `D-${d}` : undefined;
+  return d != null && d >= 0 && d <= 30 ? `D-${d}` : undefined;
 }
 
 /** 세입자 카드의 계약 한 줄 — "월세 85만원 · 2028.06.20 만료" */

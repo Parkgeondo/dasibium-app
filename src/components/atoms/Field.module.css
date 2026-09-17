@@ -1,99 +1,94 @@
-/* Figma `Input` 블록 — 라벨 16 SemiBold Primary, gap 6,
-   입력칸은 h44 · radius 12 · 보더 Border Tertiary · 14 Medium */
+/* Figma `Input`(946:209) Large 48 한 가지 (결정 3).
+   라벨 14 Medium Secondary · gap 8 · 입력칸 h48 · radius 12 · 보더 Border Tertiary.
+   입력 글자는 16 — iOS 가 16 미만 입력칸에 포커스하면 화면을 확대해 버려서. */
 
 .field {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 6px;
+  gap: var(--input-label-gap);
 }
 
 .label {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: var(--font-size-16);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-title);
-  color: var(--text-primary);
-}
-
-/* 추가/입력 폼용 변형 — 라벨 14 Regular(System Black), 입력칸 48, gap 10 */
-.form {
-  gap: 10px;
-}
-
-.form .label {
+  gap: var(--margin-4);
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
-  color: var(--system-black);
-}
-
-.form .input {
-  min-height: 48px;
+  color: var(--input-label);
 }
 
 .required {
-  color: var(--brand-primary);
+  color: var(--text-brand);
 }
 
 .input,
 .textarea {
   width: 100%;
-  padding: 8px 16px;
-  min-height: 44px;
-  border: 1px solid var(--border-tertiary);
-  border-radius: 12px;
+  min-height: var(--input-height);
+  padding: 0 var(--input-padding-x);
+  border: var(--stroke-1) solid var(--input-border);
+  border-radius: var(--input-radius);
   background: var(--bg-inverse);
-  color: var(--text-primary);
-  font-size: var(--font-size-14);
+  color: var(--input-text);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
 }
 
 .input::placeholder,
 .textarea::placeholder {
-  color: var(--text-disable);
+  color: var(--input-placeholder);
 }
 
+/* 포커스 — 테두리 색 + 바깥 틴트 링. outline 은 투명으로 남겨 강제 고대비 모드에서도 보이게 한다 */
 .input:focus,
 .textarea:focus {
-  outline: none;
-  border-color: var(--label-focus);
+  outline: var(--stroke-2) solid transparent;
+  border-color: var(--input-border-focus);
+  box-shadow: 0 0 0 3px var(--brand-quaternary);
 }
 
 .textarea {
   min-height: 96px;
-  padding: 12px 16px;
+  padding: var(--margin-12) var(--input-padding-x);
   font-weight: var(--font-weight-regular);
   resize: none;
 }
 
 .readonly {
+  display: flex;
+  align-items: center;
   width: 100%;
-  padding: 14px;
-  border-radius: var(--radius-input);
+  min-height: var(--input-height);
+  padding: 0 var(--input-padding-x);
+  border-radius: var(--input-radius);
   background: var(--bg-quaternary);
   color: var(--text-secondary);
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-16);
 }
 
 .help {
   font-size: var(--font-size-12);
+  line-height: var(--line-height-body);
   color: var(--text-tertiary);
 }
 
 .error {
   font-size: var(--font-size-12);
-  color: var(--semantic-error);
+  line-height: var(--line-height-body);
+  color: var(--semantic-error-text);
 }
 
 .invalid {
-  border-color: var(--semantic-error);
+  border-color: var(--input-border-error);
+}
+.invalid:focus {
+  border-color: var(--input-border-error);
+  box-shadow: 0 0 0 3px var(--tint-error);
 }
 
-/* 통화 입력 — 오른쪽에 "원" 이 붙는다 */
+/* 단위 붙는 입력 — 오른쪽에 "원"·"만원" */
 .affixWrap {
   position: relative;
   display: flex;
@@ -101,12 +96,12 @@
 }
 
 .affixWrap .input {
-  padding-right: 44px;
+  padding-right: var(--margin-56);
 }
 
 .affix {
   position: absolute;
-  right: 14px;
+  right: var(--input-padding-x);
   color: var(--text-tertiary);
   font-size: var(--font-size-14);
   pointer-events: none;

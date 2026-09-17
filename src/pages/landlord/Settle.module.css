@@ -12,7 +12,7 @@
   gap: 10px;
   width: 100%;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--card-radius);
   background: var(--border-primary);
 }
 
@@ -20,7 +20,7 @@
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
-  color: #828ead;
+  color: var(--text-tertiary);
 }
 
 .heroAmount {
@@ -112,9 +112,9 @@
   width: 343px;
   max-width: calc(100% - 32px);
   padding: 16px;
-  border: 1px solid #e0e9ef;
-  border-radius: 16px;
-  background: var(--bg-quaternary);
+  border: var(--stroke-1) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--bg-inverse);
 }
 
 .groupHead {
@@ -161,9 +161,18 @@
 .items {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 4px;
+  gap: 0;
+  padding-top: var(--margin-8);
   width: 100%;
+}
+
+/* 근거 한 줄은 카드가 아니라 행이다 — 배경·모서리를 지우고 얇은 선으로만 나눈다 */
+.items > * {
+  border-radius: 0;
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+  border-top: var(--stroke-1) solid var(--border-tertiary);
 }
 
 /* 정보 카드 — 흰 카드 radius 18 */
@@ -173,14 +182,14 @@
   align-items: flex-start;
   width: 100%;
   padding: 12px 20px 12px 14px;
-  border-radius: 18px;
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
 }
 
 .item img {
   width: 52px;
   height: 52px;
-  border-radius: 12px;
+  border-radius: var(--card-sm-radius);
   object-fit: cover;
   flex: 0 0 auto;
 }
@@ -203,13 +212,13 @@
 }
 
 .itemTitle b {
-  font-size: 14.5px;
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
 }
 
 .itemTitle span {
-  font-size: 13px;
+  font-size: var(--font-size-13);
   font-weight: var(--font-weight-regular);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -220,12 +229,12 @@
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
-  color: #6b7684;
+  color: var(--text-tertiary);
 }
 
 .itemDate {
-  font-size: 11.5px;
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-regular);
-  color: #8a94a2;
+  color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }

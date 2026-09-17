@@ -58,7 +58,12 @@ export default function TenantHome() {
         </button>
 
         <div className={styles.banner}>
-          <NoticeRow icon="notice-chat-tenant" tinted onClick={() => navigate('/tenant/chat')}>
+          <NoticeRow
+            icon="notice-chat-tenant"
+            tinted
+            sub="대화 열기"
+            onClick={() => navigate('/tenant/chat')}
+          >
             임대인이 이의 신청에 답변을 남겼어요
           </NoticeRow>
         </div>

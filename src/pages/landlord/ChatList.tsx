@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { AssetIcon } from '../../components/atoms/AssetIcon';
+import { EmptyState } from '../../components/molecules/EmptyState';
 import { NavBar } from '../../components/molecules/NavBar';
 import { TabBar } from '../../components/molecules/BottomBar';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
@@ -32,6 +33,14 @@ export default function ChatList() {
     >
       <div className={styles.block}>
         <h1 className={styles.title}>임차인 이의 {rows.length}건</h1>
+
+        {rows.length === 0 && (
+          <EmptyState
+            icon="tab-chat"
+            title="아직 임차인 이의가 없어요"
+            description="임차인이 입주 기록에 이의를 남기면 여기에 대화가 생겨요"
+          />
+        )}
 
         <div className={styles.list}>
           {rows.map((t) => (

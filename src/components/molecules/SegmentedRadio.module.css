@@ -1,14 +1,14 @@
-/* Figma `889:2298` — 흰 컨테이너 안에 두 칸을 나눠 고르는 선택기.
-   고른 칸만 옅은 배경 + 채운 원 + 굵은 글씨가 된다. */
+/* Figma `889:2298` Component 4 — 흰 컨테이너 안에 두 칸을 나눠 고르는 선택기.
+   고른 칸만 옅은 배경 + 채운 원 + 굵은 글씨가 된다. 칸 높이 44. */
 
 .wrap {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 6px;
-  border: 1px solid var(--border-secondary);
-  border-radius: 14px;
+  padding: var(--margin-6);
+  border: var(--stroke-1) solid var(--border-secondary);
+  border-radius: var(--card-sm-radius);
   background: var(--bg-inverse);
 }
 
@@ -16,22 +16,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--margin-8);
   flex: 1;
   min-width: 0;
-  padding: 10px;
-  border-radius: 8px;
+  min-height: var(--touch-target);
+  padding: var(--margin-10);
+  border-radius: var(--radius-8);
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--text-disable);
+  touch-action: manipulation;
 }
 
 /* 빈 원 */
 .mark {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
+  width: var(--margin-16);
+  height: var(--margin-16);
+  border-radius: var(--radius-9999);
   box-shadow: inset 0 0 0 1px var(--text-disable);
   flex: 0 0 auto;
 }
@@ -46,16 +48,16 @@
 }
 
 .toneWarning.on {
-  background: #fdfbec;
-  color: var(--semantic-warning);
+  background: var(--tint-warning);
+  color: var(--semantic-warning-text);
 }
 
 .toneBrand.on {
   background: var(--brand-quaternary);
-  color: var(--brand-primary);
+  color: var(--text-brand);
 }
 
 .toneSuccess.on {
   background: var(--tint-success);
-  color: var(--semantic-success);
+  color: var(--semantic-success-text);
 }

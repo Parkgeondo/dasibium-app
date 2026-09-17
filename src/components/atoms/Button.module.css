@@ -1,23 +1,26 @@
-/* Figma 버튼 컴포넌트 세트(Component 3/4) 기준.
-   Size = X Large 52 / Large 44 / Medium 36 / Small 28
-   Design = BG_Brand / Line_Gray / Line_Brand / Ghost */
+/* Figma 버튼 컴포넌트 세트 `Component 3`(466:315) 기준.
+   Size   = X Large 52 / Large 48 / Medium 44 / Small 38   → Component/Button/Height *
+   Design = BG_Brand / Gray / Line_Gray (+ dashed · ghost)
+   State  = Default / Press / Disabled / Loading. Hover·Focus 는 :focus-visible 링(global.css).
+   값은 전부 Component 층 토큰이다 — 숫자를 여기 직접 쓰지 않는다. */
 
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  border-radius: var(--radius-button);
+  gap: var(--margin-6);
+  padding: 0 var(--button-padding-x);
+  border-radius: var(--button-radius);
   font-family: var(--font-family);
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
   white-space: nowrap;
+  touch-action: manipulation;
   transition:
-    opacity 0.12s ease,
-    background-color 0.12s ease;
-}
-
-.button:active:not(:disabled) {
-  opacity: 0.72;
+    background-color 0.12s ease,
+    color 0.12s ease,
+    border-color 0.12s ease;
 }
 
 .button:disabled {
@@ -28,100 +31,90 @@
   width: 100%;
 }
 
-/* ── size ──
-   Figma `Component 3`(주 CTA) = padding 16 · radius 12 · 14 Bold */
+/* ── size ── */
+/* 주 CTA — 글자를 16(Title/T4_B) 으로 키워 오렌지 위 흰 글자의 가독을 보완한다 (결정 8) */
 .xl {
-  padding: 16px;
-  border-radius: 12px;
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-bold);
+  height: var(--button-height-xl);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
 }
-/* Figma `Component 4` — padding 12/16 · radius 10 · 14 Medium */
 .lg {
-  padding: 12px 16px;
-  border-radius: 10px;
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  height: var(--button-height-lg);
 }
-/* 타이틀 바 옆 보조 버튼 (공유 등) */
 .md {
-  height: 36px;
-  padding: 8.5px 16px;
-  border-radius: 8px;
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-bold);
+  height: var(--button-height-md);
 }
-
-/* 편집 / 초기화 같은 인라인 버튼 */
 .sm {
-  height: 32px;
-  padding: 8.5px 16px;
-  border-radius: 8px;
-  font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  height: var(--button-height-sm);
+  padding: 0 var(--margin-12);
 }
 
 /* ── design ── */
 .brand {
-  background: var(--brand-primary);
-  color: var(--text-quaternary);
+  background: var(--button-fill-brand);
+  color: var(--button-text-on-brand);
+}
+.brand:active:not(:disabled) {
+  background: var(--button-fill-brand-press);
 }
 .brand:disabled {
-  background: var(--bg-secondary);
-  color: var(--text-disable);
+  background: var(--button-fill-brand-disabled);
+  color: var(--button-text-disabled);
 }
 
-/* Figma `Component 4` 기본 — 흰 배경 + Label Color/Border(#8b96a4) 실선 */
-.lineGray {
-  background: var(--bg-inverse);
+.gray {
+  background: var(--button-fill-gray);
   color: var(--text-primary);
-  border: 1px solid var(--label-border);
 }
-/* Figma `Component 4` disabled — 테두리를 빼고 Label Gray(#f1f1f5) 로 채운다 */
-.lineGray:disabled {
-  background: var(--label-gray);
-  color: var(--text-disable);
-  border-color: transparent;
+.gray:active:not(:disabled) {
+  background: var(--button-fill-gray-press);
+}
+.gray:disabled {
+  color: var(--button-text-disabled);
 }
 
-/* 같은 버튼의 점선 변형 — "+ 항목추가" 처럼 새로 만드는 동작에 쓴다 */
+.lineGray,
 .dashed {
   background: var(--bg-inverse);
   color: var(--text-primary);
-  border: 1px dashed var(--label-border);
+  border: var(--stroke-1) solid var(--button-border-gray);
 }
-
-.lineBrand {
-  background: var(--bg-inverse);
-  color: var(--brand-primary);
-  box-shadow: inset 0 0 0 1px var(--brand-primary);
+.dashed {
+  border-style: dashed;
 }
-
-.tint {
-  background: var(--brand-quaternary);
-  color: var(--brand-primary);
+.lineGray:active:not(:disabled),
+.dashed:active:not(:disabled) {
+  background: var(--label-border-press);
+}
+.lineGray:disabled,
+.dashed:disabled {
+  background: var(--label-gray-disabled);
+  color: var(--button-text-disabled);
+  border-color: transparent;
 }
 
 .ghost {
   background: transparent;
   color: var(--text-secondary);
 }
-
-.dark {
-  background: var(--text-primary);
-  color: var(--text-quaternary);
+.ghost:active:not(:disabled) {
+  background: var(--label-gray-press);
+}
+.ghost:disabled {
+  color: var(--button-text-disabled);
 }
 
-/* 로딩 — Figma State=Loading 은 텍스트 없이 점 3개 */
+/* ── loading — Figma State=Loading 은 텍스트 없이 점 3개 ── */
 .spinner {
   display: inline-flex;
-  gap: 4px;
+  gap: var(--margin-4);
 }
 
 .spinner i {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-9999);
   background: currentColor;
   animation: button-dot 0.9s infinite ease-in-out;
 }

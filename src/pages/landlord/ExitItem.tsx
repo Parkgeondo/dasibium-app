@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/atoms/Button';
 import { Field, Input, Textarea } from '../../components/atoms/Field';
-import { RadioRow } from '../../components/atoms/Primitives';
+import { SegmentedRadio } from '../../components/molecules/SegmentedRadio';
 import { BottomSheet } from '../../components/molecules/BottomSheet';
 import { CtaBar } from '../../components/molecules/BottomBar';
 import { DashedAddCard } from '../../components/molecules/BuildingCard';
@@ -277,7 +277,7 @@ export default function ExitItem() {
           <div className={styles.panel}>
             <span className={styles.panelTitle}>파손 여부</span>
 
-            <RadioRow<DamageChoice>
+            <SegmentedRadio<DamageChoice>
               options={[
                 { value: 'no-charge', label: '청구 없음', tone: 'success' },
                 { value: 'damaged', label: '파손 확인', tone: 'warning' },
@@ -362,7 +362,7 @@ export default function ExitItem() {
                 </button>
               )}
 
-              <Field label="임대인 판단 사유" required variant="form">
+              <Field label="임대인 판단 사유" required>
                 {(id) => (
                   <Textarea
                     id={id}
@@ -373,7 +373,7 @@ export default function ExitItem() {
                 )}
               </Field>
 
-              <Field label="복구 가격" required variant="form">
+              <Field label="복구 가격" required>
                 {(id) => (
                   <Input
                     id={id}

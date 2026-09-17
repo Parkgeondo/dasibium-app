@@ -1,0 +1,48 @@
+/* 빈 상태 — 가운데 정렬, 제목 16 SemiBold, 설명 14 Regular Tertiary, 버튼 하나 */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--margin-8);
+  width: 100%;
+  padding: var(--margin-40) var(--gutter);
+  text-align: center;
+}
+
+.compact {
+  padding: var(--margin-24) var(--gutter);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--margin-56);
+  height: var(--margin-56);
+  margin-bottom: var(--margin-4);
+  border-radius: var(--radius-9999);
+  background: var(--bg-tertiary);
+  color: var(--icon-tertiary);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+.action {
+  margin-top: var(--margin-8);
+}

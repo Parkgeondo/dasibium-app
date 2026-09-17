@@ -1,6 +1,7 @@
 .screen {
   position: absolute;
   inset: 0;
+  padding-top: var(--safe-top);
   display: flex;
   flex-direction: column;
   background: var(--bg-inverse);
@@ -42,4 +43,9 @@
 .gutter {
   padding-left: var(--margin-default);
   padding-right: var(--margin-default);
+}
+
+/* 우하단 플로팅 버튼(46px + 여백)이 마지막 카드를 가리지 않게 본문 끝을 비운다 */
+.withFloating {
+  padding-bottom: var(--margin-90);
 }

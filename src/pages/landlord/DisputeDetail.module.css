@@ -88,7 +88,7 @@
   justify-content: center;
   width: 19px;
   height: 19px;
-  border-radius: 50%;
+  border-radius: var(--radius-9999);
   background: var(--bg-secondary);
   color: var(--text-secondary);
   font-size: var(--font-size-12);

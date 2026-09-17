@@ -24,8 +24,8 @@
   gap: 6px;
   width: 100%;
   padding: var(--margin-default);
-  border: 1px solid #e0e9ef;
-  border-radius: 16px;
+  border: var(--stroke-1) solid var(--card-border);
+  border-radius: var(--card-radius);
   background: var(--bg-quaternary);
 }
 
@@ -69,7 +69,7 @@
   justify-content: space-between;
   width: 100%;
   padding: 12px var(--margin-default);
-  border-radius: 18px;
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
 }
 
@@ -82,7 +82,7 @@
 .itemLeft img {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--card-sm-radius);
   object-fit: cover;
   flex: 0 0 auto;
 }
@@ -95,7 +95,7 @@
 }
 
 .itemRow > span {
-  font-size: 13px;
+  font-size: var(--font-size-13);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-title);
   color: var(--text-tertiary);
@@ -109,7 +109,7 @@
   width: 343px;
   max-width: calc(100% - var(--margin-default) * 2);
   padding: var(--margin-default);
-  border-radius: 16px;
+  border-radius: var(--card-radius);
   background: var(--bg-quaternary);
 }
 

@@ -16,7 +16,7 @@
   width: calc(100% - var(--margin-default) * 2);
   margin: 0 var(--margin-default);
   padding: 16px var(--margin-default);
-  border-radius: 18px;
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
   text-align: left;
 }

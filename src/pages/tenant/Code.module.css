@@ -59,8 +59,8 @@
   align-items: center;
   justify-content: center;
   padding: 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 71px;
+  border: var(--stroke-1) solid var(--border-secondary);
+  border-radius: var(--radius-9999);
   background: var(--bg-inverse);
   font-size: var(--font-size-24);
   font-weight: var(--font-weight-bold);

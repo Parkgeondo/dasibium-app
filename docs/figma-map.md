@@ -100,3 +100,61 @@
 ## 이 앱에만 있고 Figma 에 없는 화면
 `features/more/MoreScreen.tsx`(더보기) · `pages/landlord/RoomFromPhoto.tsx`(도면 사진 확인) ·
 `features/room-draw/`(방 구조 그리기 5단계 — `D:\월세관리앱\prototype` 기반).
+
+---
+
+## 2026-09-17 재확인 (다듬기 작업 0단계)
+
+`get_metadata`로 임대인 섹션 `1048:3148`을 다시 읽은 결과. 위 표의 node id는 전부 아직 유효했고,
+아래는 **09-12 이후 Figma 에 새로 생긴 프레임**과 디자이너가 캔버스에 남긴 메모다.
+전체 목록 원본: `D:\월세관리앱\refine\figma-landlord-map-2026-09-17.txt`.
+
+### 새 프레임 (앱에 대응 화면이 있는지 1단계 감사에서 확인)
+| node | 섹션 | 화면 | 메모 |
+|---|---|---|---|
+| `2089:3757` | 입주 상태 기록 | 02-2 상태 기록 - 공유 시트 (변경 내용 요약) | `organisms/ShareChangesSheet` 대응 추정 |
+| `2042:3681` | 퇴거 비교 | 03 파손 사유 입력 시트 | 판정 입력이 시트로 분리됨 |
+| `2042:3517` | 퇴거 비교 | 04 파손 위치 표시 시트 | |
+| `2061:3474` | 퇴거 비교 | 02-2 파손 사진 촬영 - 강조 표시 | `PhotoMark` 퇴거용 |
+| `2061:3491` | 퇴거 비교 | 07-2 사진 자세히 보기 (항목 썸네일·판정 시트에서 진입) | |
+| `1931:3816` | 임차인 | 10 퇴거 정산결과 | **앱에 없음** — 임차인 쪽 정산 결과 화면 |
+| `1931:3960` | (섹션 밖, 임차인 플로우 옆) | 08 퇴거 정산 결과 · 공유 | `1610:3297` 복제본으로 보임, 섹션 밖이라 파랑 모드 주의 |
+| `2030:5066` | 홈 | 04 이의 채팅 (임대인) | `1014:2340` 복제본 |
+| `2088:3663` `2082:3431` | 세입자 상세 | 02 세입자 상세 (요청 전 / 확인 완료) | README 5-1 에 이미 반영됨 |
+
+### 디자이너 메모 (캔버스 텍스트 노드) — 감사 입력값
+- 계약 추가 섹션: "🟡 도면 그리기 단계 과다 … 이전 단계로 되돌아가는 UI가 보이지 않음. 뒤로가기 또는 단계 표시기 추가 권장"
+  → 앱은 이미 헤더 뒤로가기가 이전 단계로 감(README 4). Figma 쪽이 낡음.
+- 계약 추가 섹션 우측: 세입자 카드 **상태 뱃지 5단계** 정의 — 입주 기록 없음 / 있음 / 확인 요청 보냄 / 임차인이 받음 / 퇴거일 지남
+  (뱃지 인스턴스: 상태 작성 중 · 임차인 확인 대기 · 임차인 이의 대기 · 임차인 확인 완료 · 비교 정산 대기 · 비교 정산 완료)
+- 입주 상태 기록: "사진을 어떻게 찍어야 한다라는 안내문이 필요", "핀 눌렀을 때 해당 항목 뜨기"
+- 세입자 상세: "퇴거일이 되지 않았는데 퇴거 비교·정산을 시작할 건지 물어보는 모달" (앱에 없음)
+- 임차인 홈: "임대인이 사진을 찍어줬어요"
+
+### 2026-09-18 — Figma 쪽에 반영한 것 (5단계)
+- 변수: `Text Color/Brand(txt)` 임대인 #e67e22→**#cc4e00**, `Text Color/Disable(txt)` **#8b91a0**, 신규 `Text Color/Placeholder(txt)`,
+  신규 컬렉션 **`Component`**(`VariableCollectionId:2127:3636`, 56개 alias 변수 — Layout/Card/Button/Input/Chip/Badge/Sheet/Thumbnail).
+- 컴포넌트 바인딩(값이 아니라 Component 변수로): `Component 3` 버튼 64변형(radius·fill·stroke·글자, XL 글자 Title/T4_B, Small 38),
+  `Input` 18변형, `Selection Chip` Outline 4변형, `Tab Button` 2변형(**높이 32→44**, Filled 채움 네이비→브랜드),
+  `상태 뱃지` 4변형(padding 4/8, 글자 Semantic */* Text), `Title Bar` 액션 텍스트 13→14 + Text Color/Brand,
+  카드 컴포넌트 5개(세입자 카드·Category Progress Row 18→16, Damage Assessment·building-status 12).
+- 화면 프레임은 손대지 않았다 — 위 컴포넌트의 인스턴스를 쓰는 화면은 자동으로 따라온다. 분리(detach)된 사본은 따라오지 않으니 다음에 화면을 만지면 확인할 것.
+- 문서 프레임 `Component Tokens`(`2138:3639`, Design System 페이지 x=5620) — Component 변수 56개와 alias 대상 목록.
+- 메인 페이지의 분리된 `Input` 프레임 34개는 radius·stroke 를 `Component/Input/*` 에 바인딩함. 나머지 컴포넌트는 전부 인스턴스라 자동 반영.
+- 안 한 것: `Selection Chip` Filled 변형 삭제(폐기 후보로만 표시), `정보 카드`(radius 0 — 카드가 아니라 행).
+
+### Design System 페이지(`431:497`)에 이미 있는 컴포넌트 세트 — 3단계 정규화 때 코드가 맞춰야 할 기준
+| Figma | 변형 | 코드 대응 |
+|---|---|---|
+| `466:315` Component 3 (버튼) | Size XL52/L48/M44/S38 × State Default/Hover/Focus/Press/Disabled/Loading × Design BG_Brand/Gray/Line_Gray | `atoms/Button` |
+| `946:209` Input | Size XL54/L48/M44 × State Default/Hover/Focus/Active/Completion/Disabled | `atoms/Field` (결정 3: L48 기준) |
+| `963:3733` Selection Chip | Type Outline/Filled × State | `atoms/Chip` selection |
+| `1034:2397` Tab Button | Style Filled/Outlined | `atoms/Chip` 기본(필터) |
+| `1602:3012` 상태 뱃지 | Type Info/Warning/Error/Success | `atoms/Badge` (결정 5와 일치) |
+| `1444:3084` Status Badge | State Damage/None | `atoms/Badge` 파손용 |
+| `922:3071` Title Bar | | `molecules/NavBar` |
+| `1027:2436` Bottom CTA | Type Single/Type3/Double | `molecules/BottomBar`·고정 CTA |
+| `468:338` Bottom navigation bar | | `molecules/BottomBar` |
+| `889:2308` Component 4 (라디오) | | `molecules/SegmentedRadio` |
+| 카드: `973:1989` 방 카드 · `989:2743` 세입자 카드 · `489:1911` Damage Assessment Card · `915:3018` building-status-card · `420:600` Category Progress Row · `1915:3340` 정보 카드 | | `molecules/Card`·`TenantCard`·`BuildingCard`·`organisms/ItemCard` |
+| `1002:3396` 사진 썸네일 · `1037:10476` Icon Container · `988:2000/2020` 핀 넘버 · `1941:3264` 3D 맵 | | `PhotoGrid`·`SpotMarker`·`RoomMap` |

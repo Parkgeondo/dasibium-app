@@ -1,7 +1,7 @@
 .pad {
   position: relative;
   height: 170px;
-  border-radius: var(--radius-card);
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
   border: 1px solid var(--border-tertiary);
   overflow: hidden;

@@ -76,7 +76,7 @@
 .dot {
   width: 2px;
   height: 2px;
-  border-radius: 50%;
+  border-radius: var(--radius-9999);
   background: currentColor;
   flex: 0 0 auto;
 }
@@ -92,7 +92,7 @@
 .cell {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 12px;
+  border-radius: var(--card-sm-radius);
   overflow: hidden;
   background: var(--bg-tertiary);
 }
@@ -110,7 +110,7 @@
   right: 0;
   bottom: 0;
   height: 48%;
-  background: linear-gradient(180deg, rgba(47, 48, 50, 0) 0%, #2f3032 100%);
+  background: linear-gradient(180deg, rgba(17, 17, 17, 0) 0%, var(--opacity-80) 100%);
   pointer-events: none;
 }
 
@@ -130,7 +130,7 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: var(--thumb-radius);
   background: rgba(30, 39, 61, 0.8);
   color: var(--text-quaternary);
   font-size: var(--font-size-11);
@@ -154,7 +154,7 @@
   top: 8px;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: var(--radius-9999);
   border: 1.5px solid rgba(255, 255, 255, 0.9);
   background: rgba(0, 0, 0, 0.2);
   display: inline-flex;
@@ -166,7 +166,7 @@
 .selected .check {
   background: var(--brand-primary);
   border-color: var(--brand-primary);
-  color: #fff;
+  color: var(--text-quaternary);
 }
 
 .selected::after {

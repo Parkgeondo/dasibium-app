@@ -7,7 +7,7 @@
   width: 100%;
   min-height: 32px;
   padding: 12px 20px 12px 12px;
-  border-radius: 18px;
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
   text-align: left;
   overflow: hidden;
@@ -21,7 +21,7 @@
   width: 22px;
   height: 22px;
   flex: 0 0 auto;
-  border-radius: 50%;
+  border-radius: var(--radius-9999);
   border: 1.5px solid var(--border-secondary);
   color: transparent;
 }
@@ -29,7 +29,7 @@
 .selected .check {
   background: var(--brand-primary);
   border-color: var(--brand-primary);
-  color: #fff;
+  color: var(--text-quaternary);
 }
 
 .selected {
@@ -43,7 +43,7 @@
   justify-content: center;
   width: 80px;
   height: 80px;
-  border-radius: 6px;
+  border-radius: var(--thumb-radius);
   background: var(--bg-quaternary);
   flex: 0 0 auto;
   overflow: hidden;
@@ -110,9 +110,9 @@
   align-items: center;
   justify-content: center;
   padding: 4px 12px;
-  border-radius: 9999px;
-  background: #fdf1ec;
-  color: var(--semantic-error);
+  border-radius: var(--radius-9999);
+  background: var(--tint-error);
+  color: var(--semantic-error-text);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);

@@ -47,7 +47,7 @@
   height: 76.5px;
   padding: 23px 21px 23px 12px;
   border: 1px solid var(--border-secondary);
-  border-radius: 18px;
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
   text-align: left;
 }
@@ -62,7 +62,7 @@
   justify-content: center;
   width: 51px;
   height: 51px;
-  border-radius: 10px;
+  border-radius: var(--card-sm-radius);
   background: var(--brand-quaternary);
   flex: 0 0 auto;
   overflow: hidden;
@@ -95,7 +95,7 @@
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
+  border-radius: var(--radius-9999);
   border: 1.5px solid var(--border-secondary);
   background: var(--bg-inverse);
 }
@@ -153,7 +153,7 @@
   height: 139px;
   padding-top: 8px;
   border: 1px solid var(--border-tertiary);
-  border-radius: 16px;
+  border-radius: var(--card-radius);
   background: var(--bg-tertiary);
   overflow: hidden;
   flex: 0 0 auto;

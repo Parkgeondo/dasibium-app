@@ -19,7 +19,7 @@ interface ScreenLayoutProps {
   scroll?: boolean;
   /** 헤더에 제 배경이 없어 화면 배경이 그대로 비치는 화면 (Figma `995:2058` 처럼) */
   flatHeader?: boolean;
-  /** 스크롤과 무관하게 화면에 고정해 띄울 것 (예: 우하단 추가 버튼) */
+  /** 스크롤과 무관하게 화면에 고정해 띄울 것 (예: 우하단 추가 버튼). 본문 끝에 그만큼 여백이 생긴다 */
   floating?: ReactNode;
 }
 
@@ -58,7 +58,13 @@ export function ScreenLayout({
       {statusBar && <StatusBar dark={dark} solid={statusBarSolid} />}
       {flatHeader ? <div className={styles.flatHeader}>{header}</div> : header}
       {scroll ? (
-        <div className={`${styles.scroll} ${gutter ? styles.gutter : ''}`}>{children}</div>
+        <main
+          className={[styles.scroll, gutter && styles.gutter, floating && styles.withFloating]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          {children}
+        </main>
       ) : (
         children
       )}

@@ -24,7 +24,7 @@
   gap: 12px;
   width: 100%;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--card-sm-radius);
   background: var(--bg-quaternary);
   color: var(--text-primary);
 }

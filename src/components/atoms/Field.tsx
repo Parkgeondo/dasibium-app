@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactNode, Ref, TextareaHTMLAttributes } from 'react';
 import { useId } from 'react';
 import styles from './Field.module.css';
 
@@ -6,39 +6,54 @@ interface FieldProps {
   label?: ReactNode;
   required?: boolean;
   help?: ReactNode;
+  /** 있으면 도움말 대신 빨간 안내가 뜨고, 입력칸에 aria-describedby 로 연결된다 */
   error?: ReactNode;
-  /**
-   * section = 항목 상세류 (라벨 16 SemiBold · 입력칸 44)
-   * form = 건물/세입자 추가류 (라벨 14 Regular · 입력칸 48)
-   */
+  /** @deprecated 입력칸은 한 가지 크기다 (결정 3). 남아 있어도 무시된다 */
   variant?: 'section' | 'form';
-  children: (id: string) => ReactNode;
+  /**
+   * id 는 label 과 연결할 입력칸 id, describedBy 는 오류/도움말 id.
+   * <Input id={id} aria-describedby={describedBy} aria-invalid={!!error} />
+   */
+  children: (id: string, describedBy?: string) => ReactNode;
 }
 
-/** 라벨 + 입력 + 도움말/오류를 묶는 껍데기 */
-export function Field({ label, required, help, error, variant = 'section', children }: FieldProps) {
+/** 라벨 + 입력 + 도움말/오류를 묶는 껍데기 — Figma `Input`(946:209) Large 48 */
+export function Field({ label, required, help, error, children }: FieldProps) {
   const id = useId();
+  const describedBy = error ? `${id}-error` : help ? `${id}-help` : undefined;
   return (
-    <div className={`${styles.field} ${variant === 'form' ? styles.form : ''}`}>
+    <div className={styles.field}>
       {label && (
         <label className={styles.label} htmlFor={id}>
           {label}
-          {required && <span className={styles.required}>*</span>}
+          {required && (
+            <span className={styles.required} aria-label="필수">
+              *
+            </span>
+          )}
         </label>
       )}
-      {children(id)}
+      {children(id, describedBy)}
       {error ? (
-        <span className={styles.error}>{error}</span>
+        <span id={`${id}-error`} className={styles.error} role="alert">
+          {error}
+        </span>
       ) : (
-        help && <span className={styles.help}>{help}</span>
+        help && (
+          <span id={`${id}-help`} className={styles.help}>
+            {help}
+          </span>
+        )
       )}
     </div>
   );
 }
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  /** React 19 — ref 는 일반 prop 으로 내려가 <input> 에 그대로 붙는다 */
+  ref?: Ref<HTMLInputElement>;
   invalid?: boolean;
-  /** 오른쪽에 붙는 단위 (예: 원) */
+  /** 오른쪽에 붙는 단위 (예: 원 · 만원) */
   affix?: string;
 }
 
@@ -46,6 +61,7 @@ export function Input({ invalid, affix, className, ...rest }: InputProps) {
   const input = (
     <input
       className={[styles.input, invalid && styles.invalid, className].filter(Boolean).join(' ')}
+      aria-invalid={invalid || undefined}
       {...rest}
     />
   );
@@ -53,7 +69,9 @@ export function Input({ invalid, affix, className, ...rest }: InputProps) {
   return (
     <span className={styles.affixWrap}>
       {input}
-      <span className={styles.affix}>{affix}</span>
+      <span className={styles.affix} aria-hidden="true">
+        {affix}
+      </span>
     </span>
   );
 }
@@ -66,6 +84,7 @@ export function Textarea({ invalid, className, ...rest }: TextareaProps) {
   return (
     <textarea
       className={[styles.textarea, invalid && styles.invalid, className].filter(Boolean).join(' ')}
+      aria-invalid={invalid || undefined}
       {...rest}
     />
   );

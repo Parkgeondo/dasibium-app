@@ -62,7 +62,7 @@
   position: relative;
   width: 46px;
   height: 46px;
-  border-radius: 5px;
+  border-radius: var(--thumb-radius);
   overflow: hidden;
   flex: 0 0 auto;
 }
@@ -76,8 +76,8 @@
   height: 46px;
   flex: 0 0 auto;
   padding: 10px;
-  border: 1px dashed #d7dce2;
-  border-radius: 5px;
+  border: var(--stroke-1) dashed var(--border-secondary);
+  border-radius: var(--thumb-radius);
   background: var(--bg-inverse);
   cursor: pointer;
 }
@@ -96,7 +96,7 @@
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.5);
-  color: #fff;
+  color: var(--text-quaternary);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-semibold);
 }

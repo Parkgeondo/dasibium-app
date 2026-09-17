@@ -1,15 +1,15 @@
 /* 작은 원자들 — 혼자서는 파일 하나를 채울 필요가 없는 것들 */
 
 .divider {
-  height: 1px;
+  height: var(--stroke-1);
   background: var(--border-tertiary);
   border: 0;
   margin: 0;
 }
 
-/* 섹션 사이 8px 회색 바 — 원본은 Label Gray(#f1f1f5) 를 쓴다 */
+/* 섹션 사이 8px 회색 바 — Label Gray */
 .dividerThick {
-  height: 8px;
+  height: var(--margin-8);
   background: var(--label-gray);
 }
 
@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--margin-12);
   width: 100%;
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-medium);
@@ -37,15 +37,16 @@
 .infoRow > span:last-child {
   color: var(--text-primary);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .avatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: var(--margin-40);
+  height: var(--margin-40);
+  border-radius: var(--radius-9999);
   background: var(--bg-tertiary);
   color: var(--text-secondary);
   font-size: var(--font-size-14);
@@ -54,8 +55,8 @@
 }
 
 .progress {
-  height: 6px;
-  border-radius: var(--radius-pill);
+  height: var(--margin-6);
+  border-radius: var(--radius-9999);
   background: var(--bg-secondary);
   overflow: hidden;
 }
@@ -69,7 +70,7 @@
 }
 
 .thumbnail {
-  border-radius: 8px;
+  border-radius: var(--thumb-radius);
   object-fit: cover;
   background: var(--bg-tertiary);
   flex: 0 0 auto;
@@ -82,9 +83,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+  width: var(--margin-24);
+  height: var(--margin-24);
+  border-radius: var(--radius-9999);
   background: var(--brand-primary);
   color: var(--text-quaternary);
   font-size: var(--font-size-12);
@@ -98,14 +99,16 @@
 
 .pinSelected {
   box-shadow:
-    0 0 0 3px #fff,
+    0 0 0 3px var(--bg-inverse),
     0 0 0 6px var(--brand-primary);
 }
 
-/* 상태바 */
+/* 목업 상태바 — 데스크톱 기기 프레임(global.css 의 680×800 조건) 안에서만 보인다.
+   실기기는 진짜 상태바가 있으니 감추고, ScreenLayout 이 safe-area 만큼 비운다 */
 .statusBar {
+  display: none;
   flex: 0 0 auto;
-  height: 44px;
+  height: var(--touch-target);
   padding: 0 22px;
   display: flex;
   align-items: center;
@@ -119,12 +122,18 @@
 }
 
 .statusBarDark {
-  color: #fff;
+  color: var(--text-quaternary);
 }
 
 /* 연회색 배경 화면에서 헤더(흰색)와 이어 붙게 상태바만 흰색으로 */
 .statusBarSolid {
   background: var(--bg-inverse);
+}
+
+@media (min-width: 680px) and (min-height: 800px) {
+  .statusBar {
+    display: flex;
+  }
 }
 
 .statusIcons {
@@ -133,8 +142,7 @@
   gap: 5px;
 }
 
-/* 토스트 */
-/* Figma `1335:4945` — 상단에 뜨는 검은 알약. 초록 체크가 앞에 붙는다. */
+/* 토스트 — Figma `1335:4945` 상단에 뜨는 검은 알약. 초록 체크가 앞에 붙는다. */
 .toast {
   position: absolute;
   left: 50%;
@@ -142,14 +150,15 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--margin-8);
   max-width: 86%;
-  padding: 10px 18px 10px 12px;
-  border-radius: 999px;
+  padding: var(--margin-10) var(--margin-20) var(--margin-10) var(--margin-12);
+  border-radius: var(--radius-9999);
   background: var(--opacity-80);
-  color: #fff;
+  color: var(--text-quaternary);
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-float);
   z-index: 60;
   animation: screen-fade-in 0.18s ease;
 }
@@ -158,98 +167,33 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+  width: var(--margin-20);
+  height: var(--margin-20);
+  border-radius: var(--radius-9999);
   background: var(--semantic-success);
-  color: #fff;
+  color: var(--text-quaternary);
   flex: 0 0 auto;
 }
 
-/* 라디오 / 체크 — Figma `889:2298` "Component 4": 테두리 하나 안에 칸이 나뉜 세그먼트 컨트롤.
-   칸 자체엔 선을 긋지 않고, 선택된 칸만 옅은 배경 + 굵은 글자로 강조한다. */
-.radioRow {
-  display: flex;
-  width: 100%;
-  padding: 6px;
-  border-radius: 14px;
-  border: 1px solid var(--border-secondary);
-  background: var(--bg-inverse);
-}
-
-.radio {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-disable);
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-regular);
-}
-
-.radioOn {
-  font-weight: var(--font-weight-bold);
-}
-
-/* 색이 지정 안 된 기본 양자택일은 브랜드 색으로 강조한다 */
-.radioOn:not(.radioSuccess):not(.radioWarning) {
-  background: var(--brand-quaternary);
-  color: var(--brand-primary);
-}
-
-.radioSuccess {
-  background: var(--tint-success);
-  color: var(--semantic-success);
-}
-
-.radioWarning {
-  background: var(--tint-warning);
-  color: var(--semantic-warning);
-}
-
-/* 라디오 점 — 안 골랐을 땐 얇은 회색 테두리 원, 고르면 굵은 색 테두리 링으로 바뀐다 */
-.radioDot {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  box-sizing: border-box;
-  border: 1px solid var(--text-disable);
-}
-
-.radioOn .radioDot {
-  border-width: 4px;
-  border-color: var(--brand-primary);
-}
-
-.radioSuccess .radioDot {
-  border-color: var(--semantic-success);
-}
-
-.radioWarning .radioDot {
-  border-color: var(--semantic-warning);
-}
-
-/* Figma `900:3064` 동의 항목 — 22px 체크박스 + 14 Regular, 사이 12 */
+/* 동의 항목 — Figma `900:3064`. 22px 체크박스 + 14 Regular, 사이 12. 행 높이 44 이상 */
 .checkRow {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  text-align: left;
+  gap: var(--margin-12);
   width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--margin-10) 0;
+  text-align: left;
   font-size: var(--font-size-14);
   line-height: 1.5;
   color: var(--text-primary);
+  touch-action: manipulation;
 }
 
 .checkBox {
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  border-radius: var(--radius-6);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -262,5 +206,5 @@
 .checkBoxOn {
   background: var(--brand-primary);
   box-shadow: none;
-  color: #fff;
+  color: var(--text-quaternary);
 }

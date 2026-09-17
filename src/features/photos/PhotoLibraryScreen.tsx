@@ -5,6 +5,7 @@ import { Button } from '../../components/atoms/Button';
 import { Chip } from '../../components/atoms/Chip';
 import { Icon } from '../../components/atoms/Icon';
 import { CtaBar } from '../../components/molecules/BottomBar';
+import { EmptyState } from '../../components/molecules/EmptyState';
 import { NavBar } from '../../components/molecules/NavBar';
 import { RoomMap } from '../../components/organisms/RoomMap';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
@@ -127,6 +128,15 @@ export function PhotoLibraryScreen({ role }: { role: Role }) {
               </Chip>
             ))}
           </div>
+        )}
+
+        {groups.length === 0 && (
+          <EmptyState
+            icon="add-image"
+            title={filter === '전체' ? '아직 찍은 사진이 없어요' : `${filter} 사진이 아직 없어요`}
+            description="아래 촬영하기를 누르면 이 항목에 사진이 쌓여요"
+            compact
+          />
         )}
 
         <div className={styles.groups}>

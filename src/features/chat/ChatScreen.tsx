@@ -137,7 +137,12 @@ export function ChatScreen({ role }: { role: Role }) {
           아직 "다른 사진 고르기" 단계는 없어 이의에 첨부된 사진 그대로 추가된다. */}
       {addSheetOpen && (
         <div className={styles.addSheetWrap} role="dialog" aria-modal="true">
-          <div className={styles.addSheetScrim} onClick={() => setAddSheetOpen(false)} />
+          <button
+            type="button"
+            className={styles.addSheetScrim}
+            aria-label="닫기"
+            onClick={() => setAddSheetOpen(false)}
+          />
           <div className={styles.addSheet}>
             <span className={styles.addGrabber} />
             <h2 className={styles.addTitle}>임차인 사진으로 항목추가</h2>

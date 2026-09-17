@@ -8,6 +8,8 @@
   align-items: center;
   gap: 6px;
   flex: 0 0 auto;
+  min-height: var(--touch-target);
+  padding: 0 var(--margin-4);
   /* 16px 프레임 안에서 꺾쇠가 3px 안쪽에 있어 그만큼 당겨 준다 */
   margin-right: -3px;
   font-size: var(--font-size-12);

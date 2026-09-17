@@ -52,7 +52,7 @@
   flex-direction: column;
   width: 100%;
   padding: 20px 20px 16px;
-  border-radius: var(--radius-card);
+  border-radius: var(--card-radius);
   background: var(--icon-primary);
   text-align: left;
 }
@@ -86,7 +86,7 @@
   gap: 14px;
   width: 100%;
   padding: 20px;
-  border-radius: var(--radius-card);
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
   text-align: left;
 }
@@ -118,7 +118,7 @@
   justify-content: center;
   width: 29px;
   height: 29px;
-  border-radius: 5px;
+  border-radius: var(--radius-4);
   background: var(--brand-quaternary);
   flex: 0 0 auto;
 }
@@ -130,7 +130,7 @@
   gap: 16px;
   width: 100%;
   padding: 20px;
-  border-radius: var(--radius-card);
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
 }
 
@@ -217,7 +217,7 @@
   justify-content: center;
   gap: 2px;
   padding: 12px;
-  border-radius: var(--radius-card);
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
   overflow: hidden;
 }
@@ -248,7 +248,7 @@
   gap: 8px;
   width: 100%;
   padding: 20px;
-  border-radius: var(--radius-card);
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
 }
 
@@ -291,4 +291,14 @@
   align-items: center;
   gap: 4px;
   flex: 0 0 auto;
+}
+
+/* 알림 줄 아래 목적지 안내 — "대화 열기" */
+.noticeSub {
+  display: block;
+  margin-top: var(--margin-2);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
 }

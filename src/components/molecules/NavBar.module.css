@@ -1,5 +1,5 @@
-/* Figma `Title Bar` 컴포넌트 기준.
-   padding 15/11.5 · 좌우 버튼 44×44 · 타이틀은 가운데 절대 배치 T4_B 16 */
+/* Figma `Title Bar`(922:3071) 기준.
+   좌우 버튼 44×44 · 타이틀은 가운데 절대 배치 T4_B 16 */
 
 .navbar {
   flex: 0 0 auto;
@@ -9,7 +9,8 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 11.5px 15px;
+  min-height: 67px;
+  padding: var(--margin-12) var(--margin-16);
   background: var(--bg-inverse);
 }
 
@@ -32,7 +33,7 @@
 }
 
 .onPhoto .title {
-  color: #fff;
+  color: var(--text-quaternary);
 }
 
 .sub {
@@ -52,56 +53,60 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--touch-target);
+  height: var(--touch-target);
   flex: 0 0 auto;
+  touch-action: manipulation;
 }
 
 .slotWide {
   width: auto;
-  min-width: 44px;
-  padding: 0 4px;
+  min-width: var(--touch-target);
+  padding: 0 var(--margin-4);
 }
 
-/* Figma 「선택버튼」 — px12 py9 · 13 Bold · 브랜드 색 */
+/* Figma 「선택버튼」 — 오른쪽 텍스트 동작. 글자용 브랜드색(4.5:1) */
 .action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 9px 12px;
-  font-size: 13px;
+  gap: var(--margin-2);
+  padding: 0 var(--margin-8);
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-bold);
-  line-height: 1;
-  letter-spacing: -0.5px;
-  color: var(--brand-primary);
+  line-height: var(--line-height-body);
+  color: var(--text-brand);
   white-space: nowrap;
 }
 
-/* 공유 버튼 — Figma `1037:6071` 「공유버튼」.
-   흰 배경 + Label Border 실선, h36 · radius 8 · 16px 아이콘 + 14 Bold */
+/* 공유 버튼 — Figma Component 3 Small 38 · Line_Gray 와 같은 규격 */
 .shareButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 8.5px 16px;
-  border: 1px solid var(--label-border);
-  border-radius: 8px;
+  gap: var(--margin-6);
+  height: var(--button-height-sm);
+  padding: 0 var(--margin-12);
+  border: var(--stroke-1) solid var(--button-border-gray);
+  border-radius: var(--button-radius);
   background: var(--bg-inverse);
   color: var(--text-primary);
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-body);
   white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.shareButton:active {
+  background: var(--label-border-press);
 }
 
 /* Figma `1521:2958` 공유 아이콘 — 16 칸 안에 11.25 화살표가 (2.375, 2.875) 에 놓인다 */
 .shareIcon {
   position: relative;
-  width: 16px;
-  height: 16px;
+  width: var(--margin-16);
+  height: var(--margin-16);
   flex: 0 0 auto;
 }
 
@@ -112,7 +117,7 @@
 }
 
 .onPhoto .action {
-  color: #fff;
+  color: var(--text-quaternary);
 }
 
 .action:disabled {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/atoms/Button';
 import { Chip } from '../../components/atoms/Chip';
@@ -21,8 +21,18 @@ export default function BuildingAdd() {
   const [name, setName] = useState('');
   const [units, setUnits] = useState('18');
   const [type, setType] = useState(TYPES[0]);
+  const nameRef = useRef<HTMLInputElement>(null);
+  /* CTA 는 항상 눌리게 두고, 누른 뒤에 빠진 걸 그 자리에서 알려준다 */
+  const [tried, setTried] = useState(false);
+  const nameMissing = !name.trim();
+  const nameError = tried && nameMissing ? '건물 이름을 입력해 주세요' : undefined;
 
   const submit = () => {
+    if (nameMissing) {
+      setTried(true);
+      nameRef.current?.focus();
+      return;
+    }
     addBuilding({ id: `b${Date.now()}`, name: name.trim(), units: Number(units) || 0 });
     toast('건물이 추가되었습니다');
     navigate(-1);
@@ -34,7 +44,7 @@ export default function BuildingAdd() {
       header={<NavBar title="건물 추가하기" />}
       footer={
         <CtaBar>
-          <Button fullWidth disabled={!name.trim()} onClick={submit}>
+          <Button fullWidth onClick={submit}>
             추가하기
           </Button>
         </CtaBar>
@@ -49,42 +59,52 @@ export default function BuildingAdd() {
           </>
         }
       >
-        <Field label="건물 주소" variant="form">
+        <Field label="건물 주소">
           {(id) => (
             <Input
               id={id}
-              placeholder="서울시 마포구 공덕동"
+              name="buildingAddress"
+              autoComplete="street-address"
+              placeholder="예: 서울시 마포구 공덕동"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
             />
           )}
         </Field>
-        <Field label="건물명" variant="form" required>
-          {(id) => (
+        <Field label="건물명" required error={nameError}>
+          {(id, describedBy) => (
             <Input
+              ref={nameRef}
               id={id}
-              placeholder="공덕 리버뷰 오피스텔"
+              name="buildingName"
+              autoComplete="off"
+              placeholder="예: 공덕 리버뷰 오피스텔"
               value={name}
+              invalid={!!nameError}
+              aria-describedby={describedBy}
               onChange={(e) => setName(e.target.value)}
             />
           )}
         </Field>
-        <Field label="세대" variant="form">
+        <Field label="세대 수">
           {(id) => (
             <Input
               id={id}
-              type="number"
+              name="buildingUnits"
               inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="off"
+              affix="가구"
               value={units}
-              onChange={(e) => setUnits(e.target.value)}
+              onChange={(e) => setUnits(e.target.value.replace(/[^0-9]/g, ''))}
             />
           )}
         </Field>
-        <Field label="건물 유형" variant="form">
+        <Field label="건물 유형">
           {() => (
             <ChipRow>
               {TYPES.map((t) => (
-                <Chip key={t} selection selected={type === t} onClick={() => setType(t)}>
+                <Chip key={t} kind="select" selected={type === t} onClick={() => setType(t)}>
                   {t}
                 </Chip>
               ))}

@@ -141,7 +141,7 @@ export default function RecordItemDetail() {
                     초기화
                   </Button>
                   <Button
-                    design="lineBrand"
+                    design="brand"
                     size="sm"
                     onClick={() => {
                       setItemStandard(item.id, draft.trim());

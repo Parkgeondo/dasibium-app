@@ -4,18 +4,18 @@
 /* Figma `Bottom CTA` — pt 20 / px 16, 그 아래 Home Bar 34px */
 .ctaBar {
   flex: 0 0 auto;
-  padding: 20px var(--margin-default) 0;
+  padding: var(--section-gap) var(--gutter) 0;
   background: var(--bg-inverse);
   position: relative;
   z-index: 4;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--margin-8);
 }
 
 .ctaRow {
   display: flex;
-  gap: 8px;
+  gap: var(--margin-8);
 }
 
 .ctaRow > * {
@@ -29,7 +29,7 @@
 }
 
 /* ── 탭바 (Figma `Bottom navigation bar`) ──────────────────────────
-   흰 배경 · 상단 보더 #d9e2e8 · padding 8/64/24 · 아이콘 24 · 라벨 12 Regular
+   흰 배경 · 상단 보더 · 아이콘 24 · 라벨 12 Regular
    활성 표시는 아이콘 자체가 채워진 버전으로 바뀌는 것이고, 라벨 색은 그대로다.
    ───────────────────────────────────────────────────────────────── */
 .tabbar {
@@ -37,8 +37,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 8px 50px 24px;
-  border-top: 1px solid #d9e2e8;
+  padding: var(--margin-8) var(--margin-40) var(--margin-24);
+  border-top: var(--stroke-1) solid var(--border-tertiary);
   background: var(--bg-inverse);
   position: relative;
   z-index: 4;
@@ -50,10 +50,17 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
+  min-width: var(--margin-56);
+  min-height: var(--touch-target);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--text-primary);
+  touch-action: manipulation;
+}
+
+.tab[aria-current='page'] {
+  font-weight: var(--font-weight-semibold);
 }
 
 /* 홈 바 */
@@ -71,6 +78,6 @@
   content: '';
   width: 134px;
   height: 5px;
-  border-radius: 100px;
+  border-radius: var(--radius-9999);
   background: var(--system-black);
 }

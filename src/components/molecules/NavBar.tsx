@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AssetIcon } from '../atoms/AssetIcon';
 import styles from './NavBar.module.css';
 
@@ -21,7 +21,7 @@ interface NavBarProps {
   onShare?: () => void;
 }
 
-/** Figma `Title Bar` */
+/** Figma `Title Bar`(922:3071) */
 export function NavBar({
   title,
   sub,
@@ -34,12 +34,17 @@ export function NavBar({
   onShare,
 }: NavBarProps) {
   const navigate = useNavigate();
-  const goBack = onBack ?? (() => navigate(-1));
+  const { pathname, key } = useLocation();
+  /* 새로고침·딥링크 직후엔 앱 안에서 돌아갈 곳이 없다(라우터 초기 진입은 key 가 'default').
+     브라우저 히스토리 길이로는 새 탭의 about:blank 를 못 거른다 — 그럴 땐 역할 홈으로 보낸다 */
+  const fallback = pathname.startsWith('/tenant') ? '/tenant/home' : '/landlord';
+  const goBack =
+    onBack ?? (() => (key === 'default' ? navigate(fallback, { replace: true }) : navigate(-1)));
 
   return (
     <div className={`${styles.navbar} ${onPhoto ? styles.onPhoto : ''}`}>
       {back ? (
-        <button type="button" className={styles.slot} onClick={goBack} aria-label="뒤로">
+        <button type="button" className={styles.slot} onClick={goBack} aria-label="뒤로 가기">
           {/* 원본 에셋은 오른쪽을 향하고 있어 180도 돌려 쓴다 */}
           <AssetIcon name="nav-back" size={44} rotate={180} />
         </button>
@@ -54,7 +59,7 @@ export function NavBar({
 
       {onShare ? (
         <button type="button" className={styles.shareButton} onClick={onShare}>
-          <span className={styles.shareIcon}>
+          <span className={styles.shareIcon} aria-hidden="true">
             <AssetIcon name="share-upload" size={11.25} />
           </span>
           공유

@@ -7,7 +7,7 @@
 .cell {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 10px;
+  border-radius: var(--thumb-radius);
   overflow: hidden;
   background: var(--bg-tertiary);
 }
@@ -23,9 +23,9 @@
   left: 6px;
   top: 6px;
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: var(--radius-4);
   background: var(--opacity-70);
-  color: #fff;
+  color: var(--text-quaternary);
   font-size: var(--font-size-11);
 }
 
@@ -35,7 +35,7 @@
   top: 6px;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
+  border-radius: var(--radius-9999);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -45,7 +45,7 @@
 
 .selected .selectMark {
   background: var(--brand-primary);
-  color: #fff;
+  color: var(--text-quaternary);
 }
 
 .selected::after {
@@ -64,7 +64,7 @@
   justify-content: center;
   gap: 4px;
   aspect-ratio: 1;
-  border-radius: 10px;
+  border-radius: var(--thumb-radius);
   border: 1px dashed var(--border-secondary);
   color: var(--text-tertiary);
   font-size: var(--font-size-11);

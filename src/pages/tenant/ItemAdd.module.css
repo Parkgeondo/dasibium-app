@@ -39,6 +39,6 @@
 .shots img {
   width: 46px;
   height: 46px;
-  border-radius: 5px;
+  border-radius: var(--thumb-radius);
   object-fit: cover;
 }

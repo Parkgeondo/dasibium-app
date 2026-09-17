@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { AssetIcon, type AssetIconName } from '../atoms/AssetIcon';
 import styles from './BottomBar.module.css';
 
@@ -55,26 +55,29 @@ const tenantTabs: TabDef[] = [
   { key: 'more', label: '더보기', icon: 'tab-more', activeIcon: 'tab-more-active', to: '/tenant/more' },
 ];
 
+/** Figma `Bottom navigation bar`(468:338). 현재 탭은 화면이 넘겨주는 `active` 로 정한다(하위 경로에서도 유지). */
 export function TabBar({ role, active }: { role: 'landlord' | 'tenant'; active: TabKey }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const tabs = role === 'tenant' ? tenantTabs : landlordTabs;
 
   return (
     <>
-      <nav className={styles.tabbar}>
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            className={styles.tab}
-            aria-current={pathname === t.to ? 'page' : undefined}
-            onClick={() => navigate(t.to)}
-          >
-            <AssetIcon name={t.key === active ? (t.activeIcon ?? t.icon) : t.icon} size={24} />
-            <span>{t.label}</span>
-          </button>
-        ))}
+      <nav className={styles.tabbar} aria-label="주요 메뉴">
+        {tabs.map((t) => {
+          const on = t.key === active;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              className={styles.tab}
+              aria-current={on ? 'page' : undefined}
+              onClick={() => navigate(t.to)}
+            >
+              <AssetIcon name={on ? (t.activeIcon ?? t.icon) : t.icon} size={24} />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </nav>
       <div className={styles.homeBar} aria-hidden="true" />
     </>

@@ -7,7 +7,7 @@
   align-items: flex-start;
   width: 100%;
   padding: 12px 20px 12px 14px;
-  border-radius: 18px;
+  border-radius: var(--card-radius);
   background: var(--bg-inverse);
   text-align: left;
 }
@@ -21,7 +21,7 @@
 .card img {
   width: 52px;
   height: 52px;
-  border-radius: 12px;
+  border-radius: var(--card-sm-radius);
   object-fit: cover;
   flex: 0 0 auto;
 }
@@ -44,14 +44,14 @@
 }
 
 .titleRow b {
-  font-size: 14.5px;
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
 }
 
 /* 금액은 강조하지 않는다 — 위계는 그룹 소계에만 */
 .titleRow span {
-  font-size: 13px;
+  font-size: var(--font-size-13);
   font-weight: var(--font-weight-regular);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -62,12 +62,12 @@
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
-  color: #6b7684;
+  color: var(--text-tertiary);
 }
 
 .date {
-  font-size: 11.5px;
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-regular);
-  color: #8a94a2;
+  color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }

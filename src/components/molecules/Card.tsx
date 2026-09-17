@@ -3,19 +3,19 @@ import { Icon } from '../atoms/Icon';
 import styles from './Card.module.css';
 
 interface CardProps {
-  /** plain 은 테두리·모서리 없음, elevated 는 그림자, navy 는 요약 카드 */
-  variant?: 'default' | 'plain' | 'elevated' | 'navy';
+  /** default = 흰 카드(radius 16·보더) · plain = 테두리·모서리 없음 · list = 목록 카드(radius 12) */
+  variant?: 'default' | 'plain' | 'list';
   padded?: boolean;
   className?: string;
   children: ReactNode;
 }
 
+/** 카드는 그림자를 쓰지 않는다 — 보더와 배경 대비로만 구분한다 (결정 7) */
 export function Card({ variant = 'default', padded = false, className, children }: CardProps) {
   const cls = [
     styles.card,
     variant === 'plain' && styles.plain,
-    variant === 'elevated' && styles.elevated,
-    variant === 'navy' && styles.navy,
+    variant === 'list' && styles.list,
     padded && styles.padded,
     className,
   ]

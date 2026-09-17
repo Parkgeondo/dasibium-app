@@ -3,7 +3,7 @@
 .stage {
   position: absolute;
   inset: 0;
-  background: #000;
+  background: var(--system-black);
   overflow: hidden;
 }
 
@@ -44,7 +44,7 @@
 .lastShot {
   width: 51px;
   height: 51px;
-  border-radius: 50%;
+  border-radius: var(--radius-9999);
   overflow: hidden;
   background: rgba(255, 255, 255, 0.15);
 }
@@ -108,8 +108,8 @@
   content: '';
   width: 134px;
   height: 5px;
-  border-radius: 100px;
-  background: #fff;
+  border-radius: var(--radius-9999);
+  background: var(--bg-inverse);
 }
 
 /* 카메라를 못 쓸 때 — 파일 선택으로 대체 */
@@ -135,9 +135,9 @@
   align-items: center;
   gap: 6px;
   padding: 12px 18px;
-  border-radius: var(--radius-button);
+  border-radius: var(--button-radius);
   background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  color: var(--text-quaternary);
   font-size: var(--font-size-14);
   cursor: pointer;
 }

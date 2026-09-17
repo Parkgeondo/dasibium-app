@@ -71,7 +71,7 @@ export default function TenantObjection() {
           {lhStandards['벽지(도배)']}
         </StandardNoteBlock>
 
-        <Field label="이의 사유" required variant="form">
+        <Field label="이의 사유" required>
           {(id) => (
             <Textarea
               id={id}

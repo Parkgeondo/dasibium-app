@@ -1,7 +1,7 @@
-/* 바텀시트 기준 스타일 (Figma 1723:3621).
-   - 상단 모서리 radius 12 (20 아님)
+/* 바텀시트 (Figma 1723:3621 · info 변형 1375:3328).
+   - 상단 모서리 radius 16 (두 변형 공통 — Component/Sheet/Radius)
    - padding 16 사방, 콘텐츠 gap 24
-   - 그래버 44×5, radius 55, 색은 Background/Primary
+   - 그래버 44×5, 색은 Background/Primary
    - 최대 높이는 뷰포트의 90% — 넘으면 시트를 늘리지 말고 페이지로 승격할 것
    - 필수 입력이 2개 이상이거나 스크롤이 필수면 시트가 아니라 페이지다 */
 
@@ -26,10 +26,11 @@
   max-height: 90%;
   display: flex;
   flex-direction: column;
-  padding: 16px;
-  gap: 24px;
-  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  padding: var(--sheet-padding);
+  gap: var(--sheet-gap);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   background: var(--bg-inverse);
+  overscroll-behavior: contain;
   animation: sheet-slide-up 0.26s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -44,9 +45,9 @@
 }
 
 .grabber {
-  width: 44px;
+  width: var(--touch-target);
   height: 5px;
-  border-radius: 55px;
+  border-radius: var(--radius-9999);
   background: var(--bg-primary);
   align-self: center;
   flex: 0 0 auto;
@@ -55,7 +56,7 @@
 .header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--margin-8);
   flex: 0 0 auto;
 }
 
@@ -68,8 +69,8 @@
    에셋이 44×44 박스 안에서 왼쪽으로 치우쳐 있어(NavBar 와 같은 원본)
    음수 margin 으로 화살표를 시트 좌측 정렬선에 맞추고 행 높이는 그대로 둔다. */
 .back {
-  width: 44px;
-  height: 44px;
+  width: var(--touch-target);
+  height: var(--touch-target);
   margin: -11px 0 -11px -6px;
   flex: 0 0 auto;
 }
@@ -78,13 +79,19 @@
   margin-left: -6px;
 }
 
+/* 닫기 ✕ — 보이는 건 작아도 탭 영역은 44 */
 .close {
-  width: 24px;
-  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: -10px -10px -10px 0;
   flex: 0 0 auto;
-  font-size: 16px;
+  font-size: var(--font-size-16);
   line-height: 1;
   color: var(--icon-tertiary);
+  touch-action: manipulation;
 }
 
 .title {
@@ -99,9 +106,10 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--margin-16);
   font-size: var(--font-size-14);
   line-height: var(--line-height-body);
   color: var(--text-secondary);
@@ -111,7 +119,7 @@
 .footer {
   flex: 0 0 auto;
   display: flex;
-  gap: 8px;
+  gap: var(--margin-8);
 }
 
 .footer > * {
@@ -131,35 +139,32 @@
   border: 0;
 }
 
-/* 열릴 때 포커스는 시트 자체에 간다 — 마우스·터치 사용자에겐 테두리를 그리지 않는다 */
+/* 열릴 때 포커스는 시트 자체에 간다 — 키보드로 연 경우에만 링을 그린다(global :focus-visible) */
+/* 열릴 때 포커스는 시트 자체에 간다(포커스 가두기용). 컨테이너엔 링을 그리지 않는다 —
+   Tab 을 누르면 첫 컨트롤이 global :focus-visible 링을 받는다. */
 .sheet:focus {
   outline: none;
 }
 
 /* ── info 변형 (Figma `1375:3328` LH 표준 설명 시트) ─────────────────
-   결정이 아니라 읽고 닫는 시트라 치수가 다르다.
-   radius 20 · 좌우 20 · 위 8 / 아래 34 · gap 16 · 그래버 36×4 · 제목 17 Bold */
+   결정이 아니라 읽고 닫는 시트라 여백이 다르다. 모서리·제목 크기는 기본과 같다. */
 .info {
-  padding: 8px 20px 34px;
-  gap: 16px;
-  border-radius: 20px 20px 0 0;
+  padding: var(--margin-8) var(--margin-20) var(--margin-36);
+  gap: var(--margin-16);
 }
 
 .info .grabber {
   width: 36px;
   height: 4px;
-  border-radius: 3px;
   background: var(--border-tertiary);
 }
 
 .info .title {
-  font-size: 17px;
   font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-body);
 }
 
 .info .body {
-  gap: 12px;
+  gap: var(--margin-12);
 }
 
 /* 제목 + 설명 한 줄 (Figma `2116:3841` Header — gap 4) */
@@ -167,7 +172,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--margin-4);
   min-width: 0;
 }
 
@@ -179,13 +184,10 @@
   color: var(--text-tertiary);
 }
 
-/* 설명이 붙은 info 시트는 제목이 SemiBold·1.4 다 (Figma `2116:3842`).
-   제목만 있는 LH 설명 시트(`1375:3328`)는 Bold 그대로. */
 .info .titleGroup .title {
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-title);
 }
 
 .info .footer {
-  padding-top: 8px;
+  padding-top: var(--margin-8);
 }

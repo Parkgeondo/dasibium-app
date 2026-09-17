@@ -34,7 +34,7 @@ export type RoomName = '거실' | '침실' | '주방' | '욕실';
 export type Role = 'landlord' | 'tenant';
 
 /** 상태 배지 톤 */
-export type Tone = 'info' | 'warn' | 'gray' | 'success' | 'error';
+export type Tone = 'info' | 'warn' | 'success' | 'error';
 
 export interface Contract {
   tenantName: string;

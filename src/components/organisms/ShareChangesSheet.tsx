@@ -9,9 +9,9 @@ import { activeTenant, useAppStore } from '../../store/appStore';
 import styles from './ShareChangesSheet.module.css';
 
 const KIND: Record<ItemChangeKind, { label: string; tone: BadgeTone }> = {
-  added: { label: '새 항목', tone: 'brand' },
+  added: { label: '새 항목', tone: 'success' },
   updated: { label: '수정', tone: 'info' },
-  removed: { label: '삭제', tone: 'gray' },
+  removed: { label: '삭제', tone: 'error' },
 };
 
 /**

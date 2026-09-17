@@ -43,7 +43,15 @@ export default function TenantSign() {
       gutter={false}
       header={<NavBar title="최종 확인" />}
       footer={
-        <CtaBar helper="이 기록은 퇴거 정산의 기준이 됩니다.">
+        <CtaBar
+          helper={
+            !agreed
+              ? '아래 동의 2개를 체크하면 서명할 수 있어요'
+              : !signature
+                ? '서명을 남기면 동의가 완료돼요'
+                : '이 기록은 퇴거 정산의 기준이 됩니다.'
+          }
+        >
           <Button
             fullWidth
             disabled={!agreed || !signature}

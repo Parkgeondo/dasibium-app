@@ -1,13 +1,13 @@
-/* 상태 뱃지 — Figma "상태 뱃지 - 임차인 확인 완료/대기" 컴포넌트 기준.
-   padding 6/3 · radius 8 · Pretendard SemiBold 12 · 틴트 배경 + 전용 글자색 */
+/* Figma `상태 뱃지`(1602:3012) — radius 8 · padding 4/8 · 12 SemiBold · 틴트 배경 + 글자용 시맨틱 색.
+   값은 Component/Badge 토큰. */
 
 .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 3px 6px;
-  border-radius: var(--radius-badge);
+  gap: var(--margin-4);
+  padding: var(--badge-padding-y) var(--badge-padding-x);
+  border-radius: var(--badge-radius);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
@@ -16,65 +16,17 @@
 
 .info {
   background: var(--tint-info);
-  color: var(--on-tint-info);
+  color: var(--semantic-info-text);
 }
 .warn {
   background: var(--tint-warning);
-  color: var(--on-tint-warning);
+  color: var(--semantic-warning-text);
 }
 .success {
   background: var(--tint-success);
-  color: var(--semantic-success);
+  color: var(--semantic-success-text);
 }
 .error {
   background: var(--tint-error);
-  color: var(--semantic-error);
-}
-.gray {
-  background: var(--label-gray);
-  color: var(--text-tertiary);
-}
-.brand {
-  background: var(--brand-quaternary);
-  color: var(--brand-primary);
-}
-
-/* ── 상태 점 ──────────────────────────────────────────────────────
-   최종 확인·LH 표준 설명처럼 색을 절제해야 하는 자리에서만 쓴다.
-   목록/대시보드의 상태 표시는 위의 뱃지가 기본이다.
-   ────────────────────────────────────────────────────────────────── */
-.statusDot {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--font-size-12);
-  color: var(--text-tertiary);
-}
-
-.statusDot::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--dot-color, var(--text-disable));
-  flex: 0 0 auto;
-}
-
-.dotInfo {
-  --dot-color: var(--on-tint-info);
-}
-.dotWarn {
-  --dot-color: var(--semantic-warning);
-}
-.dotSuccess {
-  --dot-color: var(--semantic-success);
-}
-.dotError {
-  --dot-color: var(--semantic-error);
-}
-.dotGray {
-  --dot-color: var(--text-disable);
-}
-.dotBrand {
-  --dot-color: var(--brand-primary);
+  color: var(--semantic-error-text);
 }

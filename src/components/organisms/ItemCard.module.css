@@ -7,8 +7,8 @@
   gap: 10px;
   width: 100%;
   padding: 16px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  border: var(--stroke-1) solid var(--card-border);
+  border-radius: var(--card-sm-radius);
   background: var(--bg-inverse);
   text-align: left;
 }
@@ -44,7 +44,7 @@
 .dot {
   width: 2px;
   height: 2px;
-  border-radius: 50%;
+  border-radius: var(--radius-9999);
   background: currentColor;
   flex: 0 0 auto;
 }
@@ -74,7 +74,7 @@
   position: relative;
   width: 46px;
   height: 46px;
-  border-radius: 5px;
+  border-radius: var(--thumb-radius);
   overflow: hidden;
   flex: 0 0 auto;
 }
@@ -94,7 +94,7 @@
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.5);
-  color: #fff;
+  color: var(--text-quaternary);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-semibold);
 }
@@ -117,4 +117,10 @@
 .roomGroup span {
   font-size: var(--font-size-12);
   color: var(--text-tertiary);
+}
+
+/* 입실 / 퇴실 꼬리표 — 두 묶음이 나란할 때 구분이 되게 */
+.meta b {
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
 }

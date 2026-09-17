@@ -4,7 +4,7 @@
 .dim {
   position: absolute;
   inset: 0;
-  background: #000;
+  background: var(--system-black);
   overflow: hidden;
 }
 
@@ -24,7 +24,7 @@
   top: 13.79%;
   width: 79.47%;
   height: 79.56%;
-  border-radius: 12px;
+  border-radius: var(--card-sm-radius);
   overflow: hidden;
   z-index: 2;
   transition:
@@ -84,7 +84,7 @@
 
 .composerBox {
   background: var(--bg-dark);
-  border-radius: var(--radius-button);
+  border-radius: var(--button-radius);
   padding: 14px;
 }
 
@@ -108,11 +108,12 @@
   min-height: 44px;
   background: transparent;
   border: 0;
-  color: #fff;
+  color: var(--text-quaternary);
   font-size: var(--font-size-15);
   line-height: 1.45;
   resize: none;
-  outline: none;
+  outline: var(--stroke-2) solid transparent;
+  box-shadow: 0 0 0 3px var(--brand-quaternary);
 }
 
 .composerBox textarea::placeholder {
@@ -163,8 +164,8 @@
   content: '';
   width: 134px;
   height: 5px;
-  border-radius: 100px;
-  background: #fff;
+  border-radius: var(--radius-9999);
+  background: var(--bg-inverse);
 }
 
 /* 메모 입력 (03 강조 메모 입력) */
@@ -180,7 +181,7 @@
 
 .memoBox {
   background: rgba(16, 19, 26, 0.93);
-  border-radius: var(--radius-button);
+  border-radius: var(--button-radius);
   padding: 14px;
 }
 
@@ -189,10 +190,11 @@
   min-height: 64px;
   background: transparent;
   border: 0;
-  color: #fff;
+  color: var(--text-quaternary);
   font-size: var(--font-size-15);
   resize: none;
-  outline: none;
+  outline: var(--stroke-2) solid transparent;
+  box-shadow: 0 0 0 3px var(--brand-quaternary);
 }
 
 .memoBox textarea::placeholder {
@@ -202,5 +204,5 @@
 .counter {
   text-align: right;
   font-size: var(--font-size-11);
-  color: #9aa4b8;
+  color: var(--text-tertiary);
 }

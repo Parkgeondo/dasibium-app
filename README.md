@@ -40,20 +40,28 @@ src/
 - 두 역할이 공유하는 화면은 `features/`에 두고 `role` prop 으로 가른다
   (사진 기록·사진 뷰어·채팅·더보기).
 
-## 2. 디자인 토큰
+## 2. 디자인 토큰 — 3계층, Figma 변수 컬렉션과 1:1
 
-`src/styles/tokens.css` 의 변수명은 **Figma 변수 경로를 그대로 옮긴 것**이다.
+`src/styles/tokens.css` 는 Figma 변수 컬렉션을 그대로 옮긴 세 층이다. 변수명은 Figma 경로의 케밥케이스.
 
-| Figma | CSS |
-|---|---|
-| `Brand Color/Primary(brand)` | `--brand-primary` |
-| `Text Color/Secondary(txt)` | `--text-secondary` |
-| `Background Color/Quaternary(bg)` | `--bg-quaternary` |
-| `Title/T4_B` | `<Text variant="T4_B">` |
+| 층 | Figma 컬렉션 | CSS 예 |
+|---|---|---|
+| 1 Primitive | `Corner radius` · `Margin` · `Strock` · `Typography` | `--radius-12` `--margin-16` `--stroke-1` `--font-size-14` |
+| 2 Semantic | `Color Modes` (임대인 / Prelude 두 모드) | `--brand-primary` `--text-brand` `--semantic-warning-text` `--label-brand-press` |
+| 3 Component | `Component` (alias 만, 값 없음) | `--card-radius` `--button-fill-brand` `--input-height` `--chip-height` `--badge-radius` |
 
-**색상 모드**는 Figma 의 `Color Modes` 컬렉션과 같은 구조다.
-`<div data-role="landlord|tenant">` 가 브랜드 변수만 통째로 바꾼다
-— 임대인 오렌지 `#ff7119` / 임차인(Prelude) 파랑 `#1479cc`.
+**규칙**
+- 컴포넌트 CSS 는 3층(없으면 2층)만 쓴다. 1층 숫자 토큰(`--radius-12`)을 직접 쓰지 않는다.
+- 값을 바꿀 땐 Figma 변수부터 바꾸고 코드를 따라 맞춘다. Figma 가 원본이다.
+- 3층은 `:root` 와 `[data-role]` 두 곳에 선언돼 있다. `:root` 에만 두면 alias 가 :root 에서 굳어
+  임차인 모드에서 `--brand-primary` 를 바꿔도 `--button-fill-brand` 가 오렌지로 남는다(겪은 함정).
+
+**색상 모드** — `<div data-role="landlord|tenant">` 가 브랜드 계열 변수를 통째로 바꾼다.
+임대인 오렌지 `#ff7119` / 임차인(Prelude) 파랑 `#1479cc`.
+
+**대비 규칙(결정 8)** — 오렌지는 흰 배경에서 2.75:1 이라 **글자로는 쓰지 않는다**.
+채움(버튼·FAB·배지 배경)은 `--brand-primary`, 흰 배경 위 글자·링크·숫자 강조는 `--text-brand`(#cc4e00, 4.5:1).
+시맨틱 색도 같다 — 채움은 `--semantic-warning`, 글자는 `--semantic-warning-text`. 배지·`<Text color>` 는 이미 글자용을 쓴다.
 
 ## 3. 이 앱의 시각 규칙 — Figma 원본에서 읽어온 값
 
@@ -61,33 +69,47 @@ src/
 > 그 피드백은 원래 **차감 근거 리스트 한 곳**에서 나온 것이었는데 앱 전체 규칙으로 확대한 탓에
 > 원본과 크게 어긋났다. 지금은 Figma 원본을 기준으로 되돌렸다.
 
-**카드**
-- 대시보드 계열 카드: 흰 배경, **radius 18**, padding 20, 보더 없음 (`--radius-card`)
-- 목록/항목 카드: 흰 배경, **radius 12**, 보더 `#e5e7eb`, padding `8 16 15`
+> 2026-09-17~18 다듬기(`D:\월세관리앱\refine\`)에서 아래 규칙을 확정했다. 결정 번호는 `refine/audit-2026-09-17.md` 와 메모리의 것.
+
+**카드** (`molecules/Card`) — radius 는 두 값뿐 (결정 2), 그림자 없음 (결정 7)
+- 대시보드·요약·세입자 카드: `--card-radius`(16) — 18 은 폐기
+- 목록/항목 카드(`variant="list"`, ItemCard, PinRow, building-status-card): `--card-sm-radius`(12), 보더 `--card-border`
 - 계약 만료 임박은 **브랜드 오렌지로 꽉 채운 카드** — 화면당 하나만
+- 그림자는 `--shadow-float` 하나뿐이고 떠 있는 것(FAB·시트·토스트)에만 쓴다
 
 **원상 복구 기준** (`molecules/StandardNote`)
-- `--bg-quaternary` 틴트 박스, radius 6, padding `12 8`
-- 타이틀은 `--border-tertiary` 배경의 **알약**, 12 Medium, 자간 -0.3
+- `--bg-quaternary` 틴트 박스, radius `--radius-8`, padding `12 8`
+- 타이틀은 `--border-tertiary` 배경의 **알약**, 12 Medium
 - 본문 14 Regular **Primary**
 
-**상태 표시** (`atoms/Badge`)
-- 알약 배지가 기본. radius 8, padding `3 6`, 12 SemiBold
-- 확인 완료/진행 = `--tint-info` + `#005eea` · 대기 = `--tint-warning` + `#ae5f35`
-- `StatusDot`(6px 점)은 색을 절제해야 하는 화면(최종 확인·LH 표준 설명)에서만
+**상태 표시** (`atoms/Badge`) — 네 가지뿐 (결정 5). `StatusDot` 은 삭제했다
+- Figma `상태 뱃지` Type=Info/Warning/Error/Success 와 1:1. `--badge-radius`(8), padding `4 8`, 12 SemiBold
+- 배경은 `--tint-*`, 글자는 `--semantic-*-text` (틴트 위·흰 배경 위 모두 5:1 이상)
+- 세입자 카드 D-day 알약은 **만료 30일 이내에만** 뜬다 (`derive.ddayLabel`)
 
-**입력 폼** (`atoms/Field`) — 두 종류가 있다
-- `variant="section"` (항목 상세류): 라벨 16 SemiBold · 입력칸 h44 · gap 6
-- `variant="form"` (건물/세입자 추가류): 라벨 14 Regular(System Black) · 입력칸 h48 · gap 10
+**입력 폼** (`atoms/Field`) — 한 종류 (결정 3). `variant` prop 은 무시된다
+- 라벨 14 Medium `--input-label`(Secondary) · gap 8 · 입력칸 `--input-height`(48) · radius 12 · 보더 `--input-border`(Border Secondary)
+- 입력 글자는 **16** — iOS 가 16 미만 입력칸을 포커스하면 화면을 확대하기 때문
+- 필수 누락은 CTA 를 비활성으로 막지 않는다. CTA 는 항상 눌리고, 누르면 `error` 가 그 필드 아래 뜨고 포커스가 간다
+  (`Field` 가 `role="alert"` 와 `aria-describedby` 를 이어 준다)
+- 금액은 `type="number"` 대신 `inputMode="numeric" pattern="[0-9]*"` + `affix="만원"`
 
-**칩** (`atoms/Chip`) — 세 종류
-- 기본(`Tab Button`): 선택 시 **네이비 채움 + 흰 글자** (사진 기록 필터)
-- `selection`(`Selection Chip`): h44 · radius 22 · 선택 시 브랜드 틴트 + 브랜드 테두리 (건물 유형)
-- `brand`: 선택 시 브랜드 채움 (카테고리 고르기)
+**칩** (`atoms/Chip`) — 두 종류, 높이 44 (결정 4·9)
+- `kind="filter"` = Figma `Tab Button`: 목록을 거르는 단일 선택. 선택 = **브랜드 채움 + 흰 글자** (네이비 채움 폐기)
+- `kind="select"` = Figma `Selection Chip`: 값을 고르는 선택지. 기본 글자 Tertiary Bold, 선택 = 브랜드 틴트 + 브랜드 테두리 + `--text-brand`
+- 옛 `selection`·`brand` prop 은 `kind="select"` 로 읽힌다
 
-**버튼** (`atoms/Button`)
-- `Component 4` = 흰 배경 + `--label-border`(#8b96a4) 실선, radius 10, padding `12 16`, 14 Medium
-- 새로 만드는 동작("+ 항목추가")은 같은 버튼의 **점선** 변형
+**버튼** (`atoms/Button`) — Figma `Component 3` 과 같은 축
+- `design` = brand / gray / lineGray / dashed / ghost. `size` = xl 52 / lg 48 / md 44 / sm 38 (`--button-height-*`). radius 12
+- 주 CTA(xl)의 글자는 **16 SemiBold(Title/T4_B)** — 오렌지 위 흰 글자(2.75:1)를 브랜드 예외로 두는 대신 크기로 보완한다 (결정 8)
+- 눌림은 `--button-fill-brand-press`(Label Color/Brand/Press), 비활성은 `--button-fill-brand-disabled` + `--button-text-disabled`(#8b91a0)
+- 새로 만드는 동작("+ 항목추가")은 lineGray 의 **점선** 변형 `dashed`
+
+**탭 영역과 글자 크기**
+- 탭 가능한 것은 `--touch-target`(44) 이상. 보이는 건 작아도 히트 영역을 늘린다(시트 닫기 ✕, PinRow 삭제 ✕, DetailLink, 체크박스 행)
+- 본문 글자는 **12 이상** (결정 10). PinRow 라벨 9/10 → 12
+- 뒤로가기(`NavBar`)는 라우터 초기 진입(`location.key === 'default'`)이면 역할 홈으로 보낸다 — 딥링크·새로고침 직후 대비
+- 목록이 비면 `molecules/EmptyState`(제목 + 설명 + 다음 행동 하나)를 보여준다. 채팅 목록·사진 기록에 붙어 있다
 
 **3D 맵** (`organisms/RoomMap`)
 - 345×195 그라디언트 카드(`#e6eff5 → #f4f7f9`, radius 12) 안에 191×168 렌더 이미지
@@ -95,7 +117,8 @@ src/
 - 핀 좌표는 `ROOM_COUNT_BADGE` 와 `damagePins` 의 x/y 에 원본 값 그대로 들어 있다
 
 **타이틀 바** (`molecules/NavBar`)
-- padding `11.5 15`, 좌우 슬롯 44×44(비어 있어도 자리 유지), 타이틀은 가운데 절대 배치 16 SemiBold
+- 좌우 슬롯 44×44(비어 있어도 자리 유지), 타이틀은 가운데 절대 배치 16 SemiBold
+- 오른쪽 텍스트 동작("삭제"·"선택")은 14 Bold `--text-brand`. 공유 버튼은 Button sm(38)·lineGray 규격
 
 **그 밖에 유지되는 원칙**
 - 바텀시트는 "한 가지 결정"만. 필수 입력이 2개 이상이거나 스크롤이 필수면 페이지로 올린다

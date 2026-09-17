@@ -10,8 +10,8 @@
   padding: 10px 16px 10px 65px;
   /* 원본 stroke 는 안쪽이라 보더로 주면 높이가 69 → 71 로 늘어난다 */
   border: 0;
-  box-shadow: inset 0 0 0 1px #e0e9ef;
-  border-radius: 12px;
+  box-shadow: inset 0 0 0 var(--stroke-1) var(--card-border);
+  border-radius: var(--card-sm-radius);
   background: var(--bg-inverse);
   overflow: hidden;
   text-align: left;
@@ -36,8 +36,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: -12px -12px -12px 0;
   flex: 0 0 auto;
   padding: 0;
   border: 0;
@@ -91,8 +92,8 @@
 
 .pin span {
   position: relative;
-  color: #fff;
-  font-size: 10px;
+  color: var(--text-quaternary);
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-extrabold);
   transform: translateY(-13%);
 }
@@ -113,16 +114,16 @@
 }
 
 .shot span {
-  font-size: 9px;
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-medium);
-  color: #6b7184;
+  color: var(--text-tertiary);
   white-space: nowrap;
 }
 
 .shot img {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: var(--thumb-radius);
   object-fit: cover;
 }
 
@@ -130,7 +131,7 @@
 .missing {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: var(--thumb-radius);
   border: 1px dashed var(--border-secondary);
   background: var(--bg-quaternary);
   display: inline-flex;
@@ -188,7 +189,7 @@
 .totalDivider {
   height: 1px;
   width: 100%;
-  background: #edf1f4;
+  background: var(--bg-tertiary);
 }
 
 .totalRow {

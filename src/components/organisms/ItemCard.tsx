@@ -60,7 +60,7 @@ function PhotoBlock({ block }: { block: PhotoBlockData }) {
         <i className={styles.dot} />
         {block.date}
         <i className={styles.dot} />
-        {block.label}
+        <b>{block.label}</b>
       </span>
 
       <span className={styles.thumbs}>
