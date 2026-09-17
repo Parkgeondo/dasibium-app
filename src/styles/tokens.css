@@ -1,0 +1,128 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   디자인 토큰 — Figma "임대인 월세 관리 서비스"(oFSpZkLvC32dyUnKwHMVbo)
+   변수명은 Figma 변수 경로를 그대로 케밥케이스로 옮긴 것이다.
+   예) Brand Color/Primary(brand) → --brand-primary
+   값을 고칠 때는 Figma 쪽도 같이 고칠 것.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Brand Color — 기본은 임대인 모드(오렌지) */
+  --brand-primary: #ff7119;
+  --brand-secondary: #fba551;
+  --brand-tertiary: #f7dcc1;
+  --brand-quaternary: #fbefe3;
+
+  /* Text Color */
+  --text-primary: #1e273d;
+  --text-secondary: #4f5669;
+  --text-tertiary: #6b7185;
+  --text-quaternary: #ffffff;
+  --text-disable: #b9bdc8;
+
+  /* Background Color */
+  --bg-inverse: #ffffff;
+  --bg-primary: #d4dfe8;
+  --bg-secondary: #e0e9f0;
+  --bg-tertiary: #edf1f4;
+  --bg-quaternary: #f4f7f9;
+  --bg-dark: #111212;
+
+  /* Border Color */
+  --border-primary: #1e273d;
+  --border-secondary: #ccd4da;
+  --border-tertiary: #e0e9ef;
+
+  /* Icon Color */
+  --icon-primary: #313147;
+  --icon-secondary: #4b4b58;
+  --icon-tertiary: #747683;
+  --icon-disable: #bbbbc9;
+  --icon-inverse: #ffffff;
+
+  /* Label Color */
+  --label-gray: #f1f1f5;
+  --label-border: #8b96a4;
+  --label-focus: #ff7119;
+
+  /* Semantic Color */
+  --semantic-success: #00a452;
+  --semantic-warning: #f8aa01;
+  --semantic-error: #e32200;
+  --semantic-info: #005de9;
+  --tint-success: #e0f4ea;
+  --tint-info: #e0ecfc;
+  --tint-warning: #fef5e1;
+  --tint-error: #fce4e0;
+  /* 틴트 위에 얹는 글자색 — 상태 뱃지 컴포넌트에서 쓰는 값 */
+  --on-tint-info: #005eea;
+  --on-tint-warning: #ae5f35;
+
+  /* System */
+  --system-black: #111111;
+  --system-white: #ffffff;
+  --opacity-60: #11111199;
+  --opacity-70: #111111b2;
+  --opacity-80: #111111cc;
+
+  /* Font — Font_Family/KR_EN */
+  --font-family: "Pretendard", -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  /* Font_Number */
+  --font-size-11: 11px;
+  --font-size-12: 12px;
+  --font-size-14: 14px;
+  --font-size-15: 15px;
+  --font-size-16: 16px;
+  --font-size-18: 18px;
+  --font-size-20: 20px;
+  --font-size-24: 24px;
+  --font-size-32: 32px;
+  --font-size-13: 13px;
+
+  /* lineHeight — Title 1.4 / Body 1.45 */
+  --line-height-title: 1.4;
+  --line-height-body: 1.45;
+
+  /* Spacing — deFaultMargin 16 */
+  --margin-default: 16px;
+  --space-0: 0px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+
+  /* Radius — 홈·대시보드 계열 카드는 18, 리스트/목록 카드는 16 */
+  --radius-card: 18px;
+  --radius-card-sm: 16px;
+  --radius-button: 12px;
+  --radius-input: 10px;
+  --radius-sheet: 12px;
+  --radius-badge: 8px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-02: 0 2px 8px #0000000f, 0 1px 2px #0000000a;
+  --shadow-04: 0 8px 24px #0000001f, 0 2px 6px #0000000a;
+
+  /* safe area */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── 색상 모드 ─────────────────────────────────────────────────────────
+   Figma 컬렉션 "Color Modes" 와 같은 구조.
+   임대인 = 오렌지(기본) / 임차인 = Prelude 파랑.
+   ───────────────────────────────────────────────────────────────────── */
+[data-role="tenant"] {
+  --brand-primary: #1479cc;
+  --brand-secondary: #71bbf8;
+  --brand-tertiary: #c9e3f9;
+  --brand-quaternary: #ecf5fd;
+  --label-focus: #1479cc;
+}

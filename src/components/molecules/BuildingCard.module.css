@@ -1,0 +1,174 @@
+/* Figma `915:3019` building-status-card — 흰 카드 radius 12 · p16 · h109 */
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 109px;
+  padding: var(--margin-default);
+  border-radius: 12px;
+  background: var(--bg-inverse);
+  text-align: left;
+}
+
+/* 삭제할 것을 고르는 중 왼쪽에 붙는 동그라미 (사진 기록 선택과 같은 모양) */
+.check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-secondary);
+  color: transparent;
+}
+
+.selected .check {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+.selected {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  font-size: var(--font-size-18);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.count,
+.occupancy {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+/* 임대중 / 만료 임박 / 공실 비율 막대 */
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rented {
+  background: var(--semantic-success);
+}
+.expiring {
+  background: var(--semantic-warning);
+}
+.vacant {
+  background: var(--bg-primary);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.legendItem em {
+  font-style: normal;
+  font-size: var(--font-size-15);
+  font-weight: var(--font-weight-medium);
+  margin-left: 4px;
+}
+
+/* 점선 추가 카드 (건물 목록 비어있음 / 목록 끝) */
+.addCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 92px;
+  padding: 10px;
+  border: 1px dashed #d7dce2;
+  border-radius: 18px;
+  background: var(--bg-inverse);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
+/* 집 아이콘 위에 + 를 겹친다 */
+.addIcon {
+  position: relative;
+  width: 22px;
+  height: 22.158px;
+}
+
+.addIcon .house {
+  position: absolute;
+  inset: 0;
+}
+
+.addIcon .plus {
+  position: absolute;
+  left: 15px;
+  top: 15.16px;
+}
+
+/* 검색 상자 */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-tertiary);
+  border-radius: 12px;
+  background: var(--bg-inverse);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+}

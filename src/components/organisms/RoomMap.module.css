@@ -1,0 +1,177 @@
+/* Figma 3D 맵 — 345×195 그라디언트 카드 안에 191×168 렌더 이미지를 가운데 둔다.
+   핀/배지는 이미지가 아니라 카드 기준 절대 좌표다. */
+
+.wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.room {
+  position: relative;
+  width: 345px;
+  max-width: 100%;
+  height: 195px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #e6eff5 0%, #f4f7f9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 시트 안처럼 남는 자리를 다 쓰는 경우 */
+.wrapFill {
+  flex: 1;
+  min-height: 0;
+  align-self: stretch;
+}
+
+.roomFill {
+  width: 100%;
+  height: 100%;
+}
+
+.render {
+  width: 191px;
+  height: 168px;
+  object-fit: contain;
+}
+
+/* three.js 캔버스와 그 위에 얹는 마커들 */
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* 세로로 끌면 카드가 돌아야 하니 브라우저 제스처를 넘기지 않는다 */
+  touch-action: none;
+}
+
+.tappable {
+  cursor: pointer;
+}
+
+/* 마커 — 논리 크기는 핀 16×20 / 배지 25×25.
+   에셋은 드롭섀도 때문에 그보다 크게 그려지므로 바깥으로 흘려보낸다. */
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.marker img {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* 3D 마커는 좌표를 three.js 가 매 프레임 transform 으로 넣어준다.
+   첫 프레임 전에는 (0,0) 에 있으므로 감춰 두고, 좌표가 들어오면 보인다. */
+.marker3d {
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  will-change: transform;
+  /* 도면을 돌리는 드래그가 마커에 막히지 않게 */
+  pointer-events: none;
+}
+
+button.marker3d {
+  pointer-events: auto;
+}
+
+/* 핀: 24×28 에셋을 16×20 자리에 (좌우 -25%, 아래 -40%).
+   브랜드 색이 박힌 벡터라 역할별로 파일을 바꿔 끼운다. */
+.pin .glyph {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 0;
+  bottom: -40%;
+  width: 150%;
+  height: 140%;
+  background: url('/icons/pin-small.svg') no-repeat center / contain;
+}
+
+[data-role='tenant'] .pin .glyph {
+  background-image: url('/icons/pin-small-tenant.svg');
+}
+
+/* 배지: 33×33 에셋을 25×25 자리에 (좌우 -16%, 아래 -32%).
+   전역 `img { max-width:100% }` 리셋이 이 132%를 도로 100%로 눌러 원이 타원으로
+   찌그러지므로(가로만 잘리고 세로는 그대로) 여기서 다시 풀어준다. */
+.count img {
+  left: -16%;
+  right: -16%;
+  top: 0;
+  bottom: -32%;
+  width: 132%;
+  max-width: none;
+  height: 132%;
+}
+
+.label {
+  position: relative;
+  color: #fff;
+  text-align: center;
+}
+
+/* 물방울 핀은 숫자가 위쪽 원 안에 들어간다 — 핀 자체를 Figma 스펙보다 키운 만큼 글자도 같이 키움 */
+.pin .label {
+  font-size: 12px;
+  font-weight: var(--font-weight-extrabold);
+  transform: translateY(-13%);
+}
+
+.count .label {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dim {
+  opacity: 0.45;
+}
+
+.caption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--opacity-60);
+  color: #fff;
+  font-size: var(--font-size-12);
+}
+
+/* 하단 중앙 그래버 — 잡고 아래로 끌면 카드가 커진다 */
+.grabber {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.grabberBar {
+  width: 44px;
+  height: 5px;
+  border-radius: 55px;
+  background: rgba(30, 39, 61, 0.22);
+}

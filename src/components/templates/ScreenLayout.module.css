@@ -1,0 +1,45 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-inverse);
+  overflow: hidden;
+  animation: screen-fade-in 0.18s ease;
+}
+
+.quaternary {
+  background: var(--bg-quaternary);
+}
+
+.dark {
+  background: var(--bg-dark);
+}
+
+/* NavBar 가 제 흰 배경을 깔지 않고 화면 배경 위에 그대로 얹히는 화면.
+   NavBar 의 기본 배경 규칙(.navbar)과 무게를 같게 두면 불러온 순서에 따라
+   지느냐 이기느냐가 갈리므로, 클래스를 하나 더 얹어 확실히 이기게 한다. */
+.screen .flatHeader > * {
+  background: transparent;
+}
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 20px;
+  /* 데스크톱 미리보기에서 스크롤바가 폭을 15px 먹으면 카드가 343 → 328 로 좁아져
+     Figma 와 대조가 안 된다. 실기기에는 없는 막대이므로 숨긴다. */
+  scrollbar-width: none;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 좌우 기본 여백 (deFaultMargin 16) */
+.gutter {
+  padding-left: var(--margin-default);
+  padding-right: var(--margin-default);
+}

@@ -1,0 +1,113 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { RoleShell } from './App';
+
+/* 임대인 */
+import LandlordHome from './pages/landlord/Home';
+import BuildingList from './pages/landlord/BuildingList';
+import BuildingAdd from './pages/landlord/BuildingAdd';
+import TenantList from './pages/landlord/TenantList';
+import TenantAddName from './pages/landlord/TenantAddName';
+import TenantAddContract from './pages/landlord/TenantAddContract';
+import RoomChoice from './pages/landlord/RoomChoice';
+import RoomDrawPage from './pages/landlord/RoomDrawPage';
+import TenantDetail from './pages/landlord/TenantDetail';
+import SendLink from './pages/landlord/SendLink';
+import RecordList from './pages/landlord/RecordList';
+import RecordItemDetail from './pages/landlord/RecordItemDetail';
+import CategoryPick from './pages/landlord/CategoryPick';
+import CameraPage from './pages/landlord/CameraPage';
+import PhotoMark from './pages/landlord/PhotoMark';
+import PhotoMemo from './pages/landlord/PhotoMemo';
+import PositionPick from './pages/landlord/PositionPick';
+import PhotoLibrary from './pages/landlord/PhotoLibrary';
+import PhotoDetail from './pages/landlord/PhotoDetail';
+import ExitList from './pages/landlord/ExitList';
+import ExitItem from './pages/landlord/ExitItem';
+import Settle from './pages/landlord/Settle';
+import ChatList from './pages/landlord/ChatList';
+import DisputeDetail from './pages/landlord/DisputeDetail';
+import LandlordChat from './pages/landlord/Chat';
+import LandlordMore from './pages/landlord/More';
+
+/* 임차인 */
+import TenantCode from './pages/tenant/Code';
+import TenantHome from './pages/tenant/Home';
+import TenantItems from './pages/tenant/Items';
+import TenantItemDetail from './pages/tenant/ItemDetail';
+import TenantItemAdd from './pages/tenant/ItemAdd';
+import TenantPhotoLibrary from './pages/tenant/PhotoLibrary';
+import TenantPhotoDetail from './pages/tenant/PhotoDetail';
+import TenantObjection from './pages/tenant/Objection';
+import TenantChat from './pages/tenant/Chat';
+import TenantSign from './pages/tenant/Sign';
+import TenantMore from './pages/tenant/More';
+
+export const router = createBrowserRouter([
+  { path: '/', element: <Navigate to="/landlord" replace /> },
+
+  {
+    path: '/landlord',
+    element: <RoleShell role="landlord" />,
+    children: [
+      { index: true, element: <LandlordHome /> },
+
+      { path: 'buildings', element: <BuildingList /> },
+      { path: 'buildings/new', element: <BuildingAdd /> },
+      { path: 'buildings/:buildingId', element: <TenantList /> },
+      { path: 'buildings/:buildingId/tenants/new', element: <TenantAddName /> },
+      { path: 'buildings/:buildingId/tenants/new/contract', element: <TenantAddContract /> },
+      { path: 'buildings/:buildingId/tenants/new/room', element: <RoomChoice /> },
+      { path: 'buildings/:buildingId/tenants/new/room/draw', element: <RoomDrawPage /> },
+
+      { path: 'tenants/:tenantId', element: <TenantDetail /> },
+      { path: 'tenants/:tenantId/send-link', element: <SendLink /> },
+
+      { path: 'records', element: <RecordList /> },
+      { path: 'records/new', element: <CategoryPick /> },
+      { path: 'records/:itemId', element: <RecordItemDetail /> },
+      { path: 'records/:itemId/camera', element: <CameraPage /> },
+      { path: 'records/:itemId/mark', element: <PhotoMark /> },
+      { path: 'records/:itemId/memo', element: <PhotoMemo /> },
+      { path: 'records/:itemId/category', element: <CategoryPick /> },
+      { path: 'records/:itemId/position', element: <PositionPick /> },
+
+      { path: 'photos', element: <PhotoLibrary /> },
+      { path: 'photos/:photoKey', element: <PhotoDetail /> },
+
+      { path: 'exit', element: <ExitList /> },
+      { path: 'exit/:itemId', element: <ExitItem /> },
+      { path: 'exit/:itemId/camera', element: <CameraPage /> },
+      { path: 'exit/:itemId/mark', element: <PhotoMark /> },
+      { path: 'settle', element: <Settle /> },
+
+      { path: 'chats', element: <ChatList /> },
+      { path: 'chats/:chatId', element: <DisputeDetail /> },
+      { path: 'chats/:chatId/thread', element: <LandlordChat /> },
+
+      { path: 'more', element: <LandlordMore /> },
+    ],
+  },
+
+  {
+    path: '/tenant',
+    element: <RoleShell role="tenant" />,
+    children: [
+      { index: true, element: <Navigate to="/tenant/code" replace /> },
+      { path: 'code', element: <TenantCode /> },
+      { path: 'home', element: <TenantHome /> },
+      { path: 'items', element: <TenantItems /> },
+      { path: 'items/new', element: <TenantItemAdd /> },
+      { path: 'items/:itemId', element: <TenantItemDetail /> },
+      { path: 'items/:itemId/camera', element: <CameraPage /> },
+      { path: 'items/:itemId/mark', element: <PhotoMark /> },
+      { path: 'photos', element: <TenantPhotoLibrary /> },
+      { path: 'photos/:photoKey', element: <TenantPhotoDetail /> },
+      { path: 'objection', element: <TenantObjection /> },
+      { path: 'chat', element: <TenantChat /> },
+      { path: 'sign', element: <TenantSign /> },
+      { path: 'more', element: <TenantMore /> },
+    ],
+  },
+
+  { path: '*', element: <Navigate to="/landlord" replace /> },
+]);

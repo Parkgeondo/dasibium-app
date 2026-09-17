@@ -1,0 +1,61 @@
+/* Figma `889:2298` — 흰 컨테이너 안에 두 칸을 나눠 고르는 선택기.
+   고른 칸만 옅은 배경 + 채운 원 + 굵은 글씨가 된다. */
+
+.wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 14px;
+  background: var(--bg-inverse);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-disable);
+}
+
+/* 빈 원 */
+.mark {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--text-disable);
+  flex: 0 0 auto;
+}
+
+/* 선택됨 — 톤에 따라 배경과 색이 달라진다 */
+.on {
+  font-weight: var(--font-weight-bold);
+}
+
+.on .mark {
+  box-shadow: inset 0 0 0 4px currentColor;
+}
+
+.toneWarning.on {
+  background: #fdfbec;
+  color: var(--semantic-warning);
+}
+
+.toneBrand.on {
+  background: var(--brand-quaternary);
+  color: var(--brand-primary);
+}
+
+.toneSuccess.on {
+  background: var(--tint-success);
+  color: var(--semantic-success);
+}

@@ -1,0 +1,20 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+.stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.9;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 위치 지정 시트 안의 도면은 `RoomMap height="fill"` 이 그린다 */

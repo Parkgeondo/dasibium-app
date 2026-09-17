@@ -1,0 +1,58 @@
+/* Figma `Tab Button` — radius 999 · px12 py6 · min-w 40 · 14 Medium
+   선택됨 = Text Primary 채움 + 흰 글자 / 미선택 = 흰 배경 + #e5e7eb 보더 */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 40px;
+  padding: 6px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: var(--bg-inverse);
+  color: var(--text-primary);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  white-space: nowrap;
+}
+
+.selected {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--text-quaternary);
+}
+
+/* 카테고리 선택처럼 브랜드 색으로 고르는 자리 */
+.brandSelected {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--text-quaternary);
+}
+
+.small {
+  padding: 4px 10px;
+  font-size: var(--font-size-12);
+}
+
+/* Figma `Selection Chip` — h44 · radius 22 · px16 · 14 Bold.
+   건물 유형 고르기처럼 "무엇을 고를지" 묻는 자리에 쓴다. */
+.selection {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border-color: var(--border-tertiary);
+  color: var(--text-tertiary);
+  font-weight: var(--font-weight-bold);
+}
+
+.selectionOn {
+  background: var(--brand-quaternary);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.count {
+  font-weight: inherit;
+}

@@ -1,0 +1,139 @@
+/* 카드/리스트 기본 — 미니멀 규칙.
+   그림자·큰 컬러 배지·필 칩을 기본으로 쓰지 말 것.
+   카테고리 전체를 흰 카드 하나로 묶고, 안쪽은 1px 구분선으로 나눈다. */
+
+.card {
+  background: var(--bg-inverse);
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.padded {
+  padding: 16px;
+}
+
+.plain {
+  border: 0;
+  border-radius: 0;
+}
+
+.elevated {
+  border: 0;
+  box-shadow: var(--shadow-02);
+}
+
+.navy {
+  background: #242b3f;
+  border: 0;
+  color: var(--text-quaternary);
+}
+
+/* 섹션 */
+.section {
+  padding: 20px 0 8px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sectionTitle {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.sectionAction {
+  font-size: var(--font-size-13, 13px);
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* 리스트 행 — 카드 안에서 1px 선으로 나뉜다 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  color: inherit;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.rowBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowTitle {
+  font-size: var(--font-size-15);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.rowSub {
+  font-size: var(--font-size-12);
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTrailing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--icon-disable);
+  flex: 0 0 auto;
+}
+
+/* 키-값 나열 (계약 정보 등) */
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: var(--font-size-14);
+}
+
+.kv + .kv {
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.kvKey {
+  color: var(--text-tertiary);
+  flex: 0 0 auto;
+}
+
+.kvValue {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+  text-align: right;
+}
+
+.chipRow {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.chipRow::-webkit-scrollbar {
+  display: none;
+}

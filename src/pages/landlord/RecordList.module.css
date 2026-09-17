@@ -1,0 +1,14 @@
+/* Figma `1337:6075` 원상 복구 기준 블록 — 3D 맵과 카드 목록 사이 14px */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 var(--margin-default);
+}

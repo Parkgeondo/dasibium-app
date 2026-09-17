@@ -1,0 +1,147 @@
+/* Figma `1332:2939` 01 촬영 - 카메라 */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+.stage video,
+.stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 하단 조작부 — 셔터 줄 + 모드 줄 + Home Bar */
+.controls {
+  position: relative;
+  z-index: 5;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.shutterRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 직전 촬영 썸네일 (왼쪽 51px 원) */
+.lastShot {
+  width: 51px;
+  height: 51px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.lastShot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shutter {
+  width: 78.5px;
+  height: 78px;
+  flex: 0 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.shutter img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.shutter:disabled {
+  opacity: 0.5;
+}
+
+.modes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 60px;
+  padding-left: 47px;
+  width: 100%;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+}
+
+.modeOn {
+  color: var(--system-white);
+}
+
+.modeOff {
+  color: var(--text-disable);
+}
+
+.homeBar {
+  height: 34px;
+  margin-top: 20px;
+  padding-bottom: var(--safe-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.homeBar::after {
+  content: '';
+  width: 134px;
+  height: 5px;
+  border-radius: 100px;
+  background: #fff;
+}
+
+/* 카메라를 못 쓸 때 — 파일 선택으로 대체 */
+.fallback {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 32px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  z-index: 4;
+}
+
+.filePick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 18px;
+  border-radius: var(--radius-button);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: var(--font-size-14);
+  cursor: pointer;
+}
+
+.filePick input {
+  display: none;
+}

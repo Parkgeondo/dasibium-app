@@ -1,0 +1,81 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="106.003" height="129.073" viewBox="0 0 106.003 129.073" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="&#236;&#157;&#188;&#235;&#159;&#172;&#236;&#138;&#164;&#237;&#138;&#184; - &#236;&#189;&#148;&#235;&#147;&#156; &#236;&#149;&#136;&#235;&#130;&#180;">
+<g id="Ellipse 21" filter="url(#filter0_g_0_71)">
+<path d="M102.464 116.087C104.011 108.824 101.638 98.5354 95.2822 97.1821C88.9264 95.8287 81.4158 102.914 79.8691 110.178C78.3225 117.442 82.221 124.427 88.5769 125.781C94.9327 127.134 100.917 123.351 102.464 116.087Z" fill="#7290B4"/>
+</g>
+<g id="Rectangle 199" filter="url(#filter1_g_0_71)">
+<rect x="3.94395" y="67.3101" width="19.3439" height="36.5594" rx="2.42404" transform="rotate(-2.61434 3.94395 67.3101)" fill="#7290B4"/>
+</g>
+<g id="Polygon 3" filter="url(#filter2_g_0_71)">
+<path d="M38.6191 44.6099C43.2793 36.6183 54.8431 36.6683 59.4339 44.6999L95.3717 107.572C99.9626 115.604 94.1374 125.594 84.8864 125.554L12.4682 125.24C3.21719 125.2 -2.52138 115.161 2.13879 107.169L38.6191 44.6099Z" fill="#B2C5DD"/>
+</g>
+<g id="Rectangle 360">
+<path d="M22.7446 7C22.7446 3.13401 25.8786 0 29.7446 0H66.6916C70.5576 0 73.6916 3.13401 73.6916 7V19.875C73.6916 23.741 70.5576 26.875 66.6916 26.875H29.7446C25.8786 26.875 22.7446 23.741 22.7446 19.875V7Z" fill="#B2C5DD"/>
+<path d="M48.2181 34.3054L44.6989 26.0916H51.7373L48.2181 34.3054Z" fill="#B2C5DD"/>
+</g>
+<circle id="Ellipse 8508" cx="36.2181" cy="13.4811" r="3.16528" fill="#5C7FA8"/>
+<circle id="Ellipse 8509" cx="48.2181" cy="13.4811" r="3.16528" fill="#5C7FA8"/>
+<circle id="Ellipse 8510" cx="60.2181" cy="13.4811" r="3.16528" fill="#5C7FA8"/>
+<path id="Vector 8" d="M41.0351 64.919C37.2335 64.919 33.2758 68.962 32.7221 71.8996" stroke="#7291B4" stroke-width="2.91016" stroke-linecap="round"/>
+<rect id="Rectangle 195" x="33.6303" y="73.4855" width="15.5139" height="23.7556" rx="7.75694" transform="rotate(0.247838 33.6303 73.4855)" fill="white" stroke="#7291B4" stroke-width="2.90885"/>
+<rect id="Rectangle 196" x="49.1444" y="73.5527" width="15.5139" height="23.7556" rx="7.75694" transform="rotate(0.247838 49.1444 73.5527)" fill="white" stroke="#7291B4" stroke-width="2.90885"/>
+<rect id="Rectangle 198" x="56.4931" y="82.342" width="8.16502" height="12.5027" rx="4.08251" transform="rotate(0.247838 56.4931 82.342)" fill="#7291B4"/>
+<rect id="Rectangle 200" x="40.3428" y="82.0215" width="8.16502" height="12.5027" rx="4.08251" transform="rotate(0.247838 40.3428 82.0215)" fill="#7291B4"/>
+<g id="Ellipse 20" filter="url(#filter3_g_0_71)">
+<path d="M17.0913 111.577C18.8317 104.357 25.4131 96.1013 31.7304 97.6241C38.0478 99.1469 41.7641 108.78 40.0238 116C38.2834 123.22 31.7514 127.838 25.434 126.315C19.1167 124.793 15.351 118.797 17.0913 111.577Z" fill="#7290B4"/>
+</g>
+<rect id="Rectangle 358" x="78.3576" y="82.0216" width="16.1929" height="33.9072" rx="4" transform="rotate(9.50478 78.3576 82.0216)" fill="#7290B4"/>
+<rect id="Rectangle 359" x="81.3264" y="82.5187" width="16.1929" height="33.9072" rx="4" transform="rotate(9.50478 81.3264 82.5187)" fill="#5C7FA8"/>
+<g id="Ellipse 8" filter="url(#filter4_g_0_71)">
+<circle cx="8.39971" cy="8.39971" r="8.39971" transform="matrix(-1 -8.88773e-08 -8.88773e-08 1 82.3359 102.076)" fill="#B2C5DD"/>
+<circle cx="8.39971" cy="8.39971" r="9.39971" transform="matrix(-1 -8.88773e-08 -8.88773e-08 1 82.3359 102.076)" stroke="#7290B4" stroke-width="2"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_g_0_71" x="78.8099" y="96.2941" width="24.8322" height="30.4785" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.13342522084712982 0.13342522084712982" numOctaves="3" seed="6390" />
+<feDisplacementMap in="shape" scale="1.4413145780563354" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_0_71">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+<filter id="filter1_g_0_71" x="3.56714" y="66.0509" width="21.745" height="38.1573" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.19833354651927948 0.19833354651927948" numOctaves="3" seed="2190" />
+<feDisplacementMap in="shape" scale="0.96961772441864014" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_0_71">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+<filter id="filter2_g_0_71" x="7.45058e-09" y="38.1613" width="97.4587" height="87.8773" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.19833357632160187 0.19833357632160187" numOctaves="3" seed="6297" />
+<feDisplacementMap in="shape" scale="0.96961754560470581" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_0_71">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+<filter id="filter3_g_0_71" x="15.9456" y="96.7201" width="25.2275" height="30.6063" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.13342522084712982 0.13342522084712982" numOctaves="3" seed="6390" />
+<feDisplacementMap in="shape" scale="1.4413145780563354" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_0_71">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+<filter id="filter4_g_0_71" x="63.1271" y="99.6669" width="21.6181" height="21.6181" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.23489360511302948 0.23489360511302948" numOctaves="3" seed="8863" />
+<feDisplacementMap in="shape" scale="0.81870132684707642" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_0_71">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+</defs>
+</svg>

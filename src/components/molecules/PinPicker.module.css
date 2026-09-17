@@ -1,0 +1,133 @@
+/* 핀 후보 목록 — Figma `1689:3748`(임차인 이의 등록) · `2042:3632`(임대인 위치 표시 탭).
+   95px 고정폭 + 가로 스크롤이라 개수가 늘어도 사진이 작아지지 않는다. */
+
+.list {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.candidate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  width: 95px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.thumbWrap {
+  position: relative;
+  width: 95px;
+  height: 95px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2.5px solid transparent;
+}
+
+.thumbWrap.on {
+  border-color: var(--brand-primary);
+}
+
+.thumbWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 새로 표시하기 — 사진 대신 얇은 테두리 + 십자 */
+.newThumb {
+  position: relative;
+  width: 95px;
+  height: 95px;
+  border: 1px solid #d7dce2;
+  border-radius: 12px;
+  background: var(--bg-inverse);
+}
+
+/* 도면에서 새 자리를 고른 동안엔 이 칸이 선택된 것처럼 보인다 */
+.newThumb.on {
+  border: 2.5px solid var(--brand-primary);
+}
+
+.newThumb.on::before,
+.newThumb.on::after {
+  background: var(--brand-primary);
+}
+
+.newThumb::before,
+.newThumb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #d7dce2;
+}
+
+.newThumb::before {
+  width: 2px;
+  height: 18.566px;
+  transform: translate(-50%, -50%);
+}
+
+.newThumb::after {
+  width: 18.566px;
+  height: 2px;
+  transform: translate(-50%, -50%);
+}
+
+/* 썸네일 위 핀 번호 — 3D 맵과 같은 물방울 에셋 */
+.pinBadge {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 16px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 10px;
+  font-weight: var(--font-weight-extrabold);
+}
+
+.pinBadge::before {
+  content: '';
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 0;
+  bottom: -40%;
+  background: url('/icons/pin-small.svg') no-repeat center / contain;
+}
+
+[data-role='tenant'] .pinBadge::before {
+  background-image: url('/icons/pin-small-tenant.svg');
+}
+
+.pinBadge span {
+  position: relative;
+  transform: translateY(-13%);
+}
+
+.label {
+  width: 100%;
+  font-size: var(--font-size-12);
+  color: #4f566a;
+  text-align: center;
+}
+
+.labelOn {
+  color: var(--brand-primary);
+  font-weight: var(--font-weight-semibold);
+}

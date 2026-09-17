@@ -1,0 +1,85 @@
+/* Figma `1375:3328` LH 표준 설명 시트의 본문.
+   시트 틀(모서리·여백·손잡이·제목·버튼)은 `BottomSheet variant="info"` 가 그린다. */
+
+.lead {
+  margin: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
+}
+
+/* 청구 기준 대비 — 두 줄을 1px 선으로만 가른다 */
+.compare {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--margin-default);
+  border-radius: 12px;
+  background: var(--bg-quaternary);
+}
+
+.case {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.case + .case {
+  border-top: 1px solid var(--border-tertiary);
+}
+
+/* 6×12 자리에 놓인 6px 점 — 첫 줄 높이에 맞춰 위로 정렬 */
+.dot {
+  width: 6px;
+  height: 12px;
+  flex: 0 0 auto;
+  position: relative;
+}
+
+.dot::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.excluded {
+  color: var(--semantic-success);
+}
+
+.chargeable {
+  color: var(--semantic-error);
+}
+
+.caseText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.caseText b {
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.caseText span {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-tertiary);
+}
+
+.source {
+  margin: 0;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-disable);
+}

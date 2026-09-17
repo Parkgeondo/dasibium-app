@@ -1,0 +1,146 @@
+@import './tokens.css';
+
+/* Pretendard — 한글 자간/획이 Figma 원본과 맞는 유일한 웹폰트 */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css');
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0b0e14;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+input,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* 사진·아이콘은 끌어서 떼어낼 수 없게 — 모바일 앱처럼 보이게 하는 부분이다 */
+img,
+svg,
+canvas {
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── 기기 프레임 ─────────────────────────────────────────────────────
+   모바일에선 전체화면, 데스크톱에선 375×812 기기 목업 안에 들어간다.
+   ─────────────────────────────────────────────────────────────────── */
+#root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+
+.device {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--bg-inverse);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 680px) and (min-height: 800px) {
+  #root {
+    padding: 26px 0;
+    background: #0b0e14;
+  }
+
+  .device {
+    max-width: 375px;
+    height: 812px;
+    flex: 0 0 auto;
+    border-radius: 40px;
+    box-shadow:
+      0 0 0 10px #191d26,
+      0 26px 70px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* 화면 전환 */
+@keyframes screen-push-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes screen-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

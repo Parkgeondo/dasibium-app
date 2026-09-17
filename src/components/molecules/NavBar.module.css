@@ -1,0 +1,120 @@
+/* Figma `Title Bar` 컴포넌트 기준.
+   padding 15/11.5 · 좌우 버튼 44×44 · 타이틀은 가운데 절대 배치 T4_B 16 */
+
+.navbar {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 11.5px 15px;
+  background: var(--bg-inverse);
+}
+
+.onPhoto {
+  background: transparent;
+}
+
+.title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+}
+
+.onPhoto .title {
+  color: #fff;
+}
+
+.sub {
+  display: block;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+.onPhoto .sub {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* 좌우 버튼 자리 — 비어 있어도 44px 을 차지해 타이틀이 가운데에 온다 */
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+}
+
+.slotWide {
+  width: auto;
+  min-width: 44px;
+  padding: 0 4px;
+}
+
+/* Figma 「선택버튼」 — px12 py9 · 13 Bold · 브랜드 색 */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  letter-spacing: -0.5px;
+  color: var(--brand-primary);
+  white-space: nowrap;
+}
+
+/* 공유 버튼 — Figma `1037:6071` 「공유버튼」.
+   흰 배경 + Label Border 실선, h36 · radius 8 · 16px 아이콘 + 14 Bold */
+.shareButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 8.5px 16px;
+  border: 1px solid var(--label-border);
+  border-radius: 8px;
+  background: var(--bg-inverse);
+  color: var(--text-primary);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  white-space: nowrap;
+}
+
+/* Figma `1521:2958` 공유 아이콘 — 16 칸 안에 11.25 화살표가 (2.375, 2.875) 에 놓인다 */
+.shareIcon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.shareIcon > * {
+  position: absolute;
+  left: 2.375px;
+  top: 2.875px;
+}
+
+.onPhoto .action {
+  color: #fff;
+}
+
+.action:disabled {
+  color: var(--text-disable);
+}

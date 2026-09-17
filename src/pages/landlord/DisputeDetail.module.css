@@ -1,0 +1,103 @@
+/* Figma `1009:4471` 03 임차인 이의 상세 · `1010:4769` 계약 정보 펼침 */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Figma "박건도님의 이의 블록" — 지도 + 계약 정보를 흰 배경 한 덩어리로 묶는다.
+   그 아래 방별 카드 목록은 화면 배경(연회색)이 그대로 비친다. */
+.topBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding-bottom: 15px;
+  background: var(--bg-inverse);
+}
+
+/* 계약 기본 정보 행 (접힘/펼침) */
+.contractBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0 var(--margin-default);
+}
+
+.contractHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.contractHead b {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--font-size-12);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 100%;
+}
+
+/* 방 그룹 — 제목 행과 카드들이 같은 8px 간격으로 이어진다 (Figma `1011:5187` Body) */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 0 var(--margin-default);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.groupHead b {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+/* 건수 원형 배지 */
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}

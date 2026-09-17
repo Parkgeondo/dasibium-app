@@ -1,0 +1,176 @@
+/* Figma `1525:3879` 05 항목 상세 - 파손 판정 완료 */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 var(--margin-default) 24px;
+}
+
+/* 연회색 패널 (원상 복구 기준 / 파손 여부) */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+  padding: 15px 16px;
+  border-radius: 12px;
+  background: var(--bg-quaternary);
+}
+
+.panelTitle {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.pins {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* 사진 블록 (항목 상세와 동일) */
+.photoField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.photoHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.photoTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.photoTitle em {
+  font-style: normal;
+  color: var(--brand-primary);
+}
+
+/* "자세히보기 ›" 는 `DetailLink` 가 그린다 */
+
+.thumbs {
+  display: flex;
+  gap: 7.8px;
+  align-items: flex-start;
+  margin-top: 2px;
+}
+
+.thumb {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  background: none;
+  cursor: pointer;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  margin: 2px 0 0;
+  font-size: var(--font-size-12);
+  color: var(--text-tertiary);
+}
+
+/* 파손 판정 시트의 탭 — Figma `2042:3696`. 밑줄·배경 없이 굵기와 색으로만 가른다 */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 0 0 auto;
+}
+
+.tab {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-disable);
+  cursor: pointer;
+}
+
+.tabOn {
+  color: var(--text-primary);
+}
+
+/* 탭을 바꿔도 시트 높이가 안 튀게 본문 높이를 붙들어 둔다 (원본 본문 464 - 탭 22 - gap 16) */
+.tabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 426px;
+}
+
+/* 파손 사유 탭의 퇴실 사진 `2067:3679` */
+.sheetHero {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 197px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  background: none;
+  cursor: pointer;
+}
+
+.sheetHero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 눌러서 자세히 보기로 넘어간다는 신호 — Figma `2067:3676` */
+.sheetHeroZoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--text-primary);
+  color: var(--text-quaternary);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.sheetTitle {
+  margin: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}

@@ -1,0 +1,192 @@
+/* Figma `900:2009` 04 세입자 추가 - 방 구조 선택 */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 35px;
+  width: 100%;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  width: 100%;
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+}
+
+.title {
+  margin: 0;
+  padding: 0 var(--margin-default);
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  letter-spacing: -0.2px;
+  color: var(--text-primary);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 var(--margin-default);
+}
+
+/* Figma `Category Progress Row` */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 76.5px;
+  padding: 23px 21px 23px 12px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 18px;
+  background: var(--bg-inverse);
+  text-align: left;
+}
+
+.choiceOn {
+  border-color: var(--brand-primary);
+}
+
+.choiceIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 51px;
+  height: 51px;
+  border-radius: 10px;
+  background: var(--brand-quaternary);
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.choiceBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.choiceBody b {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.choiceBody span {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+/* 단일 선택 라디오 — 미선택 회색 링 / 선택 브랜드 링+점 */
+.radio {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-secondary);
+  background: var(--bg-inverse);
+}
+
+.radioOn {
+  border-color: var(--brand-primary);
+  border-width: 2px;
+  background-image: radial-gradient(circle, var(--brand-primary) 0 5px, transparent 5px);
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* 만들었던 방 구조 */
+.saved {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 100%;
+}
+
+.savedTitle {
+  margin: 0;
+  padding: 0 var(--margin-default);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.savedRow {
+  display: flex;
+  gap: 8px;
+  padding: 0 var(--margin-default);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+  user-select: none;
+}
+
+.savedRow:active {
+  cursor: grabbing;
+}
+
+.savedRow::-webkit-scrollbar {
+  display: none;
+}
+
+.savedCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 136px;
+  height: 139px;
+  padding-top: 8px;
+  border: 1px solid var(--border-tertiary);
+  border-radius: 16px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+  flex: 0 0 auto;
+  text-align: left;
+}
+
+.savedCard img {
+  width: 90px;
+  height: 68px;
+  object-fit: contain;
+  margin-bottom: -16px;
+}
+
+.savedInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 8px 9px;
+  background: var(--bg-inverse);
+  white-space: nowrap;
+}
+
+.savedInfo b {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+.savedInfo span {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}

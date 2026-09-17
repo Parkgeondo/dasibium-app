@@ -1,0 +1,130 @@
+/* Figma `900:3021` 임차인 08 최종 확인 · 서명 — 블록 사이 14px */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding-bottom: 8px;
+}
+
+/* 방별 항목 오버뷰 `1845:5175` — 343 폭, 방 그룹 사이 20 */
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 343px;
+  max-width: calc(100% - var(--margin-default) * 2);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: var(--margin-default);
+  border: 1px solid #e0e9ef;
+  border-radius: 16px;
+  background: var(--bg-quaternary);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.groupLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.groupLabel b {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.groupLabel span {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-secondary);
+}
+
+.itemList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px var(--margin-default);
+  border-radius: 18px;
+  background: var(--bg-inverse);
+}
+
+.itemLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.itemLeft img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.itemLeft b {
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.itemRow > span {
+  font-size: 13px;
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-title);
+  color: var(--text-tertiary);
+}
+
+/* 동의 체크리스트 `900:3062` */
+.agree {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 343px;
+  max-width: calc(100% - var(--margin-default) * 2);
+  padding: var(--margin-default);
+  border-radius: 16px;
+  background: var(--bg-quaternary);
+}
+
+/* 서명 — Figma 에 아직 없는 단계라 동의 두 개를 모두 체크했을 때만 연다 */
+.signBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 343px;
+  max-width: calc(100% - var(--margin-default) * 2);
+}
+
+.signBlock b {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}

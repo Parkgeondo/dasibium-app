@@ -1,0 +1,23 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Figma `900:3453` 벽지(도배) 블록 — 카드 목록 gap 16, 좌우 16 */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 var(--margin-default);
+}
+
+/* 이 화면의 Bottom CTA 는 버튼 없이 Home Bar 만 있다 */
+.bottom {
+  flex: 0 0 auto;
+  padding-top: 20px;
+  background: var(--bg-inverse);
+  position: relative;
+  z-index: 4;
+}

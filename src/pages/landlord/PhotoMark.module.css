@@ -1,0 +1,206 @@
+/* Figma `1332:3579` / `1332:3646` 강조할 부분 체크하기.
+   화면 전체는 어둡게 덮은 사진, 가운데에 실제 사진이 밝게 떠 있다. */
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+.dim img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.1;
+}
+
+/* 298×646 @ (38,112) — 375×812 기준 비율로 환산.
+   강조 표시를 찍고 메모를 적는 동안(`.expanded`)은 Figma `1332:3685` 처럼
+   카드 틀을 벗어나 화면 전체를 꽉 채운다. */
+.photo {
+  position: absolute;
+  left: 10.13%;
+  top: 13.79%;
+  width: 79.47%;
+  height: 79.56%;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 2;
+  transition:
+    left 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    top 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    height 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.photo.expanded {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 사진 + 마커를 함께 감싸 찍은 지점을 화면 가운데로 옮기며 확대한다.
+   `.photo` 는 액자처럼 고정해 두고(위의 `.expanded` 가 그 자체를 키운다)
+   안쪽 내용만 이동·확대해야 말풍선을 가운데에 그대로 띄울 수 있다. */
+.zoomLayer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* 말풍선 메모 입력 — 확대된 마커 바로 아래, Figma `1333:4227`.
+   `.photo` 가 화면 전체이므로 찍은 지점은 항상 화면 정중앙에 온다. */
+.composer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, 46px);
+  width: min(294px, calc(100% - 32px));
+  z-index: 7;
+}
+
+.composerTail {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 9px solid var(--bg-dark);
+}
+
+.composerBox {
+  background: var(--bg-dark);
+  border-radius: var(--radius-button);
+  padding: 14px;
+}
+
+.composerHead {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.composerDelete {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  color: var(--brand-primary);
+}
+
+.composerBox textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font-size: var(--font-size-15);
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+
+.composerBox textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.composerCounter {
+  text-align: right;
+  font-size: var(--font-size-12);
+  color: var(--text-tertiary);
+}
+
+.composerAction {
+  margin-top: 10px;
+}
+
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(64px + var(--safe-bottom));
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  font-size: var(--font-size-14);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+  z-index: 5;
+}
+
+.bottom {
+  position: relative;
+  z-index: 5;
+  margin-top: auto;
+  width: 100%;
+}
+
+.homeBar {
+  height: 34px;
+  margin-top: 20px;
+  padding-bottom: var(--safe-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.homeBar::after {
+  content: '';
+  width: 134px;
+  height: 5px;
+  border-radius: 100px;
+  background: #fff;
+}
+
+/* 메모 입력 (03 강조 메모 입력) */
+.memoWrap {
+  position: relative;
+  z-index: 6;
+  margin-top: auto;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.memoBox {
+  background: rgba(16, 19, 26, 0.93);
+  border-radius: var(--radius-button);
+  padding: 14px;
+}
+
+.memoBox textarea {
+  width: 100%;
+  min-height: 64px;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font-size: var(--font-size-15);
+  resize: none;
+  outline: none;
+}
+
+.memoBox textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.counter {
+  text-align: right;
+  font-size: var(--font-size-11);
+  color: #9aa4b8;
+}

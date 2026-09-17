@@ -1,0 +1,33 @@
+import type { ReactNode } from 'react';
+import { AssetIcon } from '../atoms/AssetIcon';
+import styles from './ReasonCard.module.css';
+
+interface ReasonCardProps {
+  photo: string;
+  title: string;
+  /** 정산 화면(차감 근거)에서만 준다 — 이의 목록(`1610:3688`)에는 금액이 없다 */
+  amount?: ReactNode;
+  quote: string;
+  date: string;
+  onClick?: () => void;
+}
+
+/** Figma `1610:3522` 정보 카드 — 차감 근거 · 이의 항목에서 함께 쓴다 */
+export function ReasonCard({ photo, title, amount, quote, date, onClick }: ReasonCardProps) {
+  const Tag = onClick ? 'button' : 'div';
+  return (
+    <Tag {...(onClick ? { type: 'button' as const, onClick } : {})} className={styles.card}>
+      <img src={photo} alt="" />
+      <span className={styles.body}>
+        <span className={styles.titleRow}>
+          <b>{title}</b>
+          {amount != null && <span>{amount}</span>}
+        </span>
+        <p className={styles.quote}>{quote}</p>
+        <span className={styles.date}>{date}</span>
+      </span>
+      {/* 탭해서 이동하는 카드(이의 목록)에만 붙는 화살표 — 정산 요약은 눌리지 않는다 */}
+      {onClick && <AssetIcon name="chevron-card" size={31} className={styles.chevron} />}
+    </Tag>
+  );
+}

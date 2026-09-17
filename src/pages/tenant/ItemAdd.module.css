@@ -1,0 +1,44 @@
+/* Figma `989:2531` 03-1 상태 기록 - 항목 추가 */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Body — px 16 · pb 24 · 필드 사이 16 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 var(--margin-default) 24px;
+}
+
+/* 사진 — 라벨과 점선 카드 사이는 10 (다른 필드의 6 보다 넓다) */
+.photoField {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.photoLabel {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.shots {
+  display: flex;
+  gap: 7.8px;
+  flex-wrap: wrap;
+}
+
+.shots img {
+  width: 46px;
+  height: 46px;
+  border-radius: 5px;
+  object-fit: cover;
+}

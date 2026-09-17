@@ -1,0 +1,73 @@
+/* Figma `1610:3779` 임차인 02 홈 — Body 는 섹션 사이 10px */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding-top: 10px;
+}
+
+/* 계약 정보 카드 `1657:3080` — 343 · radius 18 · p16 · gap 20 */
+.contractCard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: calc(100% - var(--margin-default) * 2);
+  margin: 0 var(--margin-default);
+  padding: 16px var(--margin-default);
+  border-radius: 18px;
+  background: var(--bg-inverse);
+  text-align: left;
+}
+
+.contractHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-primary);
+}
+
+.contractHead b {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}
+
+.contractHead span {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+
+.row > span:first-child {
+  color: var(--text-tertiary);
+}
+
+.row > span:last-child {
+  color: var(--text-primary);
+  text-align: right;
+}
+
+/* 배너는 좌우 16px 여백 안에 들어간다 */
+.banner {
+  padding: 0 var(--margin-default);
+}

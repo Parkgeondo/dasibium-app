@@ -1,0 +1,120 @@
+/* Figma `971:3718` 01 임차인 확인 링크 보내기 */
+
+/* Body — px 24 · pt 16 · pb 24 · gap 16 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 24px 24px;
+}
+
+.lead {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  letter-spacing: -0.2px;
+  color: var(--text-primary);
+}
+
+.lead em {
+  font-style: normal;
+  color: var(--brand-primary);
+}
+
+/* 이렇게 진행돼요 카드 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--bg-quaternary);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.step {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+/* 번호 원 + 아래로 이어지는 세로선 */
+.indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 30px;
+  flex: 0 0 auto;
+}
+
+.circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  color: var(--system-white);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
+  flex: 0 0 auto;
+}
+
+.line {
+  width: 2px;
+  flex: 1;
+  min-height: 0;
+  border-radius: 100px;
+  background: var(--border-tertiary);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0 24px;
+}
+
+.step:last-child .content {
+  padding-bottom: 0;
+}
+
+.content b {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+.content > span {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+.illust {
+  width: 100%;
+  max-width: 253px;
+  margin-top: 6px;
+}

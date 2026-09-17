@@ -1,0 +1,46 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 2147234912">
+<path id="Vector" d="M47 25C47 12.8497 37.1503 3 25 3C12.8497 3 3 12.8497 3 25C3 37.1503 12.8497 47 25 47C37.1503 47 47 37.1503 47 25Z" fill="#E3EEFB"/>
+<g id="Mask group">
+<mask id="mask0_0_7" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="3" y="3" width="44" height="44">
+<path id="Vector_2" d="M47 25C47 12.8497 37.1503 3 25 3C12.8497 3 3 12.8497 3 25C3 37.1503 12.8497 47 25 47C37.1503 47 47 37.1503 47 25Z" fill="#E3EEFB"/>
+</mask>
+<g mask="url(#mask0_0_7)">
+<g id="Group 32886">
+<g id="Rectangle 199" filter="url(#filter0_g_0_7)">
+<rect x="5.62521" y="21.3544" width="9.23795" height="17.4594" rx="1.15763" transform="rotate(1.0478 5.62521 21.3544)" fill="#8CA2BD"/>
+</g>
+<g id="Polygon 3" filter="url(#filter1_g_0_7)">
+<path d="M22.8436 11.5936C25.3083 7.92703 30.818 8.3036 32.7609 12.2714L47.9706 43.332C49.9135 47.2998 46.8326 51.883 42.4249 51.5817L7.92085 49.2234C3.51315 48.9221 1.08445 43.9624 3.5492 40.2958L22.8436 11.5936Z" fill="#B2C5DD"/>
+</g>
+<path id="Ellipse 10" d="M22.5442 46.1738C22.7835 43.5221 20.8279 41.1785 18.1763 40.9392C15.5247 40.6999 13.1811 42.6555 12.9417 45.3071" stroke="#7291B4" stroke-width="1.38978" stroke-linecap="round"/>
+<path id="Vector 8" d="M23.3753 21.3464C21.3949 21.7795 19.554 23.0365 19.2006 24.4197" stroke="#7291B4" stroke-width="1.38978" stroke-linecap="round"/>
+<rect id="Rectangle 195" x="19.585" y="25.2033" width="7.40886" height="11.3448" rx="3.70443" transform="rotate(3.90999 19.585 25.2033)" fill="white" stroke="#7291B4" stroke-width="1.38916"/>
+<rect id="Rectangle 196" x="26.9769" y="25.7086" width="7.40886" height="11.3448" rx="3.70443" transform="rotate(3.90999 26.9769 25.7086)" fill="white" stroke="#7291B4" stroke-width="1.38916"/>
+<rect id="Rectangle 198" x="30.0985" y="26.7243" width="3.89931" height="5.97082" rx="1.94966" transform="rotate(3.90999 30.0985 26.7243)" fill="#7291B4"/>
+<rect id="Rectangle 200" x="22.4112" y="26.0786" width="3.89931" height="5.97082" rx="1.94966" transform="rotate(3.90999 22.4112 26.0786)" fill="#7291B4"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_g_0_7" x="5.09538" y="21.1439" width="9.97679" height="18.0465" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.41530328989028931 0.41530328989028931" numOctaves="3" seed="2190" />
+<feDisplacementMap in="shape" scale="0.46305367350578308" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_0_7">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+<filter id="filter1_g_0_7" x="2.33384" y="8.82445" width="46.4619" height="43.0029" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.41530334949493408 0.41530334949493408" numOctaves="3" seed="6297" />
+<feDisplacementMap in="shape" scale="0.46305358409881592" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_0_7">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+</defs>
+</svg>

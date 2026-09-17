@@ -1,0 +1,73 @@
+/* Figma `1610:3522` 정보 카드 — 차감 근거 / 이의 항목에 공통으로 쓰인다.
+   흰 카드 radius 18 · pl14 pr20 py12 · 52px 썸네일 */
+
+.card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 12px 20px 12px 14px;
+  border-radius: 18px;
+  background: var(--bg-inverse);
+  text-align: left;
+}
+
+/* 사진·글은 위쪽 기준, 화살표만 카드 세로 가운데 (Figma 바깥 컨테이너 items-center) */
+.chevron {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.card img {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.titleRow b {
+  font-size: 14.5px;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+/* 금액은 강조하지 않는다 — 위계는 그룹 소계에만 */
+.titleRow span {
+  font-size: 13px;
+  font-weight: var(--font-weight-regular);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.quote {
+  margin: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: #6b7684;
+}
+
+.date {
+  font-size: 11.5px;
+  font-weight: var(--font-weight-regular);
+  color: #8a94a2;
+  font-variant-numeric: tabular-nums;
+}

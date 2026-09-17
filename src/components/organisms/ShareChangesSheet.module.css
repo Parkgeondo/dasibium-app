@@ -1,0 +1,64 @@
+/* Figma `2116:3838` 공유 전 변경 내용 시트의 본문.
+   시트 틀(모서리·여백·손잡이·제목·설명·버튼)은 `BottomSheet variant="info"` 가 그린다. */
+
+/* 변경 내용 카드 (`2116:3845`) — 틴트 박스 radius 12 · 좌우 16.
+   원본은 내용 없이 높이 74 로만 잡혀 있어 항목 수만큼 늘어나게 했다. */
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--bg-quaternary);
+}
+
+/* 항목 한 줄 — LH 설명 시트의 대비 줄과 같이 1px 선으로만 가른다 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.text b {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+.text span {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+/* 달라진 게 없을 때 — 원본 카드 높이(74)를 그대로 지킨다 */
+.empty {
+  margin: 0;
+  padding: 27px 0;
+  text-align: center;
+  font-size: var(--font-size-14);
+  line-height: 20px;
+  color: var(--text-tertiary);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-disable);
+}

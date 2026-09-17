@@ -1,0 +1,113 @@
+/* Figma `Input` 블록 — 라벨 16 SemiBold Primary, gap 6,
+   입력칸은 h44 · radius 12 · 보더 Border Tertiary · 14 Medium */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+/* 추가/입력 폼용 변형 — 라벨 14 Regular(System Black), 입력칸 48, gap 10 */
+.form {
+  gap: 10px;
+}
+
+.form .label {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--system-black);
+}
+
+.form .input {
+  min-height: 48px;
+}
+
+.required {
+  color: var(--brand-primary);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 8px 16px;
+  min-height: 44px;
+  border: 1px solid var(--border-tertiary);
+  border-radius: 12px;
+  background: var(--bg-inverse);
+  color: var(--text-primary);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-disable);
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--label-focus);
+}
+
+.textarea {
+  min-height: 96px;
+  padding: 12px 16px;
+  font-weight: var(--font-weight-regular);
+  resize: none;
+}
+
+.readonly {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-input);
+  background: var(--bg-quaternary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-15);
+}
+
+.help {
+  font-size: var(--font-size-12);
+  color: var(--text-tertiary);
+}
+
+.error {
+  font-size: var(--font-size-12);
+  color: var(--semantic-error);
+}
+
+.invalid {
+  border-color: var(--semantic-error);
+}
+
+/* 통화 입력 — 오른쪽에 "원" 이 붙는다 */
+.affixWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.affixWrap .input {
+  padding-right: 44px;
+}
+
+.affix {
+  position: absolute;
+  right: 14px;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-14);
+  pointer-events: none;
+}

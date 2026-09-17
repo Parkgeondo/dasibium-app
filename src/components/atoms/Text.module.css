@@ -1,0 +1,105 @@
+.text {
+  margin: 0;
+  font-family: var(--font-family);
+}
+
+/* Figma 텍스트 스타일 — Title 은 lineHeight 1.4, Body 는 1.45 */
+.T1_B {
+  font-size: var(--font-size-24);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  letter-spacing: -0.24px;
+}
+.T2_B {
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  letter-spacing: -0.2px;
+}
+.T3_B {
+  font-size: var(--font-size-18);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}
+.T4_B {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}
+.T4_M {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-title);
+}
+.B1_R {
+  font-size: var(--font-size-15);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+.B1_M {
+  font-size: var(--font-size-15);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+.B2_R {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+.B2_M {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+.B2_B {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+}
+.B3_R {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+.B3_M {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+.B4_R {
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
+/* Text Color 토큰 */
+.primary {
+  color: var(--text-primary);
+}
+.secondary {
+  color: var(--text-secondary);
+}
+.tertiary {
+  color: var(--text-tertiary);
+}
+.inverse {
+  color: var(--text-quaternary);
+}
+.disable {
+  color: var(--text-disable);
+}
+.brand {
+  color: var(--brand-primary);
+}
+.success {
+  color: var(--semantic-success);
+}
+.warning {
+  color: var(--semantic-warning);
+}
+.error {
+  color: var(--semantic-error);
+}
+.info {
+  color: var(--semantic-info);
+}

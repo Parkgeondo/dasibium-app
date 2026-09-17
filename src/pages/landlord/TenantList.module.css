@@ -1,0 +1,51 @@
+/* Figma `900:2080` 05 세입자 목록 - 등록 후 */
+
+.searchBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 0 var(--margin-default) 24px;
+  background: var(--bg-inverse);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+  user-select: none;
+}
+
+.filters:active {
+  cursor: grabbing;
+}
+
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+.filters > * {
+  flex-shrink: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 15px var(--margin-default);
+}
+
+.sheetText {
+  margin: 0;
+}
+
+/* 되돌릴 수 없는 동작이라 브랜드색 대신 경고색 */
+.danger {
+  background: var(--semantic-error);
+}

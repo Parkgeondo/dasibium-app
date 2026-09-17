@@ -1,0 +1,144 @@
+.wrap {
+  position: absolute;
+  right: 16px;
+  bottom: 122px;
+  z-index: 20;
+}
+
+/* 하단 탭바 없이 홈 인디케이터 바만 있는 화면(입주 상태 기록)에서는 그만큼 더 내린다 */
+.wrapLow {
+  bottom: 46px;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.stack {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+/* Figma `Property=Close` — h46 · radius23 · 브랜드 필 */
+.fab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 13px 15px;
+  border: 0;
+  border-radius: 23px;
+  background: var(--brand-primary);
+  box-shadow: 0 6px 16px rgba(30, 39, 61, 0.28);
+  cursor: pointer;
+}
+
+/* Figma `Property=Open` 맨 아래 X 버튼 — 46×46 흰 원 */
+.fabOpen {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--bg-inverse);
+  box-shadow: 0 4px 12px rgba(30, 39, 61, 0.16);
+}
+
+.fabLabel {
+  color: var(--bg-inverse);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+/* + 를 순수 CSS 로 그려서 열렸을 때 X 로 회전시킨다 */
+.plus {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.plus::before,
+.plus::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--bg-inverse);
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease;
+}
+
+.plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* 열렸을 때는 흰 원 위에 브랜드색 X 로 보인다 */
+.plusOpen::before,
+.plusOpen::after {
+  background: var(--brand-primary);
+}
+
+.plusOpen::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.plusOpen::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Figma `Property=Open` 의 각 줄 — 흰 필, radius58(=완전 둥근꼴), padding 12/16/10/10 */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 10px 16px 10px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-inverse);
+  box-shadow: 0 4px 12px rgba(30, 39, 61, 0.16);
+  white-space: nowrap;
+  cursor: pointer;
+
+  /* 닫혀 있을 때는 안 보이고 클릭도 안 되게 */
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.item[data-open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.itemIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
+.itemLabel {
+  color: var(--text-secondary);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+}

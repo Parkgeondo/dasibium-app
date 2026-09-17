@@ -1,0 +1,106 @@
+/* Figma `900:2716` 01 코드 입력 */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  min-height: 100%;
+  padding-bottom: 120px;
+}
+
+/* 안내 문구 + 입력칸 묶음 — 원본 `1610:3994` 코드 입력 영역 */
+.codeArea {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.illust {
+  width: 105.571px;
+  height: 129.073px;
+}
+
+.lead {
+  margin: 0;
+  padding: 0 var(--margin-default);
+  text-align: center;
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  letter-spacing: -0.2px;
+  color: var(--text-primary);
+}
+
+/* 원본 `900:2724` — 문구와 입력칸 사이만 20, 좌우 16 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 31px;
+  width: 100%;
+  padding: 20px var(--margin-default) 24px;
+}
+
+/* 6칸 알약형 입력 — 진짜 input 은 투명하게 덮어 둔다 */
+.boxes {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.04)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.06));
+}
+
+.boxes b {
+  flex: 1;
+  min-width: 0;
+  height: 77px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 71px;
+  background: var(--bg-inverse);
+  font-size: var(--font-size-24);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  letter-spacing: -0.24px;
+  color: var(--text-primary);
+}
+
+.boxes b.on {
+  border-color: var(--brand-primary);
+}
+
+.boxes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  font-size: 16px;
+}
+
+.resend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+.resend button {
+  font-weight: var(--font-weight-bold);
+  color: var(--brand-primary);
+}
+
+.error {
+  min-height: 19px;
+  text-align: center;
+  font-size: var(--font-size-14);
+  color: var(--semantic-error);
+}

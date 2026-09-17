@@ -1,0 +1,191 @@
+/* 바텀시트 기준 스타일 (Figma 1723:3621).
+   - 상단 모서리 radius 12 (20 아님)
+   - padding 16 사방, 콘텐츠 gap 24
+   - 그래버 44×5, radius 55, 색은 Background/Primary
+   - 최대 높이는 뷰포트의 90% — 넘으면 시트를 늘리지 말고 페이지로 승격할 것
+   - 필수 입력이 2개 이상이거나 스크롤이 필수면 시트가 아니라 페이지다 */
+
+.wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--opacity-60);
+  animation: screen-fade-in 0.18s ease;
+}
+
+.sheet {
+  position: relative;
+  max-height: 90%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 24px;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--bg-inverse);
+  animation: sheet-slide-up 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Figma `1424:3002` 카테고리 선택처럼 화면 대부분을 차지하는 시트 */
+.tall {
+  height: 78%;
+}
+
+.tall .body {
+  flex: 1;
+  align-content: flex-start;
+}
+
+.grabber {
+  width: 44px;
+  height: 5px;
+  border-radius: 55px;
+  background: var(--bg-primary);
+  align-self: center;
+  flex: 0 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* 제목이 남는 자리를 먹어서 X 는 항상 오른쪽 끝에 붙는다 */
+.header .title {
+  flex: 1;
+}
+
+/* 여러 단계 시트의 뒤로 가기 — 제목 왼쪽에 붙는다.
+   에셋이 44×44 박스 안에서 왼쪽으로 치우쳐 있어(NavBar 와 같은 원본)
+   음수 margin 으로 화살표를 시트 좌측 정렬선에 맞추고 행 높이는 그대로 둔다. */
+.back {
+  width: 44px;
+  height: 44px;
+  margin: -11px 0 -11px -6px;
+  flex: 0 0 auto;
+}
+
+.back + .title {
+  margin-left: -6px;
+}
+
+.close {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--icon-tertiary);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
+}
+
+/* 시트 padding 을 무시하고 좌우 끝까지 가는 CTA */
+.footer {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+}
+
+.footer > * {
+  flex: 1;
+}
+
+/* 화면엔 안 보이고 스크린리더만 읽는 시트 이름 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 열릴 때 포커스는 시트 자체에 간다 — 마우스·터치 사용자에겐 테두리를 그리지 않는다 */
+.sheet:focus {
+  outline: none;
+}
+
+/* ── info 변형 (Figma `1375:3328` LH 표준 설명 시트) ─────────────────
+   결정이 아니라 읽고 닫는 시트라 치수가 다르다.
+   radius 20 · 좌우 20 · 위 8 / 아래 34 · gap 16 · 그래버 36×4 · 제목 17 Bold */
+.info {
+  padding: 8px 20px 34px;
+  gap: 16px;
+  border-radius: 20px 20px 0 0;
+}
+
+.info .grabber {
+  width: 36px;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--border-tertiary);
+}
+
+.info .title {
+  font-size: 17px;
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+}
+
+.info .body {
+  gap: 12px;
+}
+
+/* 제목 + 설명 한 줄 (Figma `2116:3841` Header — gap 4) */
+.titleGroup {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.description {
+  margin: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+/* 설명이 붙은 info 시트는 제목이 SemiBold·1.4 다 (Figma `2116:3842`).
+   제목만 있는 LH 설명 시트(`1375:3328`)는 Bold 그대로. */
+.info .titleGroup .title {
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}
+
+.info .footer {
+  padding-top: 8px;
+}

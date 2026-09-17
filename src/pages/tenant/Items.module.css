@@ -1,0 +1,43 @@
+/* Figma `1646:4149` 임차인 03 상태 기록 - 항목 목록 */
+
+/* 콘텐츠 — px 16 · 섹션 사이 16 */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 0 var(--margin-default);
+}
+
+/* 방 헤더 + 그 방의 항목 카드들 */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* 항목 누락 안내 `900:2804` — 연회색 패널 radius 12 · p12 · gap 12 */
+.missing {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+}
+
+.missing b {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-title);
+}
+
+.missing p {
+  margin: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}

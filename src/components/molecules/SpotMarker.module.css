@@ -1,0 +1,62 @@
+/* 사진 위 강조 마커 — Figma `1332:3680~3683` / `1345:7713~7731`.
+   62px 링 + 56px 글로우 + 좌상단 22px 번호 배지 (+ 선택적 메모 말풍선). */
+
+.marker {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+
+.clickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.glow,
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* 번호 배지는 링 중심에서 (-29,-29) 만큼 올라간 자리에 온다 */
+.badge {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+
+.badge img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.badge span {
+  position: relative;
+  color: #fff;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+
+.memo {
+  position: absolute;
+  left: 12px;
+  top: 66px;
+  width: 37px;
+  height: 24px;
+}

@@ -1,0 +1,293 @@
+/* Figma `1032:4986` / `1345:7711` 사진 자세히 보기.
+   화면 전체가 사진이고 그 위에 헤더·마커·필름스트립·위치 카드가 얹힌다. */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+.stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 헤더 — 상태 바 + 타이틀 바를 한 블록으로 묶어 검정 70% 스크림을 깐다 (Figma 헤더 블록).
+   상태 바까지 같은 배경 안에 있어야 사진과 경계 없이 이어져 보인다. */
+.headerWrap {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  background: rgba(17, 17, 17, 0.7);
+}
+
+/* 뒤로가기 31px / 가운데 제목+날짜 / 오른쪽 빈 31px */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px var(--margin-default);
+}
+
+.headerTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-quaternary);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.headerTitle b {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+}
+
+.headerTitle span {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
+.headerSlot {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+}
+
+/* 마커 — 62px 링 + 56px 글로우 + 좌상단 22px 번호 배지 + 아래 메모 말풍선 */
+.marker {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.marker .glow,
+.marker .ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.marker .badge {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+
+.marker .badge img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.marker .badge span {
+  position: relative;
+  color: #fff;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+
+.marker .memo {
+  position: absolute;
+  left: 12px;
+  top: 66px;
+  width: 37px;
+  height: 24px;
+}
+
+/* 필름스트립 */
+.filmstrip {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0 12px 0 84px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.filmstrip:active {
+  cursor: grabbing;
+}
+
+.filmstrip::-webkit-scrollbar {
+  display: none;
+}
+
+.frame {
+  width: 60px;
+  height: 60px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.frameOn {
+  width: 72px;
+  height: 72px;
+  opacity: 1;
+  border: 1px solid #fff;
+}
+
+/* 위치 카드 — 왼쪽 아래 떠 있는 작은 도면 */
+.locationCard {
+  position: absolute;
+  left: 10px;
+  bottom: 146px;
+  width: 222px;
+  height: 195px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #e6eff5 0%, #f4f7f9 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+}
+
+.locationCard .plan {
+  width: 191px;
+  height: 168px;
+  object-fit: contain;
+}
+
+.roomChip {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: var(--font-size-12);
+  white-space: nowrap;
+}
+
+/* 위치 카드를 닫았을 때 — 카드와 같은 자리(bottom 146px)에 뜨는 축소판 알약.
+   누르면 카드가 다시 열린다 (Figma `1032:4986`의 "거실 행"). */
+.roomToggle {
+  position: absolute;
+  left: 50%;
+  bottom: 146px;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: var(--font-size-12);
+  white-space: nowrap;
+}
+
+.closeCard {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 24px;
+  height: 24px;
+}
+
+.cardPin {
+  position: absolute;
+  width: 16px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardPin .glyph {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 0;
+  bottom: -40%;
+  width: 150%;
+  height: 140%;
+  background: url('/icons/pin-small.svg') no-repeat center / contain;
+}
+
+[data-role='tenant'] .cardPin .glyph {
+  background-image: url('/icons/pin-small-tenant.svg');
+}
+
+.cardPin span {
+  position: relative;
+  color: #fff;
+  font-size: 10px;
+  font-weight: var(--font-weight-extrabold);
+  transform: translateY(-13%);
+}
+
+/* 하단 고정 영역 — 헤더와 사이를 벌려 화면 아래에 붙인다.
+   헤더와 같은 검정 70% 스크림(Figma 필름스트립 블록) 위에 얹는다. */
+.bottom {
+  position: relative;
+  z-index: 5;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-top: 12px;
+  background: rgba(17, 17, 17, 0.7);
+}
+
+.cta {
+  padding: 20px var(--margin-default) 0;
+}
+
+/* 이의 사진 첨부 시트의 버튼 두 개는 세로로 쌓인다 (Figma `1723:3430`) */
+.sheetButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.homeBar {
+  height: 34px;
+  padding-bottom: var(--safe-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.homeBar::after {
+  content: '';
+  width: 134px;
+  height: 5px;
+  border-radius: 100px;
+  background: #fff;
+}

@@ -1,0 +1,170 @@
+/* 원상 복구 기준 — Figma `489:1801` 「원상복구 기준」 컴포넌트.
+   연회색 틴트 박스(radius 6, px 8 / py 12) + 알약 타이틀 + 14px 본문. */
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 8px;
+  border-radius: 6px;
+  background: var(--bg-quaternary);
+  overflow: hidden;
+}
+
+/* 알약 타이틀 — 보더 색(#e0e9ef) 을 배경으로 쓴다 */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--border-tertiary);
+  color: var(--border-primary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+.body {
+  margin: 0;
+  padding: 0 4px;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+/* ── block 변형 (Figma `1337:6548`) ───────────────────────────────
+   항목 상세 화면에서 쓰는 큰 버전.
+   radius 12 · padding 16/15 · 타이틀 16 SemiBold + LH 표준 배지 · 본문은 흰 박스
+   ────────────────────────────────────────────────────────────────── */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 15px 16px;
+  border-radius: 12px;
+  background: var(--bg-quaternary);
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.blockLabelGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.blockTitle {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* LH 표준 배지 — 브랜드 채움 알약 */
+.lhBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--brand-primary);
+  color: var(--system-white);
+  font-size: var(--font-size-11);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+/* 원 아이콘 위에 "i" 를 얹는다 (원본도 벡터 + 텍스트 조합) */
+.infoIcon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
+.infoRing {
+  position: absolute;
+  inset: 0;
+}
+
+.infoIcon > span:last-child {
+  position: relative;
+  font-size: 9px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: var(--system-white);
+}
+
+.blockBody {
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--bg-inverse);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+/* 아직 기준을 안 적은 상태 — 안내 문구라 본문보다 흐리다 */
+.blockEmpty {
+  color: var(--text-tertiary);
+}
+
+/* 편집 중 본문. 읽기 모드와 같은 흰 박스라 크기가 튀지 않는다.
+   기준 문구가 길어도 잘리지 않게 내용만큼 세로로 늘어난다. */
+.blockInput {
+  display: block;
+  border: 1px solid var(--brand-primary);
+  font-family: inherit;
+  resize: none;
+  overflow: auto;
+}
+
+/* 내용만큼 늘리기를 지원하면 스크롤 없이 다 보여준다 */
+@supports (field-sizing: content) {
+  .blockInput {
+    field-sizing: content;
+    overflow: hidden;
+  }
+}
+
+.blockInput::placeholder {
+  color: var(--text-disable);
+}
+
+.blockInput:focus {
+  outline: none;
+}
+
+.blockActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}

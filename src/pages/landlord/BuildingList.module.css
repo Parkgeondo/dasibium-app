@@ -1,0 +1,54 @@
+/* Figma `900:1802` 03 건물 목록 - 등록 후 */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 24px var(--margin-default);
+  background: var(--bg-inverse);
+}
+
+/* Figma `2009:3357` — 제목 왼쪽, "삭제" 오른쪽 */
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  letter-spacing: -0.2px;
+  color: var(--text-primary);
+}
+
+/* Figma `2009:3359` — 13 Bold 브랜드색 */
+.headerAction {
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  letter-spacing: -0.5px;
+  color: var(--brand-primary);
+  white-space: nowrap;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 15px var(--margin-default);
+}
+
+.sheetText {
+  margin: 0;
+}
+
+/* 되돌릴 수 없는 동작이라 브랜드색 대신 경고색 */
+.danger {
+  background: var(--semantic-error);
+}
