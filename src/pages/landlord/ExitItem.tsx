@@ -101,6 +101,8 @@ export default function ExitItem() {
   const [roomCenter, setRoomCenter] = useState<RoomCenter | null>(null);
   /* 자리 고르기 1단계에서 고른 방의 핀 번호들 — 2단계 후보를 그 방 것만 보여 준다. null = 아직 방을 안 고름 */
   const [roomPinNos, setRoomPinNos] = useState<(number | string)[] | null>(null);
+  /* 지금 고른 방 이름 — 벽에 찍은 자리를 옆방이 아니라 이 방으로 보게 (pieceAtCard prefer) */
+  const [roomName, setRoomName] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [cost, setCost] = useState(PIN_UNIT_COST);
   const [lhOpen, setLhOpen] = useState(false);
@@ -269,7 +271,7 @@ export default function ExitItem() {
     const before = targetSpot ? targetSpot.ref : '';
     /* 파손 자리의 방 — 고른 사진 자리면 그 사진의 방, 도면을 눌렀으면 누른 자리의 방, 아니면 항목의 방 */
     const damageRoom = (targetSpot?.room ??
-      (place ? pieceAtCard(houseRoom, place)?.name : undefined) ??
+      (place ? pieceAtCard(houseRoom, place, roomName)?.name : undefined) ??
       item.room) as RoomName;
     /* 이미 그 자리에 판정이 있으면 새로 만들지 않고 고친다 */
     const existing = editingPin ?? pinAtTarget;
@@ -483,6 +485,7 @@ export default function ExitItem() {
                 steps
                 onRoomChange={(r, how) => {
                   setRoomPinNos(r ? r.pins : null);
+                  setRoomName(r?.name || null);
                   setRoomCenter(r?.center ?? null);
                   /* 방을 바꾸면 고른 자리를 푼다 — 고른 방과 자리가 늘 같은 방. 도면을 찍어 방이 바뀐 거면 이어서 onPick 이 새 자리를 놓는다 */
                   if (how === 'user') {
@@ -508,7 +511,7 @@ export default function ExitItem() {
                         x: place.x,
                         y: place.y,
                         h: place.h,
-                        room: pieceAtCard(houseRoom, place)?.name ?? item.room,
+                        room: pieceAtCard(houseRoom, place, roomName)?.name ?? item.room,
                       }]
                     : []),
                 ]}

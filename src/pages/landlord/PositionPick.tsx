@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/atoms/Button';
 import { BottomSheet } from '../../components/molecules/BottomSheet';
 import { NavBar } from '../../components/molecules/NavBar';
-import { RoomMap, toCardPercent, toPlanFraction } from '../../components/organisms/RoomMap';
+import { RoomMap, toCardPercent } from '../../components/organisms/RoomMap';
+import { pieceAtCard } from '../../components/organisms/RoomToolsMap';
 import { RoomPinBar } from '../../components/molecules/RoomPinBar';
 import { GRID, planBounds } from '../../features/room-draw/geometry';
 import type { RoomPiece } from '../../types/domain';
@@ -50,16 +51,8 @@ export default function PositionPick() {
     const b = toCardPercent(((r.x + r.w) * GRID - bounds.x0) / bounds.w, ((r.y + r.h) * GRID - bounds.y0) / bounds.h);
     return { x0: a.x, y0: a.y, x1: b.x, y1: b.y };
   };
-  /* 카드 % 자리 → 그 자리가 속한 방 (2층 높이면 2층 방부터) */
-  const pieceAt = (at: { x: number; y: number; h: number }) => {
-    if (!bounds) return null;
-    const { u, v } = toPlanFraction(at.x, at.y);
-    const cx = (bounds.x0 + u * bounds.w) / GRID;
-    const cy = (bounds.y0 + v * bounds.h) / GRID;
-    const inside = pieces.filter((r) => cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h);
-    const upper = at.h > 1 ? inside.find((r) => r.floor === 1) : undefined;
-    return upper ?? inside.find((r) => !r.floor) ?? inside[0] ?? null;
-  };
+  /* 카드 % 자리 → 그 자리가 속한 방 (2층 높이면 2층 방부터). prefer 방의 벽 언저리는 그 방으로 (pieceAtCard) */
+  const pieceAt = (at: { x: number; y: number; h: number }, prefer?: string | null) => pieceAtCard(room, at, prefer);
   /* 처음엔 「전체」 — 다른 3D 지도처럼 집 전체와 찍어 둔 사진 자리가 보인다(2026-10-17).
      자리는 방을 고른 뒤 그 방 안을 눌러야 찍힌다 */
   const [roomId, setRoomId] = useState<string | null>(ALL);
@@ -108,7 +101,7 @@ export default function PositionPick() {
     setTries(0);
     /* 「전체」로 나가도 찍어 둔 자리는 그대로 */
     if (pin && byRoom && id !== ALL) {
-      const at = pieceAt({ x: pin.x, y: pin.y, h: pin.h ?? 0 });
+      const at = pieceAt({ x: pin.x, y: pin.y, h: pin.h ?? 0 }, roomId);
       if (!id || at?.id !== id) updateDraft({ pin: null });
     }
   };
@@ -156,7 +149,8 @@ export default function PositionPick() {
               return;
             }
             /* 방을 아직 안 골랐거나 다른 방을 누르면 → 그 방을 고르기만. 고른 방 안을 눌러야 자리가 찍힌다 */
-            const hit = pieceAt(at);
+            /* 고른 방의 벽을 누르면 그 방 그대로 — 벽 가운데 선이 옆방과 맞닿아 있어 옆방으로 바뀌던 문제(2026-10-17) */
+            const hit = pieceAt(at, picked?.id);
             if (!hit) return;
             if (!picked || hit.id !== picked.id) {
               chooseRoom(hit.id);

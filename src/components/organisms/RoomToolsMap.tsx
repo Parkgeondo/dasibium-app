@@ -9,17 +9,31 @@ import { RoomMap, toCardPercent, toPlanFraction, type RoomMapFocus, type RoomPin
 import styles from './RoomToolsMap.module.css';
 import type { DrawnRoom } from '../../types/domain';
 
-/** 카드 % 자리가 집의 어느 방인지 (방 구획이 없으면 null) — 2층 높이면 2층 방부터 */
-export function pieceAtCard(room: DrawnRoom | null | undefined, at: { x: number; y: number; h?: number }) {
+/** 벽에 찍은 자리를 지금 방으로 봐 줄 여유(칸) — 벽 두께(0.55칸)를 넘겨 벽 윗면 · 바깥 면을 눌러도 옆방으로 넘어가지 않게 */
+export const WALL_PICK_SLACK = 0.6;
+
+/** 카드 % 자리가 집의 어느 방인지 (방 구획이 없으면 null) — 2층 높이면 2층 방부터.
+    prefer(방 id 또는 이름)를 주면, 그 방 둘레 벽 언저리(WALL_PICK_SLACK)까지는 그 방으로 본다 —
+    고른 방의 벽에 핀을 두면 벽 가운데 선이 옆방과 맞닿아 있어 방이 옆방으로 바뀌던 문제(2026-10-17) */
+export function pieceAtCard(room: DrawnRoom | null | undefined, at: { x: number; y: number; h?: number }, prefer?: string | null) {
   const pieces = (room?.rooms ?? []).filter((r) => r.kind !== 'stair');
   if (!room || !pieces.length) return null;
   const b = planBounds(room.plan);
   const { u, v } = toPlanFraction(at.x, at.y);
   const cx = (b.x0 + u * b.w) / GRID;
   const cy = (b.y0 + v * b.h) / GRID;
+  const keep = prefer ? pieces.find((r) => r.id === prefer || r.name === prefer) : undefined;
+  if (keep && pieceNear(keep, cx, cy, at.h ?? 0)) return keep;
   const inside = pieces.filter((r) => cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h);
   const upper = (at.h ?? 0) > 1 ? inside.find((r) => r.floor === 1) : undefined;
   return upper ?? inside.find((r) => !r.floor) ?? inside[0] ?? null;
+}
+
+/** 칸 좌표가 그 방 안이거나 둘레 벽 언저리인지 — 2층 방은 2층 높이(h > 1)에서만, 1층 방은 1층 높이에서만 */
+function pieceNear(r: RoomPiece, cx: number, cy: number, h: number) {
+  if ((h > 1) !== (r.floor === 1)) return false;
+  const s = WALL_PICK_SLACK;
+  return cx >= r.x - s && cx <= r.x + r.w + s && cy >= r.y - s && cy <= r.y + r.h + s;
 }
 
 /** 고른 방 바닥 — 한가운데(카드 %)와 방 크기(w · h, 카드 %). 2층 방이면 floorH 가 1 남짓 */
@@ -234,7 +248,8 @@ export function RoomToolsMap({
   };
   /* 도면을 누르면: 자리를 고르는 화면은 그 자리를 넘기고(방도 따라 고르기), 보는 화면은 그 방을 고른다 */
   const handlePick = (at: { x: number; y: number; h: number }) => {
-    const id = pieces.length ? pieceAtCard(room, at)?.id ?? null : null;
+    /* 고른 방의 벽을 눌렀으면 그 방 그대로 — 벽이 옆방과 맞닿아 있다 */
+    const id = pieces.length ? pieceAtCard(room, at, roomPick)?.id ?? null : null;
     if (onPick) {
       if (roomFollowsPin && id) setRoom(id);
       onPick(at);
