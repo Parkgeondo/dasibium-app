@@ -330,7 +330,9 @@ export function PhotoDetailScreen({ role }: { role: Role }) {
             feedback="card"
             className={styles.roomToggle}
             onClick={expandModel}
-            aria-label={placeName ? `${placeName} · 위치 지도 열기` : '위치 지도 열기'}
+            /* 이름은 늘 「위치 지도 열기」 그대로 — UT 임차인 첫 과제(t0)가 이 이름으로 성공을 가린다. 방 이름은 title 로 */
+            aria-label="위치 지도 열기"
+            title={placeName ? `${placeName} · 위치 보기` : undefined}
           >
             {/* 「위치 보기」 글자 칩 대신 작은 평면도 그림 — 주황 점이 "여기서 찍었다"를 말한다 (Figma `2690:5010`, 2026-10-17) */}
             <MapThumbDrawing />
