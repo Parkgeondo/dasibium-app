@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import styles from './Chip.module.css';
+import { Pressable } from './Pressable';
 
 /**
  * filter = Figma `Tab Button` — 목록을 거르는 단일 선택 탭. 선택 = 브랜드 채움 + 흰 글자
@@ -44,9 +45,9 @@ export function Chip({
     .join(' ');
 
   return (
-    <button type="button" className={cls} aria-pressed={selected} {...rest}>
+    <Pressable feedback="chip" className={cls} aria-pressed={selected} {...rest}>
       {children}
       {count != null && <span className={styles.count}>{count}</span>}
-    </button>
+    </Pressable>
   );
 }

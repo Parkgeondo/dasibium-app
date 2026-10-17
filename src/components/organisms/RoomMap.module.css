@@ -10,8 +10,8 @@
 
 .room {
   position: relative;
-  width: 345px;
-  max-width: 100%;
+  /* 화면 좌우 16 (375 → 343). 원래 Figma 345 라 좌우 15 였다. 좌우 여백이 이미 있는 곳에선 100% */
+  width: min(100%, 343px);
   height: 195px;
   border-radius: var(--card-sm-radius);
   overflow: hidden;
@@ -39,6 +39,17 @@
   object-fit: contain;
 }
 
+/* 로딩 애니메이션은 191×168 안에 맞추지 않고 카드를 꽉 채운다.
+   넘치는 만큼은 .room 의 overflow: hidden 이 잘라 낸다.
+   (object-fit 은 로티가 그리는 <svg> 에 안 먹는다 — 잘라내기는
+   preserveAspectRatio="xMidYMid slice" 쪽이 한다) */
+.loading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* three.js 캔버스와 그 위에 얹는 마커들 */
 .scene {
   position: absolute;
@@ -61,7 +72,8 @@
    에셋은 드롭섀도 때문에 그보다 크게 그려지므로 바깥으로 흘려보낸다. */
 .marker {
   position: absolute;
-  transform: translate(-50%, -50%);
+  /* 가운데 맞춤은 transform 이 아니라 translate 속성으로 — 누름 반응(scale 속성)의 기준점이 요소 가운데에 오게 */
+  translate: -50% -50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -82,7 +94,7 @@
   left: 0;
   top: 0;
   visibility: hidden;
-  will-change: transform;
+  will-change: translate;
   /* 도면을 돌리는 드래그가 마커에 막히지 않게 */
   pointer-events: none;
 }
@@ -127,11 +139,19 @@ button.marker3d {
   text-align: center;
 }
 
-/* 물방울 핀은 숫자가 위쪽 원 안에 들어간다 — 핀 자체를 Figma 스펙보다 키운 만큼 글자도 같이 키움 */
+/* 물방울 핀은 숫자가 위쪽 원 안에 들어간다 — 핀 자체를 Figma 스펙보다 키운 만큼 글자도 같이 키움.
+   원의 가운데에 숫자 잉크의 가운데를 맞춘다: 에셋(24×28)의 원 중심 y=8.125 → 마커 높이의 40.625%.
+   예전엔 줄 상자를 -13% 끌어올리는 근사였는데, 화면 배율·글꼴에 따라 숫자가 원 위로 떠 보였다.
+   text-box 로 줄 상자를 숫자 높이(대문자 높이~기준선)에 딱 맞게 깎아 글꼴과 상관없이 가운데에 온다 */
 .pin .label {
+  position: absolute;
+  left: 50%;
+  top: 40.625%;
+  translate: -50% -50%;
   font-size: 12px;
   font-weight: var(--font-weight-extrabold);
-  transform: translateY(-13%);
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
 }
 
 .count .label {
@@ -143,6 +163,85 @@ button.marker3d {
   opacity: 0.45;
 }
 
+/* ── 핀 애니메이션 (토큰은 styles/motion.css `Pin`) ─────────────────────
+   자리는 RoomScene 이 매 프레임 `translate` 로, 벽 뒤 흐림은 인라인 `opacity` 로 넣는다.
+   그래서 등장·접힘은 `transform`(인라인 none 을 애니메이션이 잠깐 덮는다)으로, 펼침은 썸네일의 `scale` 로만 움직인다.
+   애니메이션 이름은 data 속성이 붙을 때만 생긴다 — 클래스(.pin ↔ .openPin)가 바뀔 때마다 다시 돌지 않게 */
+
+/* 흐려짐·벽 뒤로 숨음은 스르륵 (누름 전환도 이어 쓴다) */
+.pin,
+.dot,
+.dotNew {
+  transition:
+    var(--press-transition),
+    opacity var(--pin-dim-duration) ease;
+}
+
+/* 방을 고르면 — 위에서 떨어져 바닥에 꽂히며 살짝 눌렸다 선다. 물방울 끝(아래 가운데)이 기준 */
+.marker3d[data-enter] {
+  transform-origin: 50% 100%;
+  animation: pin-drop var(--pin-drop-duration) var(--pin-drop-ease) backwards;
+  animation-delay: calc(var(--pin-step) * min(var(--pin-i, 0), 7));
+}
+
+/* 썸네일을 접으면 — 번호 동그라미가 다시 물방울로 톡 */
+.marker3d[data-settle] {
+  transform-origin: 50% 100%;
+  animation: pin-settle var(--pin-settle-duration) var(--motion-ease-enter);
+}
+
+/* 펼치면 — 썸네일이 꼬리 끝(번호 동그라미 쪽)에서 부풀어 오른다 */
+.openThumb {
+  transform-origin: 50% 100%;
+  animation: pin-open var(--pin-open-duration) var(--pin-open-ease);
+}
+
+button.openPin[data-flip] .openThumb {
+  transform-origin: 50% 0;
+}
+
+/* 번호 동그라미도 같이 한 번 튄다 — 동그라미는 가운데가 자리라 가운데 기준 */
+button.openPin {
+  transform-origin: 50% 50%;
+  animation: pin-settle var(--pin-settle-duration) var(--motion-ease-enter);
+}
+
+@keyframes pin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--pin-drop-height) * -1)) scale(0.7, 0.85);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.12, 0.84);
+  }
+  78% {
+    transform: translateY(-2px) scale(0.96, 1.05);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes pin-settle {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes pin-open {
+  from {
+    opacity: 0;
+    scale: var(--pin-open-scale-from);
+  }
+}
+
 .caption {
   position: absolute;
   left: 12px;
@@ -152,6 +251,17 @@ button.marker3d {
   background: var(--opacity-60);
   color: var(--text-quaternary);
   font-size: var(--font-size-12);
+}
+
+/* 아래 그래버가 도면 밑단을 가려서, 그래버를 다는 카드에서만 도면을 살짝(8px) 올린다.
+   캔버스를 통째로 밀어 올리면 카드 아래 8px 이 빈 띠로 남아 — 방을 고르면 그 띠만 어둡게 덮이지 않아
+   아래에 틈이 떠 보였다(2026-10-15). 그래서 캔버스를 위로 16px 늘려(위는 카드가 잘라 낸다) 가운데만 8px 올린다 */
+.withGrabber .scene {
+  top: -16px;
+}
+
+.withGrabber .render {
+  transform: translateY(-8px);
 }
 
 /* 하단 중앙 그래버 — 잡고 아래로 끌면 카드가 커진다 */
@@ -174,4 +284,159 @@ button.marker3d {
   height: 5px;
   border-radius: var(--radius-9999);
   background: rgba(30, 39, 61, 0.22);
+}
+
+/* 핀에서 펼쳐진 사진 썸네일은 아래 `button.openPin` · `.openThumb`.
+   (Figma `2191:5873` 82×55 → 103×69 → 2026-10-12 세로 100×134 + 꼬리 8) */
+
+/* 누를 수 없는 자리 표시 — 주황 점 + 흰 테두리 */
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* 새로 추가된 자리 — 같은 점에 브랜드 링만 한 겹 더 두른다 (번호 핀일 땐 모서리 점) */
+.dotNew {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--brand-primary),
+    0 1px 4px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* 번호 핀·뭉침 배지 오른쪽 위 모서리의 작은 점 */
+.pinNew {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  z-index: 1;
+}
+
+/* 카드 오른쪽 위 — 방 종류 버튼 */
+.topRight {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  left: 10px;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.topRight > * {
+  pointer-events: auto;
+}
+
+/* 방 이름표 — 조립 화면 3D 의 이름표와 같은 알약.
+   사진 room-chip 같은 다른 알약(h22)과 같은 비례로 — 납작하게 눌리지 않게 */
+.roomLabel {
+  padding: 4px 9px;
+  border-radius: var(--radius-9999);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  font-size: var(--font-size-12);
+  line-height: 14px;
+  font-weight: var(--font-weight-semibold);
+  color: #2b2b2b;
+  white-space: nowrap;
+}
+
+/* 배경 없이 3D 모형만 — 사진 위에 떠 있는 미니 모형 */
+.bare {
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+
+/* 강조 이름표 — 이 사진이 찍힌 방 (역할 색) */
+.roomLabelStrong {
+  /* 살짝 비치게 — 방 위쪽 끝으로 옮겨 가도 그 아래 벽 · 핀이 보이게 */
+  background: color-mix(in srgb, var(--brand-primary) 82%, transparent);
+  color: var(--text-quaternary);
+  z-index: 2;
+}
+
+/* 누를 수 있는 이름표 — 방을 고른다 (RoomToolsMap · 위치 지정) */
+button.roomLabel {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 펼친 핀 — 핀 자리에 번호 동그라미가 남고, 그 위(자리가 모자라면 아래, data-flip)에 사진 썸네일이 꼬리로 이어진다.
+   크기는 RoomScene 의 OPEN_DOT·OPEN_GAP·THUMB_H 와 같아야 한다 */
+button.openPin {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  box-shadow: 0 0 0 2px var(--bg-inverse), 0 1px 3px rgba(0, 0, 0, 0.3);
+  color: var(--text-quaternary);
+  font-size: 12px;
+  font-weight: var(--font-weight-extrabold);
+  pointer-events: auto;
+  z-index: 3;
+}
+
+.openLabel {
+  position: relative;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+.openThumb {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  translate: -50% 0;
+  width: 100px;
+  height: 142px;
+  padding-bottom: 8px;
+  filter: drop-shadow(0 2px 6px rgba(30, 39, 61, 0.28));
+}
+
+button.openPin[data-flip] .openThumb {
+  bottom: auto;
+  top: calc(100% + 4px);
+  padding-bottom: 0;
+  padding-top: 8px;
+}
+
+.openThumb img {
+  position: static;
+  display: block;
+  width: 100px;
+  height: 134px;
+  max-width: none;
+  object-fit: cover;
+  border-radius: var(--radius-8);
+  border: 2px solid var(--bg-inverse);
+  background: var(--bg-tertiary);
+  pointer-events: none;
+}
+
+/* 꼬리 — 위로 펼치면 아래를, 아래로 펼치면 위를 가리킨다 */
+.openThumb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 16px;
+  height: 8px;
+  transform: translateX(-50%);
+  background: var(--bg-inverse);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+button.openPin[data-flip] .openThumb::after {
+  bottom: auto;
+  top: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }

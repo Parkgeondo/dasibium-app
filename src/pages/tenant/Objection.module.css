@@ -44,3 +44,10 @@
 }
 
 /* 핀 후보 목록은 임대인 위치 확인 시트와 같은 컴포넌트를 쓴다 → `PinPicker` */
+
+/* 자리 고르기 2단계 — 단계 제목 + 고른 방의 핀 */
+.pickStep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--margin-8);
+}

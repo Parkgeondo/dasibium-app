@@ -1,0 +1,76 @@
+/* 검색 상자 — h48 · radius 12 · 보더 Border Tertiary (Figma 건물 목록 `900:1802` 의 자리표시와 같은 모양) */
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--input-radius);
+  background: var(--bg-inverse);
+  transition:
+    border-color var(--field-focus-duration) ease,
+    box-shadow var(--field-focus-duration) ease;
+}
+
+/* 포커스 — Field 와 같은 테두리 색 + 바깥 틴트 링 */
+.search:focus-within {
+  border-color: var(--input-border-focus);
+  box-shadow: 0 0 0 3px var(--brand-quaternary);
+}
+
+/* 입력 글자는 16 — iOS 가 16 미만 입력칸에 포커스하면 화면을 확대해 버려서 (Field 와 같은 이유).
+   자리표시 글자만 Figma 대로 14 */
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--input-text);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+}
+
+/* 전역 :focus-visible 테두리는 끈다 — 포커스 표시는 바깥 .search:focus-within 이 맡는다 */
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
+  font-size: var(--font-size-14);
+}
+
+/* 브라우저 기본 지우기(×)는 감추고 아래 .clear 하나만 쓴다 */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* 눈에 보이는 동그라미는 20, 누르는 자리는 32 */
+.clear {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  color: var(--text-quaternary);
+}
+
+.clear::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-9999);
+  background: var(--icon-tertiary);
+}
+
+.clear svg {
+  position: relative;
+}

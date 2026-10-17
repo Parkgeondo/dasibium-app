@@ -33,9 +33,11 @@ export default function BuildingAdd() {
       nameRef.current?.focus();
       return;
     }
-    addBuilding({ id: `b${Date.now()}`, name: name.trim(), units: Number(units) || 0 });
+    const id = `b${Date.now()}`;
+    addBuilding({ id, name: name.trim(), units: Number(units) || 0 });
     toast('건물이 추가되었습니다');
-    navigate(-1);
+    /* 방금 만든 건물로 바로 들어간다 — replace 라 뒤로 가면 입력 화면이 아니라 목록으로 */
+    navigate(`/landlord/buildings/${id}`, { replace: true });
   };
 
   return (
@@ -65,7 +67,7 @@ export default function BuildingAdd() {
               id={id}
               name="buildingAddress"
               autoComplete="street-address"
-              placeholder="예: 서울시 마포구 공덕동"
+              placeholder="예: 인천 미추홀구 숭의동"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
             />
@@ -78,7 +80,7 @@ export default function BuildingAdd() {
               id={id}
               name="buildingName"
               autoComplete="off"
-              placeholder="예: 공덕 리버뷰 오피스텔"
+              placeholder="예: 숭의 리버뷰 오피스텔"
               value={name}
               invalid={!!nameError}
               aria-describedby={describedBy}

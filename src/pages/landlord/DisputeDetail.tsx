@@ -1,56 +1,139 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AssetIcon } from '../../components/atoms/AssetIcon';
 import { InfoRow } from '../../components/atoms/Primitives';
 import { TabBar } from '../../components/molecules/BottomBar';
 import { NavBar } from '../../components/molecules/NavBar';
-import { ReasonCard } from '../../components/molecules/ReasonCard';
-import { RoomMap } from '../../components/organisms/RoomMap';
+import { UnreadDot } from '../../components/atoms/UnreadDot';
+import { RoomToolsMap } from '../../components/organisms/RoomToolsMap';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { TODAY } from '../../data/mock';
 import { usePhotoSrc } from '../../hooks/usePhotos';
-import { activeTenant, useAppStore } from '../../store/appStore';
+import { activeTenant, objectionOf, useAppStore } from '../../store/appStore';
 import { formatWon, shortUnit } from '../../utils/format';
-import type { RoomName } from '../../types/domain';
+import type { Role, RoomName } from '../../types/domain';
 import styles from './DisputeDetail.module.css';
+import { Pressable } from '../../components/atoms/Pressable';
+import { unreadOf, useChat } from '../../features/chat/useChat';
 
-/** Figma `1009:4471` 03 임차인 이의 상세 (펼침은 `1010:4769`) */
-export default function DisputeDetail() {
-  const { chatId = 't1' } = useParams();
+/**
+ * Figma `1009:4471` 03 임차인 이의 상세 (펼침은 `1010:4769`).
+ * 임차인도 같은 화면을 쓴다(`/tenant/chat`) — 대화 탭 → 이 목록 → 행을 누르면 대화방. 임차인은 늘 자기 계약 기준.
+ */
+export default function DisputeDetail({ role = 'landlord' }: { role?: Role }) {
+  const params = useParams();
+  const tenantSelf = useAppStore((s) => activeTenant(s).id);
+  const chatId = role === 'tenant' ? tenantSelf : (params.chatId ?? 't1');
   const navigate = useNavigate();
+  const currentId = useAppStore((s) => activeTenant(s).id);
+  const selectTenant = useAppStore((s) => s.selectTenant);
+  /* 주소로 바로 들어와도 그 세입자 기준으로 보여 준다 */
+  useEffect(() => {
+    if (chatId !== currentId) selectTenant(chatId);
+  }, [chatId, currentId, selectTenant]);
   const contract = useAppStore((s) => activeTenant(s).contract);
   const pins = useAppStore((s) => activeTenant(s).pins);
   const items = useAppStore((s) => activeTenant(s).items);
   const photoSrc = usePhotoSrc();
+  /* 이 세입자 대화에 아직 안 본 메시지 — 대화로 이어지는 첫 카드에 빨간 숫자를 단다 */
+  const unread = useChat((s) => unreadOf(s, chatId ?? '', role));
   const itemName = (id: string) => items.find((i) => i.id === id)?.name ?? '기타';
   const [open, setOpen] = useState(false);
+  /* 파손 판정에 대한 반박이면 핀 목록을, 빠진 항목을 넣어 달라는 요청이면 그 요청 한 장을 보여 준다 */
+  const objection = useAppStore((s) => objectionOf(s, chatId));
+  /* 행마다 실제 대화 앞부분 — 그 핀에 건 이의 → 그 항목을 말한 임차인 메시지 → 이 대화의 마지막 메시지 */
+  const thread = useChat((s) => s.threads[chatId] ?? []);
+  const objectionPins = useAppStore((s) => activeTenant(s).objections);
+  const messageFor = (pin: { no: number; itemId: string; reason: string }) => {
+    const tenantMsgs = thread.filter((m) => m.fromTenant);
+    /* 그 핀을 두고 한 말 (목업 대화는 pinNo 로 이어져 있다) */
+    const about = [...tenantMsgs].reverse().find((m) => m.pinNo === pin.no);
+    if (about) return about.text;
+    /* 항목 이름을 말한 메시지 — "벽지(도배)" 면 "벽지" 로 찾는다 */
+    const keyword = itemName(pin.itemId).split('(')[0];
+    const said = [...tenantMsgs].reverse().find((m) => m.text.includes(keyword));
+    if (said) return said.text;
+    const last = thread[thread.length - 1];
+    const mine = (last?.fromTenant ?? false) === (role === 'tenant');
+    return last
+      ? `${mine ? '나' : role === 'tenant' ? contract.landlordName : contract.tenantName}: ${last.text}`
+      : pin.reason;
+  };
 
-  const rooms = [...new Set(pins.map((p) => p.room))] as RoomName[];
-
-  /* 임시: 핀이 화면에서 겹칠 때 검은 원으로 뭉치는지 눈으로 확인하기 위해
-     2번 핀 옆에 4번을 붙여 둔다. 실제 파손 데이터(damagePins)는 그대로 두므로
-     정산 금액·핀 개수 같은 다른 화면 계산에는 영향이 없다 — 이 지도에만 보이는 시연용. */
-  const pin2 = pins.find((p) => p.no === 2);
-  const mapPins = pin2 ? [...pins, { ...pin2, no: 4, x: pin2.x + 1.8, y: pin2.y + 1.4 }] : pins;
+  const isAdd = objection.kind === 'add';
+  /*
+   * 한 목록에 두 갈래를 합친다 —
+   * ① 대화로 건 이의(파손 판정 반박) : 누르면 대화방
+   * ② 상태 확인 화면에서 항목에 건 이의(ObjectionPin) : 대화에 올라가 있으면 그 대화방, 아니면 그 항목 화면
+   * 방마다 묶고, 번호는 지도 핀과 같게 ①→② 순서로 이어 붙인다.
+   */
+  type Row = {
+    key: string;
+    room: RoomName;
+    name: string;
+    photo: string;
+    text: string;
+    date: string;
+    from: 'chat' | 'item';
+    itemId: string;
+    inThread: boolean;
+  };
+  const chatRows: Row[] = isAdd
+    ? []
+    : pins.map((p) => ({
+        key: `d${p.no}`,
+        room: p.room,
+        name: itemName(p.itemId),
+        photo: p.afterPhoto,
+        text: messageFor(p),
+        date: TODAY,
+        from: 'chat',
+        itemId: p.itemId,
+        inThread: true,
+      }));
+  const itemRows: Row[] = objectionPins.map((o) => ({
+    key: `o${o.no}`,
+    room: o.room,
+    name: itemName(o.itemId),
+    photo: o.afterPhoto || o.beforePhoto,
+    text: o.reason,
+    date: `${o.filedAt} · 상태 확인에서 등록`,
+    from: 'item',
+    itemId: o.itemId,
+    inThread: thread.some((m) => m.objectionNo === o.no),
+  }));
+  const allRows = [...chatRows, ...itemRows];
+  const rooms = [...new Set(allRows.map((r) => r.room))];
+  /* 지도에도 같은 순서 번호로 — 파손 핀 다음에 항목 이의 핀 */
+  const mapPins = [
+    ...(isAdd ? [] : pins.map((p) => ({ x: p.x, y: p.y, h: p.h, room: p.room }))),
+    ...objectionPins.map((o) => ({ x: o.x, y: o.y, h: o.h, room: o.room })),
+  ].map((p, i) => ({ ...p, no: i + 1 }));
+  /* 안 읽은 메시지 점은 대화로 이어지는 첫 행에만 */
+  const firstThreadKey = rooms.flatMap((room) => allRows.filter((r) => r.room === room)).find((r) => r.inThread)?.key;
+  const openRow = (r: Row) =>
+    r.inThread
+      ? openThread()
+      : navigate(role === 'tenant' ? `/tenant/items/${r.itemId}` : `/landlord/records/${r.itemId}`);
+  const openThread = () => navigate(role === 'tenant' ? '/tenant/chat/thread' : `/landlord/chats/${chatId}/thread`);
 
   return (
     <ScreenLayout
       gutter={false}
       background="quaternary"
-      header={<NavBar title={`${contract.tenantName}님의 이의`} />}
-      footer={<TabBar role="landlord" active="chat" />}
+      /* 임차인은 대화 탭 첫 화면이라 뒤로 가기가 없고, 제목도 탭 이름(대화)과 같게 */
+      header={role === 'tenant' ? <NavBar title="대화" large /> : <NavBar title={`${contract.tenantName}님의 이의`} />}
+      footer={<TabBar role={role} active="chat" />}
     >
       <div className={styles.screen}>
-        {/* 지도 + 계약 정보는 Figma "박건도님의 이의 블록" — 흰 배경 한 덩어리다 */}
+        {/* 지도 + 계약 정보는 Figma "박민식님의 이의 블록" — 흰 배경 한 덩어리다 */}
         <div className={styles.topBlock}>
-          <RoomMap
-            pins={mapPins.map((p) => ({ no: p.no, x: p.x, y: p.y }))}
-            expandable
-          />
+          {/* 입주 기록과 같은 방 도구 — 방을 고르면 그 방으로 다가가고 다른 방 핀은 흐리게 */}
+          <RoomToolsMap pins={mapPins} expandable />
 
           <div className={styles.contractBlock}>
-            <button
-              type="button"
+            <Pressable
+              feedback="dim"
               className={styles.contractHead}
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
@@ -58,13 +141,17 @@ export default function DisputeDetail() {
               <b>계약 기본 정보</b>
               <span className={styles.more}>
                 자세히보기
-                <AssetIcon name={open ? 'chevron-card-up' : 'chevron-card-down'} size={31} />
+                <AssetIcon name="chevron-card-down" size={31} rotate={open ? 180 : 0} />
               </span>
-            </button>
+            </Pressable>
 
             {open && (
-              <div className={styles.rows}>
-                <InfoRow label="임차인">{contract.tenantName}</InfoRow>
+              <div className={styles.rows} data-motion="reveal">
+                {role === 'tenant' ? (
+                  <InfoRow label="임대인">{contract.landlordName}</InfoRow>
+                ) : (
+                  <InfoRow label="임차인">{contract.tenantName}</InfoRow>
+                )}
                 <InfoRow label="주소">
                   {contract.address} {shortUnit(contract.unit)}
                 </InfoRow>
@@ -78,27 +165,62 @@ export default function DisputeDetail() {
           </div>
         </div>
 
+        {/* 요약 한 줄 — 무엇에 대한 이의인지 먼저 */}
+        <div className={styles.summary}>
+          <b>
+            {isAdd
+              ? `항목 추가 요청 1건${itemRows.length ? ` · 이의 ${itemRows.length}건` : ''}`
+              : `이의 ${allRows.length}건`}
+          </b>
+        </div>
+
+        {/* 방마다 흰 카드 한 장, 안은 구분선으로만 행을 나눈다 — 대화로 건 이의는 대화방, 항목에 건 이의는 그 항목 화면으로 */}
+        {isAdd && (
+          <section className={styles.group}>
+            <h3 className={styles.groupHead}>
+              {objection.room}
+              <span>1건</span>
+            </h3>
+            <div className={styles.list}>
+              <Pressable feedback="dim" className={styles.row} onClick={openThread}>
+                <img className={styles.thumb} src={photoSrc(objection.photo)} alt="" />
+                <span className={styles.rowText}>
+                  <span className={styles.rowHead}>
+                    <b>{objection.target} 추가 요청</b>
+                    {unread > 0 && <UnreadDot className={styles.unread} />}
+                  </span>
+                  <span className={styles.quote}>{objection.reason}</span>
+                  <span className={styles.date}>{objection.filedAt}</span>
+                </span>
+              </Pressable>
+            </div>
+          </section>
+        )}
         {rooms.map((room) => {
-          const roomPins = pins.filter((p) => p.room === room);
+          const roomRows = allRows.filter((r) => r.room === room);
           return (
-            <div key={room} className={styles.group}>
-              <div className={styles.groupHead}>
-                <b>{room}</b>
-                <span className={styles.count}>{roomPins.length}</span>
-              </div>
-              <div className={styles.cards}>
-                {roomPins.map((p) => (
-                  <ReasonCard
-                    key={p.no}
-                    photo={photoSrc(p.afterPhoto)}
-                    title={itemName(p.itemId)}
-                    quote={p.reason}
-                    date={TODAY}
-                    onClick={() => navigate(`/landlord/chats/${chatId}/thread`)}
-                  />
+            <section key={room} className={styles.group}>
+              <h3 className={styles.groupHead}>
+                {room}
+                <span>{roomRows.length}건</span>
+              </h3>
+              <div className={styles.list}>
+                {roomRows.map((r) => (
+                  <Pressable key={r.key} feedback="dim" className={styles.row} onClick={() => openRow(r)}>
+                    <img className={styles.thumb} src={photoSrc(r.photo)} alt="" />
+                    <span className={styles.rowText}>
+                      <span className={styles.rowHead}>
+                        <b>{r.name}</b>
+                        {/* 안 읽은 메시지가 있으면 대화로 이어지는 첫 행에만 빨간 점 */}
+                        {!isAdd && r.key === firstThreadKey && unread > 0 && <UnreadDot className={styles.unread} />}
+                      </span>
+                      <span className={styles.quote}>{r.text}</span>
+                      <span className={styles.date}>{r.date}</span>
+                    </span>
+                  </Pressable>
                 ))}
               </div>
-            </div>
+            </section>
           );
         })}
       </div>

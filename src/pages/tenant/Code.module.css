@@ -73,6 +73,11 @@
   border-color: var(--brand-primary);
 }
 
+/* 덜 채우고 다음을 눌렀을 때 — 빈 칸만 오류색 (채운 칸·지금 칸은 그대로) */
+.invalid b:not(.on):empty {
+  border-color: var(--input-border-error);
+}
+
 .boxes input {
   position: absolute;
   inset: 0;
@@ -99,8 +104,10 @@
 }
 
 .error {
+  /* 칸 묶음 gap(31) 안에서 입력칸 바로 아래(12)로 당겨 붙인다 */
+  margin-top: -19px;
   min-height: 19px;
   text-align: center;
   font-size: var(--font-size-14);
-  color: var(--semantic-error);
+  color: var(--semantic-error-text);
 }

@@ -1,0 +1,99 @@
+/* 확인 팝업 (Figma `Dialog`).
+   - 좌우 24 여백 안에서 최대 327 폭, 가운데
+   - radius 16 · padding 24/20/20 · 제목↔설명 8 · 글↔버튼 24
+   - 제목 18 SemiBold Primary, 설명 14 Regular Secondary
+   - 버튼 lg(48) 두 개 나란히, gap 8
+   값은 전부 Component/Dialog 토큰 (tokens.css) */
+
+.wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 0 var(--dialog-margin-x);
+  pointer-events: none;
+}
+
+.wrap > * {
+  pointer-events: auto;
+}
+
+.wrap > [data-state='closed'] {
+  pointer-events: none;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--opacity-60);
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: var(--dialog-max-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--dialog-gap);
+  padding: var(--dialog-padding-top) var(--dialog-padding-x) var(--dialog-padding-x);
+  border-radius: var(--dialog-radius);
+  background: var(--bg-inverse);
+  box-shadow: var(--shadow-02);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--margin-8);
+  text-align: center;
+}
+
+.title,
+.description {
+  margin: 0;
+}
+
+.title {
+  font-size: var(--font-size-18);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.description {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.actions {
+  display: flex;
+  gap: var(--margin-8);
+}
+
+.actions > * {
+  flex: 1;
+}
+
+/* 버튼 아래 글자 링크 (extra) — 실행/취소보다 낮은 무게 */
+.extra {
+  align-self: center;
+  margin-top: calc(var(--margin-8) * -1);
+  padding: var(--margin-4) var(--margin-8);
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

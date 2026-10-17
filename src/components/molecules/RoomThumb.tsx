@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { roomSnapshot } from './roomSnapshot';
 import { GRID, planBounds } from '../../features/room-draw/geometry';
 import { WALL_H, buildWallSegs } from '../../features/room-draw/scene3d';
 import type { DrawnRoom, Point } from '../../types/domain';
@@ -26,6 +27,18 @@ const project = (p: P3) => ({ sx: (p.x - p.y) * COS, sy: (p.x + p.y) * SIN - p.z
  */
 export function RoomThumb({ room, size = 80 }: { room: DrawnRoom; size?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  /* 실제 3D 로 찍은 방 모양 — 찍는 동안은 아래의 간단한 등각 그림을 보여 준다 */
+  const [shot, setShot] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setShot(null);
+    roomSnapshot(room, size)
+      .then((url) => alive && setShot(url))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [room, size]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -151,6 +164,7 @@ export function RoomThumb({ room, size = 80 }: { room: DrawnRoom; size?: number 
     }
   }, [room, size]);
 
+  if (shot) return <img src={shot} width={size} height={size} alt="" aria-hidden="true" style={{ display: 'block' }} draggable={false} />;
   return (
     <canvas
       ref={ref}

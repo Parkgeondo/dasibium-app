@@ -1,12 +1,12 @@
 /* Figma `971:3718` 01 임차인 확인 링크 보내기 */
 
-/* Body — px 24 · pt 16 · pb 24 · gap 16 */
+/* Body — pt 16 · pb 24 · gap 16. 좌우는 Figma 24 였으나 앱 공통 16 으로 맞춤 (2026-10-09) */
 .body {
   display: flex;
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  padding: 16px 24px 24px;
+  padding: 16px var(--margin-default) 24px;
 }
 
 .lead {

@@ -13,6 +13,11 @@
   gap: var(--margin-8);
 }
 
+/* 아래에 탭바가 붙을 때 — 버튼과 탭바 경계선 사이 여백 */
+.ctaBarAboveTabs {
+  padding-bottom: var(--margin-12);
+}
+
 .ctaRow {
   display: flex;
   gap: var(--margin-8);
@@ -22,11 +27,6 @@
   flex: 1;
 }
 
-.helper {
-  text-align: center;
-  font-size: var(--font-size-12);
-  color: var(--text-tertiary);
-}
 
 /* ── 탭바 (Figma `Bottom navigation bar`) ──────────────────────────
    흰 배경 · 상단 보더 · 아이콘 24 · 라벨 12 Regular
@@ -37,7 +37,9 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: var(--margin-8) var(--margin-40) var(--margin-24);
+  /* 좌우 40 → 20, 아래 24 → 0. 줄어든 만큼은 `.tab` 이 가져가서
+     탭 사이·아래에 못 누르는 빈 띠가 남지 않게 한다 (아이콘 위치는 그대로). */
+  padding: var(--margin-8) var(--margin-20) 0;
   border-top: var(--stroke-1) solid var(--border-tertiary);
   background: var(--bg-inverse);
   position: relative;
@@ -50,8 +52,15 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
+  /* 탭바 한 줄을 4등분해 사이에 빈틈이 없게 — 예전 56px 고정은
+     양옆에 아무 반응 없는 28px 짜리 틈을 세 개 남겼다 */
+  flex: 1;
   min-width: var(--margin-56);
-  min-height: var(--touch-target);
+  /* 홈바 위 12px 까지 손가락이 닿게 아래로 늘린다 (예전 24 — 탭바가 너무 높아 보여 줄였다).
+     border-box 라 min-height 안에 padding 이 들어가므로,
+     글자·아이콘이 앉는 자리는 44px 그대로다. 합계는 --tabbar-height 와 맞춘다. */
+  min-height: calc(var(--touch-target) + var(--margin-12));
+  padding-bottom: var(--margin-12);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
@@ -64,20 +73,40 @@
 }
 
 /* 홈 바 */
+/* 목업 홈 인디케이터 — 상태바와 같이 데스크톱 기기 프레임 안에서만 그린다.
+   실기기에선 진짜 홈바 자리(safe-area)만 비우고, 없으면 8px 숨만 남긴다 */
 .homeBar {
   flex: 0 0 auto;
-  height: 34px;
-  padding-bottom: var(--safe-bottom);
+  height: var(--homebar-height);
   background: var(--system-white);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.homeBar::after {
-  content: '';
-  width: 134px;
-  height: 5px;
-  border-radius: var(--radius-9999);
-  background: var(--system-black);
+@media (min-width: 680px) and (min-height: 800px) {
+  .homeBar {
+    height: 34px;
+  }
+
+  .homeBar::after {
+    content: '';
+    width: 134px;
+    height: 5px;
+    border-radius: var(--radius-9999);
+    background: var(--system-black);
+  }
+}
+
+
+/* 탭 아이콘 오른쪽 위 빨간 점 */
+.tabIcon {
+  position: relative;
+  display: inline-flex;
+}
+
+.tabDot {
+  position: absolute;
+  top: 0;
+  right: -2px;
 }

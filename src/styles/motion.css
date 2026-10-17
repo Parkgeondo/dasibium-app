@@ -1,0 +1,367 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   모션 토큰 — 앱의 움직임 설정값은 전부 이 파일 한 곳에 있다.
+
+   tokens.css 와 같은 3계층이다.
+     1. Primitive  — 시간(ms) · 가속 곡선 · 이동 거리. 숫자 그 자체
+     2. Semantic   — "얼마나 빠르게 / 어떤 느낌으로" (instant · fast · base · slow …)
+     3. Component  — 누름 · 화면 전환 · 바텀시트 · 토스트 · 목록 · 입력칸. 위 두 층의 alias
+   컴포넌트 CSS 는 3층만 쓴다. 느낌을 바꾸려면 3층을, 앱 전체 속도를 바꾸려면 2층을 고친다.
+
+   값을 눈으로 보면서 고치려면: 더보기 → 개발용 → 모션 가이드 (/landlord/dev/motion)
+   표는 README 9절, 토큰 설명 목록은 styles/motion.ts.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ══════════════════════════════════════════════════════════════════════
+     1. PRIMITIVE
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* Duration */
+  --duration-80: 80ms;
+  --duration-120: 120ms;
+  --duration-180: 180ms;
+  --duration-240: 240ms;
+  --duration-320: 320ms;
+
+  /* Easing */
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1); /* 화면 안에서 자리를 옮길 때 */
+  --easing-decelerate: cubic-bezier(0, 0, 0, 1); /* 들어올 때 — 빠르게 와서 부드럽게 선다 */
+  --easing-accelerate: cubic-bezier(0.3, 0, 1, 1); /* 나갈 때 — 천천히 떠나 빠르게 사라진다 */
+  --easing-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* iOS 시트 느낌 — 끝에서 길게 감속 */
+
+  /* Distance */
+  --distance-8: 8px;
+  --distance-24: 24px;
+
+  /* ══════════════════════════════════════════════════════════════════════
+     2. SEMANTIC
+     ══════════════════════════════════════════════════════════════════════ */
+
+  --motion-instant: var(--duration-80); /* 손가락에 바로 붙는 반응 */
+  --motion-fast: var(--duration-120); /* 색·테두리 같은 상태 변화 */
+  --motion-base: var(--duration-180); /* 페이드, 작은 요소의 등장 */
+  --motion-slow: var(--duration-240); /* 화면·카드처럼 큰 덩어리의 이동 */
+  --motion-slower: var(--duration-320); /* 바텀시트처럼 화면의 절반이 움직일 때 */
+
+  --motion-ease-move: var(--easing-standard);
+  --motion-ease-enter: var(--easing-decelerate);
+  --motion-ease-exit: var(--easing-accelerate);
+  --motion-ease-sheet: var(--easing-sheet);
+
+  /* ══════════════════════════════════════════════════════════════════════
+     3. COMPONENT
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* Press — 누르면 빨리 줄고(in), 떼면 천천히 돌아온다(out). 종류는 Pressable 의 feedback */
+  --press-in-duration: var(--motion-instant);
+  --press-out-duration: var(--motion-slow);
+  --press-ease: var(--motion-ease-move);
+  --press-scale-button: 0.97; /* Button · FAB · 공유 */
+  --press-scale-card: 0.98; /* 건물·세입자·항목 카드, 사진 칸 — 클수록 덜 줄인다 */
+  --press-scale-chip: 0.95; /* 칩 · 탭 · 세그먼트 */
+  --press-scale-icon: 0.88; /* 뒤로가기 · 닫기 · 셔터 같은 아이콘 버튼 */
+  --press-dim-opacity: 0.55; /* 글자 링크 · 목록 줄 — 크기 대신 흐려진다 */
+  --state-duration: var(--motion-fast); /* 누름·선택으로 색/테두리가 바뀌는 시간 */
+
+  /* Screen — 화면 전환. 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서, 탭 이동은 페이드만 */
+  --screen-duration: var(--motion-slow);
+  --screen-ease: var(--motion-ease-enter);
+  --screen-shift: var(--distance-24);
+  --screen-fade-duration: var(--motion-base);
+
+  /* Bottom sheet */
+  --sheet-in-duration: var(--motion-slower);
+  --sheet-in-ease: var(--motion-ease-sheet);
+  --sheet-out-duration: var(--motion-slow);
+  --sheet-out-ease: var(--motion-ease-exit);
+  /* 열린 시트의 내용이 바뀌어 높이가 달라질 때(탭 전환 등) */
+  --sheet-resize-duration: var(--motion-slower);
+  --sheet-resize-ease: var(--motion-ease-sheet);
+  --scrim-duration: var(--motion-base);
+
+  /* Dialog — 제자리에서 살짝 커지며 나타나고, 사라질 땐 페이드만 */
+  --dialog-in-duration: var(--motion-slow);
+  --dialog-in-ease: var(--motion-ease-enter);
+  --dialog-out-duration: var(--motion-base);
+  --dialog-scale-from: 0.96;
+
+  /* Toast — 위에서 살짝 내려오며 나타난다 */
+  --toast-duration: var(--motion-slow);
+  --toast-ease: var(--motion-ease-enter);
+  --toast-shift: var(--distance-8);
+
+  /* List — 목록이 처음 뜰 때 위에서부터 차례로. 뒤로 돌아왔을 때는 하지 않는다 */
+  --list-duration: var(--motion-slow);
+  --list-ease: var(--motion-ease-enter);
+  --list-shift: var(--distance-8);
+  --list-step: 40ms; /* 줄마다 늦어지는 간격. 7번째부터는 같이 뜬다 (최대 240ms) */
+
+  /* Field — 입력칸 포커스 링 */
+  --field-focus-duration: var(--motion-fast);
+
+  /* Room map — 3D 도면이 처음 뜰 때 살짝 돌면서 나타난다.
+     도는 각도·시간은 three.js 쪽이라 features/room-draw/scene3d.ts 에 있다 */
+  --room-intro-fade-duration: var(--motion-slow);
+  --room-intro-fade-ease: var(--motion-ease-enter);
+
+  /* Pin — 3D 지도 핀. 방을 고르면 그 방 핀이 위에서 차례로 떨어져 꽂히고(살짝 눌렸다 선다),
+     사진 핀을 누르면 썸네일이 번호 동그라미에서 부풀어 오르고, 접으면 핀이 톡 하고 다시 선다.
+     핀 자리는 매 프레임 three.js 가 translate 로 넣으므로 애니메이션은 transform · scale 만 쓴다 */
+  --pin-drop-duration: 420ms;
+  --pin-drop-ease: var(--motion-ease-move);
+  --pin-drop-height: 14px;
+  --pin-step: 45ms;
+  --pin-open-duration: var(--motion-slow);
+  --pin-open-ease: var(--easing-sheet);
+  --pin-open-scale-from: 0.4;
+  --pin-settle-duration: var(--motion-slow);
+  --pin-dim-duration: var(--motion-base);
+
+  /* Room bar — 3D 지도 아래 방 탭 · 사진 줄. 주황 밑줄이 고른 탭으로 미끄러지고,
+     사진 줄은 고른 탭 쪽에서 밀려 들어오며 사진이 한 칸씩 차례로 뜬다 */
+  --roombar-ink-duration: var(--motion-slow);
+  --roombar-ink-ease: var(--motion-ease-move);
+  --roombar-panel-duration: var(--motion-slow);
+  --roombar-panel-shift: var(--distance-24);
+  --roombar-thumb-duration: var(--motion-slow);
+  --roombar-thumb-step: 30ms;
+
+  /* Compare — 위치 표시에서 핀을 고르면 그 입주 사진 위로 화살표가 그어지고 지금 사진이 얹힌다.
+     선 → 화살촉 → 사진 순서로 step 만큼 늦게. 고른 걸 풀면 지연 없이 빠르게 사라진다 */
+  --compare-in-duration: var(--motion-slow);
+  --compare-in-ease: var(--motion-ease-enter);
+  --compare-out-duration: var(--motion-fast);
+  --compare-out-ease: var(--motion-ease-exit);
+  --compare-step: 80ms;
+  --compare-scale-from: 0.6;
+
+  /* CTA reveal — 화면을 보는 도중 아래 버튼이 새로 생길 때(파손·이의를 처음 적었을 때) 살짝 떠오른다 */
+  --cta-reveal-duration: var(--motion-slow);
+  --cta-reveal-ease: var(--motion-ease-enter);
+
+  /* Reveal — 선택에 따라 화면 안에 새로 열리는 칸·문구(예: "4명 이상" → 몇 명인가요?, 입력 오류 문구).
+     작은 덩어리라 base 속도로, 목록 등장과 같은 8px 만큼 아래에서 떠오른다 */
+  --reveal-duration: var(--motion-base);
+  --reveal-ease: var(--motion-ease-enter);
+
+  /* Progress — 진행 막대가 차오르는 시간 */
+  --progress-duration: var(--motion-slow);
+  --progress-ease: var(--motion-ease-move);
+
+  /* 자기 transition 을 따로 가진 컴포넌트(Button · Chip · FAB 메뉴)가 끝에 덧붙여 쓰는 누름 전환 */
+  --press-transition:
+    scale var(--press-out-duration) var(--press-ease),
+    opacity var(--press-out-duration) var(--press-ease);
+}
+
+/* ── 누름 반응 ───────────────────────────────────────────────────────────
+   atoms/Pressable 이 data-press 를 붙인다. `transform` 이 아니라 `scale` 속성을 쓰므로
+   translate 로 자리를 잡은 요소(핀·FAB 메뉴)와 부딪히지 않는다.
+   :where 로 우선순위를 0 으로 둬서, 컴포넌트가 제 transition 을 가지면 그쪽이 이긴다. */
+:where([data-press]) {
+  transition:
+    var(--press-transition),
+    background-color var(--state-duration) ease,
+    border-color var(--state-duration) ease,
+    color var(--state-duration) ease,
+    box-shadow var(--state-duration) ease;
+}
+
+[data-press]:active:not(:disabled) {
+  transition-duration: var(--press-in-duration);
+}
+
+[data-press='button']:active:not(:disabled) {
+  scale: var(--press-scale-button);
+}
+[data-press='card']:active:not(:disabled) {
+  scale: var(--press-scale-card);
+}
+[data-press='chip']:active:not(:disabled) {
+  scale: var(--press-scale-chip);
+}
+[data-press='icon']:active:not(:disabled) {
+  scale: var(--press-scale-icon);
+}
+[data-press='dim']:active:not(:disabled) {
+  opacity: var(--press-dim-opacity);
+}
+
+/* ── 목록 차례 등장 ─────────────────────────────────────────────────────
+   molecules/Stagger 가 data-stagger 를 붙인다. fill 은 backwards 만 — forwards 로 두면
+   끝난 뒤에도 opacity 를 쥐고 있어 누름(dim) 반응을 덮는다. */
+[data-stagger] > * {
+  animation: motion-rise-in var(--list-duration) var(--list-ease) backwards;
+  animation-delay: calc(var(--list-step) * var(--stagger-i, 6));
+}
+[data-stagger] > :nth-child(1) {
+  --stagger-i: 0;
+}
+[data-stagger] > :nth-child(2) {
+  --stagger-i: 1;
+}
+[data-stagger] > :nth-child(3) {
+  --stagger-i: 2;
+}
+[data-stagger] > :nth-child(4) {
+  --stagger-i: 3;
+}
+[data-stagger] > :nth-child(5) {
+  --stagger-i: 4;
+}
+[data-stagger] > :nth-child(6) {
+  --stagger-i: 5;
+}
+
+/* ── 등장 · 퇴장 ───────────────────────────────────────────────────────
+   키프레임을 쓰는 규칙은 전부 이 파일에 둔다. *.module.css 안에서 키프레임 이름을 부르면
+   CSS Modules 가 그 이름을 파일별로 바꿔 버려서 여기 키프레임을 못 찾는다 (겪은 것 —
+   예전 화면 페이드가 그래서 조용히 안 돌고 있었다). 컴포넌트는 data 속성만 붙인다. */
+
+/* 화면 — templates/ScreenLayout 이 data-enter 를 붙인다 */
+[data-enter='fade'] {
+  animation: screen-fade-in var(--screen-fade-duration) ease;
+}
+[data-enter='push'] {
+  animation: screen-push-in var(--screen-duration) var(--screen-ease);
+}
+[data-enter='pop'] {
+  animation: screen-pop-in var(--screen-duration) var(--screen-ease);
+}
+
+/* 바텀시트 — data-state 는 Radix 가 붙인다. 닫힐 땐 이 애니메이션이 끝나야 시트를 뗀다 */
+[data-motion='scrim'] {
+  animation: screen-fade-in var(--scrim-duration) ease;
+}
+[data-motion='scrim'][data-state='closed'] {
+  animation: screen-fade-out var(--sheet-out-duration) ease forwards;
+}
+[data-motion='sheet'] {
+  animation: sheet-slide-up var(--sheet-in-duration) var(--sheet-in-ease);
+}
+[data-motion='sheet'][data-state='closed'] {
+  animation: sheet-slide-down var(--sheet-out-duration) var(--sheet-out-ease) forwards;
+}
+
+[data-motion='dialog'] {
+  animation: dialog-pop-in var(--dialog-in-duration) var(--dialog-in-ease);
+}
+[data-motion='dialog'][data-state='closed'] {
+  animation: screen-fade-out var(--dialog-out-duration) ease forwards;
+}
+
+/* 토스트 */
+[data-motion='toast'] {
+  animation: motion-drop-in var(--toast-duration) var(--toast-ease);
+}
+
+/* 3D 도면 — 회전은 scene3d 가, 페이드는 여기가 맡는다 */
+[data-motion='cta-reveal'] {
+  animation: motion-rise-in var(--cta-reveal-duration) var(--cta-reveal-ease) both;
+}
+
+/* 선택하면 새로 열리는 칸·문구 */
+[data-motion='reveal'] {
+  animation: motion-rise-in var(--reveal-duration) var(--reveal-ease) backwards;
+}
+
+/* 자리에서 그냥 나타나는 작은 것 — 지우기(×) 버튼, 새 메시지 구분선, 빈 화면 안내 */
+[data-motion='fade'] {
+  animation: screen-fade-in var(--reveal-duration) ease backwards;
+}
+
+/* 말풍선·메모 창처럼 떠 있는 작은 덩어리, 선택 모드 체크 — 살짝 커지며 나타난다 */
+[data-motion='pop'] {
+  animation: dialog-pop-in var(--reveal-duration) var(--reveal-ease) backwards;
+}
+
+/* 막대 — 처음 그려질 때 왼쪽부터 차오른다 (건물 카드 점유 막대) */
+[data-motion='grow'] {
+  transform-origin: left center;
+  animation: motion-grow-x var(--progress-duration) var(--progress-ease) backwards;
+}
+
+[data-motion='room-intro'] {
+  animation: screen-fade-in var(--room-intro-fade-duration) var(--room-intro-fade-ease);
+}
+
+/* ── 공용 키프레임 ─────────────────────────────────────────────────────── */
+@keyframes screen-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes screen-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 앞으로 — 오른쪽에서 */
+@keyframes screen-push-in {
+  from {
+    opacity: 0;
+    translate: var(--screen-shift) 0;
+  }
+}
+
+/* 뒤로 — 왼쪽에서 */
+@keyframes screen-pop-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--screen-shift) * -1) 0;
+  }
+}
+
+@keyframes sheet-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-slide-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes dialog-pop-in {
+  from {
+    opacity: 0;
+    scale: var(--dialog-scale-from);
+  }
+}
+
+@keyframes motion-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--list-shift);
+  }
+}
+
+@keyframes motion-grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes motion-drop-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--toast-shift) * -1);
+  }
+}
+
+/* ── 움직임 줄이기 ─────────────────────────────────────────────────────
+   global.css 가 시간을 0 으로 줄이지만 지연은 남는다 — 차례 등장(backwards)이 그동안 안 보이고,
+   FAB 메뉴·비교 화살표도 늦게 뜬다. 지연까지 0 으로, 반복 애니메이션은 한 번만. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

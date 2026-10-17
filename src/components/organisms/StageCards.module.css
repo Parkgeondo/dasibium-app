@@ -1,0 +1,335 @@
+/* Figma `2587:4921` B3-3 D1 지금 단계 확장형 · 펼친 카드는 `2652:4987` 단계별 포커스 (2026-10-16).
+   펼친 카드 = radius 20 · padding 16/12/16/16 · 연한 브랜드 면 + 브랜드 1.5 테두리 · 제목 20 Bold
+             · 단계 원만 (언제 문구 없음) · 일러스트를 오른쪽 아래에 깔고 카드 모서리로 자른다
+   접힌 줄 = radius 16 · padding 12/14 · 흰 면 + 연한 테두리 · 제목 15 SemiBold · 일러스트 없음 (포커스 카드에만)
+   카드 사이 8 */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--margin-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── 단계 원: 지금=브랜드 숫자 · 끝=브랜드 체크 · 기다림=브랜드 테두리 숫자 · 아직/다음=회색 숫자 */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-9999);
+  border: 1.5px solid var(--border-secondary);
+  background: var(--bg-inverse);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.badge[data-state='active'],
+.badge[data-state='done'] {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--system-white);
+  font-weight: var(--font-weight-bold);
+}
+
+.badge[data-state='waiting'] {
+  border-color: var(--brand-primary);
+  color: var(--text-brand);
+}
+
+/* ── 펼친 카드 */
+.open {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--margin-8);
+  padding: var(--margin-16) var(--margin-12) var(--margin-16) var(--margin-16);
+  border-radius: var(--radius-20);
+  border: 1px solid var(--border-tertiary);
+  background: var(--bg-inverse);
+}
+
+.open[data-state='active'] {
+  border: 1.5px solid var(--brand-primary);
+  background: var(--brand-quaternary);
+}
+
+.openText {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--margin-4);
+  flex: 1;
+  min-width: 0;
+}
+
+.stepRow {
+  display: inline-flex;
+  padding-bottom: 2px;
+}
+
+.openTitle {
+  margin: 0;
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.open[data-state='next'] .openTitle {
+  color: var(--text-secondary);
+}
+
+.status {
+  margin: 0;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+/* 연한 주황 면 위에서는 회색 대신 따뜻한 갈색 (Figma 값 그대로) */
+.open[data-state='active'] .status {
+  color: #69554f;
+}
+
+.pill {
+  margin-top: var(--margin-10);
+  padding: 9px var(--margin-16);
+  border: 0;
+  border-radius: var(--radius-9999);
+  background: var(--button-fill-brand);
+  color: var(--system-white);
+  font: inherit;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  cursor: pointer;
+  transition: background-color var(--motion-fast, 0.15s), var(--press-transition, scale 0.1s);
+}
+
+.pill:active {
+  background: var(--button-fill-brand-press);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--margin-4);
+  margin-top: var(--margin-8);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+/* 펼친 카드 일러스트 — Figma 에서 카드 영역만큼 잘라 낸 SVG 를 원래 크기 그대로 오른쪽 아래에 붙인다.
+   글자 뒤에 깔리고, 카드 밖으로 나간 부분은 .open 의 모서리가 자른다 */
+.hero {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.open[data-state='next'] .hero {
+  opacity: 0.55;
+}
+
+
+/* ── 접힌 줄 */
+.fold {
+  display: flex;
+  align-items: center;
+  gap: var(--margin-12);
+  width: 100%;
+  padding: var(--margin-12) var(--margin-14);
+  border-radius: var(--radius-16);
+  border: 1px solid var(--border-tertiary);
+  background: var(--bg-inverse);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+}
+
+button.fold {
+  cursor: pointer;
+}
+
+
+.foldText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.foldText b {
+  font-size: var(--font-size-15);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.fold[data-state='todo'] .foldText b {
+  color: var(--text-secondary);
+}
+
+.foldText span {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+.fold[data-state='waiting'] .foldText span {
+  color: var(--text-brand);
+}
+
+.chev {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+/* ── 계약 기간 트랙 */
+.track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--margin-8);
+  /* 꼬리와 "오늘" 점이 같은 x 를 쓰도록 한 곳에서 정한다 (2026-10-15 위치 맞춤).
+     % 는 쓰는 자리(.tipRow·.bar — 둘 다 좌우 4px 들인 같은 폭)에서 풀린다 */
+  --x: clamp(6px, var(--pct), calc(100% - 6px));
+}
+
+/* 막대와 같은 폭으로 들여서 --pct 가 두 줄에서 같은 자리를 가리키게 한다 */
+.tipRow {
+  position: relative;
+  height: 31px;
+  margin: 0 4px;
+}
+
+/* 높이를 26px 로 못박아 꼬리(25px 부터)와 틈 없이 붙인다 */
+.tip {
+  position: absolute;
+  top: 0;
+  height: 26px;
+  padding: 4px 9px;
+  border-radius: var(--radius-8);
+  background: var(--bg-dark);
+  color: var(--system-white);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.tip[data-align='center'] {
+  left: var(--x);
+  translate: -50% 0;
+}
+
+/* 양 끝에 붙을 땐 들인 4px 를 되돌려 아래 입주·퇴거 글자와 줄을 맞춘다 */
+.tip[data-align='start'] {
+  left: -4px;
+}
+
+.tip[data-align='end'] {
+  right: -4px;
+}
+
+.tail {
+  position: absolute;
+  top: 25px;
+  left: var(--x);
+  translate: -50% 0;
+  border: 5px solid transparent;
+  border-top: 6px solid var(--bg-dark);
+  border-bottom: 0;
+}
+
+.bar {
+  position: relative;
+  height: 4px;
+  margin: 0 4px;
+  border-radius: 2px;
+  background: var(--border-tertiary);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--pct);
+  border-radius: 2px;
+  background: var(--brand-primary);
+}
+
+.endDot {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  translate: 0 -50%;
+  border-radius: var(--radius-9999);
+  background: var(--border-secondary);
+}
+
+.endDot[data-end] {
+  left: auto;
+  right: -4px;
+}
+
+.endDot[data-on] {
+  background: var(--brand-primary);
+}
+
+.today {
+  position: absolute;
+  top: 50%;
+  left: var(--x);
+  width: 14px;
+  height: 14px;
+  translate: -50% -50%;
+  border-radius: var(--radius-9999);
+  border: 3.5px solid var(--brand-primary);
+  background: var(--bg-inverse);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+.ends > span {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+.ends > span:last-child {
+  align-items: flex-end;
+}
+
+.ends b {
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+.ends > span[data-on] b {
+  color: var(--text-primary);
+}

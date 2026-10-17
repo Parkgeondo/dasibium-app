@@ -19,7 +19,7 @@
   position: relative;
   z-index: 5;
   width: 100%;
-  background: rgba(17, 17, 17, 0.7);
+  background: var(--opacity-70);
 }
 
 /* 뒤로가기 31px / 가운데 제목+날짜 / 오른쪽 빈 31px */
@@ -64,7 +64,8 @@
   position: absolute;
   width: 62px;
   height: 62px;
-  transform: translate(-50%, -50%);
+  /* 가운데 맞춤은 transform 이 아니라 translate 속성으로 — 누름 반응(scale 속성)의 기준점이 요소 가운데에 오게 */
+  translate: -50% -50%;
   z-index: 4;
   padding: 0;
   background: none;
@@ -122,7 +123,8 @@
   align-items: center;
   gap: 6px;
   width: 100%;
-  padding: 0 12px 0 84px;
+  /* 어느 칸이든 가운데 올 수 있게 양끝을 (반폭 - 포커스 칸 반) 만큼 비운다 — 72/2 = 36 */
+  padding: 0 calc(50% - 36px);
   overflow-x: auto;
   scrollbar-width: none;
   cursor: grab;
@@ -144,6 +146,13 @@
   object-fit: cover;
   flex: 0 0 auto;
   cursor: pointer;
+  opacity: 0.3;
+  /* 고른 사진이 커지고 밝아지는 걸 보이게 — 누름 전환(data-press)도 이어 쓴다 */
+  transition:
+    var(--press-transition),
+    width var(--motion-base) var(--motion-ease-move),
+    height var(--motion-base) var(--motion-ease-move),
+    opacity var(--motion-base) ease;
 }
 
 .frameOn {
@@ -153,42 +162,94 @@
   border: var(--stroke-1) solid var(--bg-inverse);
 }
 
-/* 위치 카드 — 왼쪽 아래 떠 있는 작은 도면 */
+/* 위치 카드 — 하단 블록 바로 위에 떠 있는 작은 도면.
+   하단 블록의 자식이라 CTA 유무로 블록이 커져도 알아서 따라 올라간다. */
 .locationCard {
   position: absolute;
-  left: 10px;
-  bottom: 146px;
-  width: 222px;
+  /* 화면 가운데 — '위치 보기' 알약과 같은 축 */
+  left: 50%;
+  translate: -50% 0;
+  bottom: 100%;
+  margin-bottom: 20px;
+  width: 240px;
   height: 195px;
-  border-radius: var(--card-sm-radius);
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-quaternary) 100%);
-  box-shadow: var(--shadow-float);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 6;
+  /* 카드 없이 3D 모형만 사진 위에 떠 있다 — 모형 모양 그대로 그림자를 드리워 떠 보이게 */
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+  transform-origin: 50% 90%;
+  animation: model-float-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
-.locationCard .plan {
-  width: 191px;
-  height: 168px;
-  object-fit: contain;
+/* 최소화 — 한 번에 뚝 사라지지 않고 가운데로 작아지며 옅어진다 */
+.locationClosing {
+  animation: model-float-out 0.18s ease-in forwards;
+  pointer-events: none;
 }
 
-.roomChip {
-  position: absolute;
-  left: 10px;
-  top: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--card-radius);
-  background: rgba(0, 0, 0, 0.8);
-  color: var(--text-quaternary);
-  font-size: var(--font-size-12);
-  white-space: nowrap;
+/* 모형이 접혀 들어온 직후 칩 — 한 번 톡 튀고 주황 테두리가 번진다 */
+.roomToggleArrive {
+  animation: chip-arrive 0.6s ease-out;
+}
+
+@keyframes chip-arrive {
+  0% {
+    scale: 0.7;
+    box-shadow: 0 0 0 0 var(--brand-primary);
+  }
+  45% {
+    scale: 1.12;
+    box-shadow: 0 0 0 3px var(--brand-primary);
+  }
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roomToggleArrive {
+    animation: none;
+  }
+}
+
+/* 들어올 때 잠깐 띄운 모형이 「위치 보기」 칩 자리로 빨려 들어간다 — 다시 열 곳이 저기라는 걸 보여 준다 */
+.locationTuck {
+  transform-origin: 50% 100%;
+  animation: model-tuck 0.42s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  pointer-events: none;
+}
+
+@keyframes model-tuck {
+  to {
+    opacity: 0;
+    scale: 0.12;
+    translate: -50% 24px;
+  }
+}
+
+@keyframes model-float-out {
+  to {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes model-float-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locationCard,
+  .locationTuck,
+  .locationClosing {
+    animation: none;
+  }
 }
 
 /* 위치 카드를 닫았을 때 — 카드와 같은 자리(bottom 146px)에 뜨는 축소판 알약.
@@ -196,84 +257,50 @@
 .roomToggle {
   position: absolute;
   left: 50%;
-  bottom: 146px;
-  transform: translateX(-50%);
+  bottom: 100%;
+  margin-bottom: 14px;
+  /* 가운데 맞춤은 transform 이 아니라 translate 속성으로 — 누름 반응(scale 속성)의 기준점이 요소 가운데에 오게 */
+  translate: -50% 0;
   z-index: 5;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border-radius: var(--card-radius);
+  border-radius: var(--radius-9999);
   background: rgba(0, 0, 0, 0.8);
   color: var(--text-quaternary);
   font-size: var(--font-size-12);
   white-space: nowrap;
 }
 
+/* 최소화 — 떠 있는 모형의 오른쪽 위 모서리 가까이 (카드 배경이 없어 칸 모서리에 두면 모형과 떨어져 보인다) */
 .closeCard {
   position: absolute;
-  right: 8px;
-  top: 8px;
+  right: 22px;
+  top: 34px;
   width: 24px;
   height: 24px;
-}
-
-.cardPin {
-  position: absolute;
-  width: 16px;
-  height: 20px;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cardPin .glyph {
-  position: absolute;
-  left: -25%;
-  right: -25%;
-  top: 0;
-  bottom: -40%;
-  width: 150%;
-  height: 140%;
-  background: url('/icons/pin-small.svg') no-repeat center / contain;
-}
-
-[data-role='tenant'] .cardPin .glyph {
-  background-image: url('/icons/pin-small-tenant.svg');
-}
-
-.cardPin span {
-  position: relative;
-  color: var(--text-quaternary);
-  font-size: var(--font-size-12);
-  font-weight: var(--font-weight-extrabold);
-  transform: translateY(-13%);
+  z-index: 1;
 }
 
 /* 하단 고정 영역 — 헤더와 사이를 벌려 화면 아래에 붙인다.
    헤더와 같은 검정 70% 스크림(Figma 필름스트립 블록) 위에 얹는다. */
+/* 바닥에 붙이는 건 margin-top:auto 가 아니라 absolute 로 — 캡처(Ctrl+Shift+S) 복제본에서
+   위치 카드가 열려 있으면 auto 여백이 풀려 하단 블록이 화면 맨 위로 올라가 찍혔다 */
 .bottom {
-  position: relative;
+  position: absolute;
+  left: 0;
+  bottom: 0;
   z-index: 5;
-  margin-top: auto;
   display: flex;
   flex-direction: column;
   width: 100%;
   padding-top: 12px;
-  background: rgba(17, 17, 17, 0.7);
+  background: var(--opacity-70);
 }
 
 .cta {
   padding: 20px var(--margin-default) 0;
-}
-
-/* 이의 사진 첨부 시트의 버튼 두 개는 세로로 쌓인다 (Figma `1723:3430`) */
-.sheetButtons {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
 }
 
 .homeBar {
@@ -291,3 +318,67 @@
   border-radius: var(--radius-9999);
   background: var(--bg-inverse);
 }
+
+/* 표시를 누르면 뜨는 메모 말풍선 — 표시 추가 화면(PhotoMark)의 말풍선과 같은 모양, 보기 전용 */
+.memoScrim {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.memoPop {
+  position: absolute;
+  z-index: 4;
+  width: 260px;
+  transform: translateX(-50%);
+  padding: 14px;
+  border-radius: var(--button-radius);
+  background: var(--bg-dark);
+  pointer-events: none;
+}
+
+.memoPop p {
+  margin: 0;
+  color: var(--text-quaternary);
+  font-size: var(--font-size-15);
+  line-height: 1.45;
+}
+
+/* 시트에서 온 사진 — 말풍선의 "삭제"를 누를 수 있어야 한다 */
+.memoPopEditable {
+  pointer-events: auto;
+}
+
+/* 촬영 화면 말풍선(PhotoMark .composerHead/.composerDelete)과 같은 자리·모양 */
+.memoHead {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.memoDelete {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  color: var(--brand-primary);
+}
+
+.memoPop p.memoEmpty {
+  opacity: 0.7;
+}
+
+.memoTail {
+  position: absolute;
+  top: -8px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 9px solid var(--bg-dark);
+}
+

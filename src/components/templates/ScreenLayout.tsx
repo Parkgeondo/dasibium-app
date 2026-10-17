@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { StatusBar } from '../atoms/Primitives';
 import styles from './ScreenLayout.module.css';
 
@@ -40,6 +41,19 @@ export function ScreenLayout({
   floating,
 }: ScreenLayoutProps) {
   const dark = background === 'dark';
+  /* 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 들어온다.
+     탭 이동·replace 처럼 같은 층에서 바뀌는 것은 페이드만 (TabBar 가 state.motion = 'fade' 를 실어 보낸다) */
+  const navType = useNavigationType();
+  const { state, key } = useLocation();
+  const wantsFade = (state as { motion?: string } | null)?.motion === 'fade';
+  const enter =
+    key === 'default' /* 앱에 막 들어온 첫 화면 */ || navType === 'REPLACE'
+      ? 'fade'
+      : navType === 'POP'
+        ? 'pop'
+        : wantsFade
+          ? 'fade'
+          : 'push';
   /* 연회색 배경 화면에 흰 헤더(NavBar 등)가 얹히면, 상태바는 화면 배경(연회색)을
      그대로 비쳐서 헤더와 색이 어긋나 보인다 — 헤더가 있을 땐 상태바도 흰색으로
      맞춘다. 헤더가 없는 대시보드류(홈)는 맨 위부터 쭉 연회색이 맞으므로 그대로 둔다.
@@ -47,6 +61,7 @@ export function ScreenLayout({
   const statusBarSolid = background === 'quaternary' && !!header && !flatHeader;
   return (
     <div
+      data-enter={enter}
       className={[
         styles.screen,
         background === 'quaternary' && styles.quaternary,

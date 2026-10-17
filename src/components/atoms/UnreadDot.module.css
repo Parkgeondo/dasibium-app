@@ -1,0 +1,10 @@
+.dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-9999);
+  background: var(--semantic-error);
+  /* 흰 테두리 2px — 아이콘 위에 얹혀도 경계가 또렷하게 */
+  box-shadow: 0 0 0 2px var(--bg-inverse);
+}

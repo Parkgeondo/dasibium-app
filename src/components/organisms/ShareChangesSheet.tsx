@@ -7,6 +7,7 @@ import type { ItemChangeKind } from '../../data/derive';
 import { useToast } from '../../hooks/useToast';
 import { activeTenant, useAppStore } from '../../store/appStore';
 import styles from './ShareChangesSheet.module.css';
+import { nowKo, useChat } from '../../features/chat/useChat';
 
 const KIND: Record<ItemChangeKind, { label: string; tone: BadgeTone }> = {
   added: { label: '새 항목', tone: 'success' },
@@ -22,6 +23,8 @@ export function ShareChangesSheet({ open, onClose }: { open: boolean; onClose: (
   const items = useAppStore((s) => activeTenant(s).items);
   const share = useAppStore((s) => activeTenant(s).share);
   const shareRecord = useAppStore((s) => s.shareRecord);
+  const tenantId = useAppStore((s) => activeTenant(s).id);
+  const sendChat = useChat((s) => s.send);
   const toast = useToast((s) => s.show);
 
   const changes = recordChanges(items, share?.items);
@@ -31,6 +34,7 @@ export function ShareChangesSheet({ open, onClose }: { open: boolean; onClose: (
       open={open}
       onClose={onClose}
       variant="info"
+      textInset
       title="임차인에게 공유하기"
       description={
         share ? `마지막 공유 ${share.sharedAt} 이후 달라진 점이에요` : '처음 공유하는 입주 기록이에요'
@@ -42,6 +46,23 @@ export function ShareChangesSheet({ open, onClose }: { open: boolean; onClose: (
           disabled={changes.length === 0}
           onClick={() => {
             shareRecord();
+            /* 임차인 대화방에 공유 카드를 보낸다 — 달라진 항목마다 버튼, 누르면 그 항목으로 */
+            sendChat(tenantId, {
+              fromTenant: false,
+              who: '나 (임대인)',
+              text: share
+                ? `입주 기록을 다시 공유했어요. 달라진 ${changes.length}개 항목을 확인해 주세요.`
+                : `입주 기록을 공유했어요. ${changes.length}개 항목을 확인해 주세요.`,
+              time: nowKo(),
+              share: changes.map((c) => ({
+                id: c.id,
+                name: c.name,
+                kind: c.kind,
+                detail: c.details.join(' · '),
+                photoRefs: c.addedRefs,
+                standardChanged: c.standardChanged,
+              })),
+            });
             onClose();
             toast('임차인에게 공유했습니다');
           }}

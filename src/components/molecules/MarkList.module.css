@@ -1,0 +1,87 @@
+/* 사유 시트의 강조 표시 목록 — 연회색 통짜 카드, 줄은 1px 구분선으로만 가른다 */
+
+.list {
+  margin: 0;
+  padding: 0 var(--margin-default);
+  list-style: none;
+  border-radius: var(--card-sm-radius);
+  background: var(--bg-quaternary);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border-tertiary);
+}
+
+/* 사진 위 점과 같은 생김새의 번호 — 목록 ↔ 사진이 짝으로 읽힌다 */
+.no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-9999);
+  background: var(--brand-primary);
+  color: var(--text-quaternary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
+}
+
+.memo,
+.memoEmpty {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.memoEmpty {
+  color: var(--text-disable);
+}
+
+/* 표시 없는 옛 기록 — 그때 적어 둔 사유 한 덩어리 */
+.fallback {
+  margin: 0;
+  padding: 12px 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  color: var(--text-disable);
+}
+
+/* 시트 사진 위에 얹는 번호 점 (부모가 position:relative 인 사진 카드) */
+.dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-9999);
+  background: var(--brand-primary);
+  border: 1.5px solid var(--bg-inverse);
+  color: var(--text-quaternary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  pointer-events: none;
+}

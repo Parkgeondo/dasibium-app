@@ -24,6 +24,10 @@
   border-radius: var(--radius-9999);
   border: 1.5px solid var(--border-secondary);
   color: transparent;
+  transition:
+    background-color var(--state-duration) ease,
+    border-color var(--state-duration) ease,
+    color var(--state-duration) ease;
 }
 
 .selected .check {
@@ -32,9 +36,17 @@
   color: var(--text-quaternary);
 }
 
-.selected {
-  outline: 2px solid var(--brand-primary);
+/* 테두리는 늘 그려 두고 색만 바꿔서, 고를 때 스르륵 나타나게 — 누름 전환(data-press)은 그대로 이어 쓴다 */
+.card {
+  outline: 2px solid transparent;
   outline-offset: -2px;
+  transition:
+    var(--press-transition),
+    outline-color var(--state-duration) ease;
+}
+
+.selected {
+  outline-color: var(--brand-primary);
 }
 
 .avatar {
@@ -89,6 +101,8 @@
 }
 
 .contract {
+  /* 이름 줄에 바짝 — 이름·호실과 계약 줄은 한 덩어리 (뱃지와는 8 그대로) */
+  margin-top: -6px;
   padding: 0 12px;
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-regular);
@@ -104,19 +118,4 @@
   padding: 0 12px;
 }
 
-/* D-day — 연분홍 알약 */
-.dday {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 12px;
-  border-radius: var(--radius-9999);
-  background: var(--tint-error);
-  color: var(--semantic-error-text);
-  font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-body);
-  letter-spacing: -0.3px;
-  white-space: nowrap;
-}
 

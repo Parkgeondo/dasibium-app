@@ -6,6 +6,7 @@ import { DEFAULT_ROOM } from '../../data/mock';
 import type { Tenant } from '../../types/domain';
 import { RoomThumb } from './RoomThumb';
 import styles from './TenantCard.module.css';
+import { Pressable } from '../atoms/Pressable';
 
 /** Figma `990:2865` 세입자 카드 */
 export function TenantCard({
@@ -26,14 +27,14 @@ export function TenantCard({
   const status = tenantStatus(t);
 
   return (
-    <button
-      type="button"
+    <Pressable
+      feedback="card"
       className={`${styles.card} ${selected ? styles.selected : ''}`}
       onClick={onClick}
       aria-pressed={selectMode ? selected : undefined}
     >
       {selectMode && (
-        <span className={styles.check}>
+        <span className={styles.check} data-motion="pop">
           <Icon name="check" size={13} />
         </span>
       )}
@@ -52,7 +53,7 @@ export function TenantCard({
           {line && <span className={styles.contract}>{line}</span>}
 
           <span className={styles.badges}>
-            {dday && <span className={styles.dday}>{dday}</span>}
+            {dday && <Badge tone="error">{dday}</Badge>}
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
         </span>
@@ -60,6 +61,6 @@ export function TenantCard({
         {/* 고르는 중에는 "들어가기" 화살표를 감춘다 */}
         {!selectMode && <AssetIcon name="chevron-card" size={31} />}
       </span>
-    </button>
+    </Pressable>
   );
 }

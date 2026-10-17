@@ -35,7 +35,7 @@ export function Field({ label, required, help, error, children }: FieldProps) {
       )}
       {children(id, describedBy)}
       {error ? (
-        <span id={`${id}-error`} className={styles.error} role="alert">
+        <span id={`${id}-error`} className={styles.error} role="alert" data-motion="reveal">
           {error}
         </span>
       ) : (
@@ -77,6 +77,8 @@ export function Input({ invalid, affix, className, ...rest }: InputProps) {
 }
 
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /** React 19 — ref 는 일반 prop 으로 내려가 <textarea> 에 그대로 붙는다 */
+  ref?: Ref<HTMLTextAreaElement>;
   invalid?: boolean;
 }
 
@@ -87,6 +89,18 @@ export function Textarea({ invalid, className, ...rest }: TextareaProps) {
       aria-invalid={invalid || undefined}
       {...rest}
     />
+  );
+}
+
+/**
+ * 입력칸에 붙지 않는 오류 한 줄 — 고르기(핀·체크)처럼 Field 가 아닌 곳에서 빠진 걸 알릴 때.
+ * 모양은 Field 의 오류 문구와 같다. 버튼을 막는 대신 누른 뒤에 띄운다.
+ */
+export function InlineError({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <span id={id} className={styles.error} role="alert" data-motion="reveal">
+      {children}
+    </span>
   );
 }
 

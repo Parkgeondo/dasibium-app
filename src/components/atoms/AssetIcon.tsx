@@ -23,6 +23,8 @@ export type AssetIconName =
   | 'memo-bubble'
   | 'map-pin'
   | 'close-round'
+  /* 핀 행 오른쪽 ✕ (Figma `2072:3428`) — 원 없이 선만 */
+  | 'remove-x'
   | 'nav-back-photo'
   | 'dot-rented'
   | 'dot-expiring'
@@ -37,7 +39,11 @@ export type AssetIconName =
   | 'arrow-compare'
   | 'shutter'
   | 'room-draw'
+  /* 임시 — Figma 에 조립 아이콘이 생기면 그 내보내기로 바꾼다 */
+  | 'room-assemble'
   | 'room-photo'
+  /* 집 구조 조립 "2층 추가" 칩의 계단 (Figma `2487:4288`, 18×13) */
+  | 'floor-add'
   | 'check-round'
   | 'chat-attach'
   | 'arrow-up'
@@ -54,13 +60,22 @@ export type AssetIconName =
   | 'statusbar-right'
   | 'tab-home'
   | 'tab-home-active'
+  /* 임대인 '건물' 탭 (Figma `2504:4318`/`2504:4313`) */
   | 'tab-building'
   | 'tab-building-active'
+  /* 임차인 '기록' 탭 — 클립보드 (Figma `2504:4328`/`2504:4323`) */
+  | 'tab-record'
+  | 'tab-record-active'
+  /* 예전 '건물' 탭에 쓰던 사람 둘 — 지금은 안 씀 */
+  | 'tab-people'
+  | 'tab-people-active'
   | 'tab-chat'
   | 'tab-chat-active'
   | 'tab-more'
   | 'tab-more-active'
   | 'fab-item'
+  /* 이름만 적어 항목을 세울 때 — 글자 T */
+  | 'fab-text'
   | 'fab-building'
   | 'fab-tenant';
 
@@ -88,6 +103,8 @@ export function AssetIcon({ name, size = 24, width, height, rotate, className }:
         flex: '0 0 auto',
         overflow: 'hidden',
         transform: rotate ? `rotate(${rotate}deg)` : undefined,
+        /* 접고 펼 때 화살표가 돌아가게 (0 → 180) */
+        transition: 'transform var(--motion-base) var(--motion-ease-move)',
       }}
     >
       <img

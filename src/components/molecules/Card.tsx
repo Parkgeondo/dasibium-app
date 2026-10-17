@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from '../atoms/Icon';
 import styles from './Card.module.css';
+import { Pressable } from '../atoms/Pressable';
 
 interface CardProps {
   /** default = 흰 카드(radius 16·보더) · plain = 테두리·모서리 없음 · list = 목록 카드(radius 12) */
@@ -41,10 +42,10 @@ export function Section({
         <header className={styles.sectionHeader}>
           {title && <h2 className={styles.sectionTitle}>{title}</h2>}
           {action && (
-            <button type="button" className={styles.sectionAction} onClick={onAction}>
+            <Pressable feedback="dim" className={styles.sectionAction} onClick={onAction}>
               {action}
               <Icon name="chevron" size={14} />
-            </button>
+            </Pressable>
           )}
         </header>
       )}
@@ -81,9 +82,9 @@ export function ListRow({ leading, title, sub, trailing, chevron, onClick }: Lis
 
   if (onClick) {
     return (
-      <button type="button" className={styles.row} onClick={onClick}>
+      <Pressable feedback="dim" className={styles.row} onClick={onClick}>
         {content}
-      </button>
+      </Pressable>
     );
   }
   return <div className={styles.row}>{content}</div>;

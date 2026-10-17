@@ -17,10 +17,12 @@
   line-height: var(--line-height-body);
   white-space: nowrap;
   touch-action: manipulation;
+  /* 색은 State, 누름은 Press 토큰 (styles/motion.css) */
   transition:
-    background-color 0.12s ease,
-    color 0.12s ease,
-    border-color 0.12s ease;
+    background-color var(--state-duration) ease,
+    color var(--state-duration) ease,
+    border-color var(--state-duration) ease,
+    var(--press-transition);
 }
 
 .chip:active {

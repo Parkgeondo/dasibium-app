@@ -1,0 +1,12 @@
+/* 새로 추가됨 — 안 읽음 점(UnreadDot)과 같은 모양: 빨간 6px + 흰 2px 테두리.
+   "빨간 점 = 아직 안 본 새 것" 하나로 읽히게 앱 전체에서 같은 점을 쓴다 (사용자 결정) */
+.dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-9999);
+  background: var(--semantic-error);
+  box-shadow: 0 0 0 2px var(--bg-inverse);
+  flex: 0 0 auto;
+  pointer-events: none;
+}

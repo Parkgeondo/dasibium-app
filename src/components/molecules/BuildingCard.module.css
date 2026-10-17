@@ -3,7 +3,6 @@
 .card {
   display: flex;
   align-items: center;
-  gap: 8px;
   width: 100%;
   height: 109px;
   padding: var(--margin-default);
@@ -12,7 +11,8 @@
   text-align: left;
 }
 
-/* 삭제할 것을 고르는 중 왼쪽에 붙는 동그라미 (사진 기록 선택과 같은 모양) */
+/* 삭제할 것을 고르는 중 왼쪽에 붙는 동그라미 (사진 기록 선택과 같은 모양)
+   카드 자체에는 gap 이 없으므로, 동그라미가 있을 때만 이 margin 으로 글자와 띄운다. */
 .check {
   display: inline-flex;
   align-items: center;
@@ -20,9 +20,14 @@
   width: 22px;
   height: 22px;
   flex: 0 0 auto;
+  margin-right: var(--margin-12);
   border-radius: var(--radius-9999);
   border: 1.5px solid var(--border-secondary);
   color: transparent;
+  transition:
+    background-color var(--state-duration) ease,
+    border-color var(--state-duration) ease,
+    color var(--state-duration) ease;
 }
 
 .selected .check {
@@ -31,9 +36,17 @@
   color: var(--text-quaternary);
 }
 
-.selected {
-  outline: 2px solid var(--brand-primary);
+/* 테두리는 늘 그려 두고 색만 바꿔서, 고를 때 스르륵 나타나게 — 누름 전환(data-press)은 그대로 이어 쓴다 */
+.card {
+  outline: 2px solid transparent;
   outline-offset: -2px;
+  transition:
+    var(--press-transition),
+    outline-color var(--state-duration) ease;
+}
+
+.selected {
+  outline-color: var(--brand-primary);
 }
 
 .body {
@@ -46,9 +59,11 @@
   min-width: 0;
 }
 
+/* 18px 제목과 12px 부가 정보를 글자 바닥선(baseline)에 맞춘다.
+   Figma 원본은 박스 중앙(center) 정렬이라 작은 글자가 2px 떠 보였다. */
 .head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   width: 100%;
   white-space: nowrap;
@@ -56,7 +71,7 @@
 
 .titleGroup {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
 }
 
@@ -85,6 +100,12 @@
   overflow: hidden;
 }
 
+.rented,
+.expiring,
+.vacant {
+  /* 조각마다 둥글게 — 부모 overflow만으로는 가운데 조각의 양 끝이 각져 보인다 */
+  border-radius: var(--radius-4);
+}
 .rented {
   background: var(--semantic-success);
 }
@@ -95,10 +116,11 @@
   background: var(--bg-primary);
 }
 
+/* Figma `915:3008` legend-items gap 12 */
 .legend {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
 }
 
@@ -113,7 +135,9 @@
   white-space: nowrap;
 }
 
-.legendItem em {
+/* 라벨(14)과 숫자(15)를 한 줄 텍스트로 묶는다 — Figma 도 한 문단이라 같은 바닥선에 선다.
+   flex 아이템으로 따로 두면 박스 중앙끼리 맞춰져 바닥선이 우연히만 맞는다. */
+.legendText em {
   font-style: normal;
   font-size: var(--font-size-15);
   font-weight: var(--font-weight-medium);
@@ -155,20 +179,4 @@
   position: absolute;
   left: 15px;
   top: 15.16px;
-}
-
-/* 검색 상자 */
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  height: 48px;
-  padding: 8px 16px;
-  border: 1px solid var(--border-tertiary);
-  border-radius: var(--input-radius);
-  background: var(--bg-inverse);
-  color: var(--text-tertiary);
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
 }

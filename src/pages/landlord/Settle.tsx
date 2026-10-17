@@ -2,22 +2,44 @@ import { useState } from 'react';
 import { AssetIcon } from '../../components/atoms/AssetIcon';
 import { Button } from '../../components/atoms/Button';
 import { CtaBar } from '../../components/molecules/BottomBar';
+import { BottomSheet } from '../../components/molecules/BottomSheet';
+import { EmptyState } from '../../components/molecules/EmptyState';
 import { NavBar } from '../../components/molecules/NavBar';
 import { ReasonCard } from '../../components/molecules/ReasonCard';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { TODAY } from '../../data/mock';
 import { usePhotoSrc } from '../../hooks/usePhotos';
 import { useToast } from '../../hooks/useToast';
+import { useReplaySheet } from '../../hooks/useReplaySheet';
 import { activeTenant, depositReturn, totalRestoreCost, useAppStore } from '../../store/appStore';
+import type { DamagePin } from '../../types/domain';
 import { formatNumber, formatWon } from '../../utils/format';
 import type { RoomName } from '../../types/domain';
 import styles from './Settle.module.css';
+import { Pressable } from '../../components/atoms/Pressable';
+import { useNavigate } from 'react-router-dom';
+import { nowKo, useChat } from '../../features/chat/useChat';
 
-/** Figma `1610:3297` 08 퇴거 정산 결과 · 공유 */
-export default function Settle() {
+/** 보낸 정산이 지금 정산과 같은지 가르는 값 — 보증금과 차감한 핀(번호·판정·금액)이 같으면 같은 정산 */
+function settleSig(deposit: number, charged: DamagePin[]) {
+  return JSON.stringify([deposit, charged.map((p) => [p.no, p.verdict, p.cost]).sort((a, b) => Number(a[0]) - Number(b[0]))]);
+}
+
+/**
+ * Figma `1610:3297` 08 퇴거 정산 결과 · 공유.
+ * 임차인도 같은 화면을 본다(대화방 정산 카드 → `/tenant/settle`) — 문구만 임차인 시점으로 바꾸고
+ * 공유 대신 "문의하기 · 확인했어요" 를 둔다.
+ */
+export default function Settle({ role = 'landlord' }: { role?: 'landlord' | 'tenant' }) {
+  const tenantView = role === 'tenant';
+  const navigate = useNavigate();
   const toast = useToast((s) => s.show);
+  const tenantId = useAppStore((s) => activeTenant(s).id);
+  const sendChat = useChat((s) => s.send);
   const contract = useAppStore((s) => activeTenant(s).contract);
   const pins = useAppStore((s) => activeTenant(s).pins);
+  const sent = useAppStore((s) => activeTenant(s).settleSent);
+  const markSettleSent = useAppStore((s) => s.markSettleSent);
   const items = useAppStore((s) => activeTenant(s).items);
   const photoSrc = usePhotoSrc();
   const itemName = (id: string) => items.find((i) => i.id === id)?.name ?? '기타';
@@ -27,25 +49,61 @@ export default function Settle() {
   const deduction = charged.reduce((n, p) => n + p.cost, 0) || totalRestoreCost(pins);
   const returned = contract.deposit - deduction || depositReturn(contract, pins);
 
+  /* 같은 정산을 여러 번 보내지 않게 — UT(2026-10-10)에서 공유하기를 3~6번씩 눌러 대화방에 정산 카드가 쌓였다.
+     판정을 고쳐 내용이 바뀌었으면 "바뀐 내용 다시 보내기"로 다시 보낼 수 있다 */
+  const sig = settleSig(contract.deposit, charged);
+  const sentSame = !!sent && sent.sig === sig;
+  const resend = !!sent && !sentSame;
+
   const rooms = [...new Set(charged.map((p) => p.room))] as RoomName[];
   const [openRoom, setOpenRoom] = useState<RoomName | null>(rooms[0] ?? null);
+  const [sharing, setSharing] = useState(false);
+  /* UT 결과의 화면 재생 — ?ut-sheet=「임차인에게 정산 결과를 보낼까요?」이면 확인 창을 열어 둔다 */
+  useReplaySheet((name) => name === '임차인에게 정산 결과를 보낼까요?' && setSharing(true));
 
   return (
     <ScreenLayout
       gutter={false}
       header={<NavBar title="퇴거 정산 결과" />}
       footer={
-        <CtaBar>
-          <Button fullWidth onClick={() => toast('임차인에게 보냈습니다')}>
-            임차인에게 내용 공유하기
-          </Button>
-        </CtaBar>
+        tenantView ? (
+          <CtaBar>
+            {/* 궁금한 차감은 대화로 묻고, 괜찮으면 확인만 남긴다 */}
+            <Button design="lineGray" onClick={() => navigate('/tenant/chat/thread')}>
+              문의하기
+            </Button>
+            <Button
+              onClick={() => {
+                toast('정산 내용을 확인했어요');
+                setTimeout(() => navigate('/tenant/home'), 700);
+              }}
+            >
+              확인했어요
+            </Button>
+          </CtaBar>
+        ) : (
+          <CtaBar>
+            <div className={styles.ctaStack}>
+              {sent && (
+                <p className={styles.sentNote} role="status">
+                  {sentSame
+                    ? `${sent.at}에 임차인에게 보냈어요`
+                    : `${sent.at}에 보낸 뒤 판정이 바뀌었어요`}
+                </p>
+              )}
+              {/* 보내면 임차인에게 그대로 열리는 내용이라 금액을 한 번 되짚고 보낸다 */}
+              <Button fullWidth disabled={sentSame} onClick={() => setSharing(true)}>
+                {sentSame ? '보낸 정산이에요' : resend ? '바뀐 내용 다시 보내기' : '임차인에게 내용 공유하기'}
+              </Button>
+            </div>
+          </CtaBar>
+        )
       }
     >
       <div className={styles.heroWrap}>
         <div className={styles.hero}>
           <div>
-            <p className={styles.heroLabel}>임차인에게 돌려줄 보증금</p>
+            <p className={styles.heroLabel}>{tenantView ? '돌려받을 보증금' : '임차인에게 돌려줄 보증금'}</p>
             <div className={styles.heroAmount}>
               <b>{formatNumber(returned)}</b>
               <span>원</span>
@@ -60,8 +118,12 @@ export default function Settle() {
               <b>{formatWon(contract.deposit)}</b>
             </div>
             <div>
-              <p className={styles.heroLabel}>차감(임대인 환수)</p>
-              <b className={styles.minus}>-{formatWon(deduction)}</b>
+              <p className={styles.heroLabel}>{tenantView ? '차감' : '차감(임대인 환수)'}</p>
+              {/* 차감이 없으면 "-0원" 이 아니라 "0원" */}
+              <b className={styles.minus}>
+                {deduction > 0 ? '-' : ''}
+                {formatWon(deduction)}
+              </b>
             </div>
           </div>
         </div>
@@ -72,14 +134,22 @@ export default function Settle() {
       <div className={styles.reasons}>
         <p className={styles.reasonsTitle}>차감 근거</p>
 
+        {rooms.length === 0 && (
+          <EmptyState
+            compact
+            title="차감 내역이 없어요"
+            description="파손으로 판정한 항목이 없어 보증금을 전액 돌려줍니다"
+          />
+        )}
+
         {rooms.map((room) => {
           const roomPins = charged.filter((p) => p.room === room);
           const subtotal = roomPins.reduce((n, p) => n + p.cost, 0);
           const open = openRoom === room;
           return (
             <div key={room} className={styles.group}>
-              <button
-                type="button"
+              <Pressable
+                feedback="dim"
                 className={styles.groupHead}
                 onClick={() => setOpenRoom(open ? null : room)}
                 aria-expanded={open}
@@ -90,16 +160,13 @@ export default function Settle() {
                 </span>
                 <span className={styles.groupRight}>
                   <b>{formatWon(subtotal)}</b>
-                  <AssetIcon
-                    name={open ? 'chevron-up-sm' : 'chevron-down-sm'}
-                    width={12}
-                    height={6}
-                  />
+                  <AssetIcon name="chevron-down-sm" width={12} height={6} rotate={open ? 180 : 0} />
                 </span>
-              </button>
+              </Pressable>
 
+              {/* 펼치는 건 지금 누른 반응이라 뒤로 돌아온 화면(POP)에서도 차례로 뜬다 — Stagger 대신 속성만 */}
               {open && (
-                <div className={styles.items}>
+                <div className={styles.items} data-stagger="">
                   {roomPins.map((p) => (
                     <ReasonCard
                       key={p.no}
@@ -116,6 +183,59 @@ export default function Settle() {
           );
         })}
       </div>
+
+      <BottomSheet
+        open={sharing}
+        onClose={() => setSharing(false)}
+        title="임차인에게 정산 결과를 보낼까요?"
+        footer={
+          <>
+            <Button design="lineGray" onClick={() => setSharing(false)}>
+              취소
+            </Button>
+            <Button
+              onClick={() => {
+                setSharing(false);
+                /* 임차인 대화방에 정산 카드 — 누르면 임차인 정산 화면으로 */
+                sendChat(tenantId, {
+                  fromTenant: false,
+                  who: '나 (임대인)',
+                  text: resend
+                    ? '판정을 고친 퇴거 정산 결과를 다시 보내드려요. 이 내용으로 확인해 주세요.'
+                    : '퇴거 정산 결과를 보내드려요. 차감 근거 사진과 함께 확인해 주세요.',
+                  time: nowKo(),
+                  settle: {
+                    deposit: contract.deposit,
+                    deduction,
+                    returned,
+                    count: charged.length,
+                  },
+                });
+                markSettleSent(`${TODAY} ${nowKo()}`, sig);
+                toast('임차인에게 보냈습니다');
+              }}
+            >
+              공유하기
+            </Button>
+          </>
+        }
+      >
+        <div className={styles.sheetSummary}>
+          <div>
+            <p>돌려줄 보증금</p>
+            <b>{formatWon(returned)}</b>
+          </div>
+          <div>
+            <p>차감</p>
+            <b className={styles.minus}>{formatWon(deduction)}</b>
+          </div>
+        </div>
+        <p className={styles.sheetText}>
+          {resend
+            ? '지난번에 보낸 정산과 내용이 달라요. 임차인은 이 내용을 새 정산으로 받아요.'
+            : '보낸 내용은 임차인 앱에서 바로 열리고, 차감 근거 사진도 함께 보여요.'}
+        </p>
+      </BottomSheet>
     </ScreenLayout>
   );
 }

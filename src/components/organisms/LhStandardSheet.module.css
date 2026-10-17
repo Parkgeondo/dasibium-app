@@ -9,71 +9,37 @@
   color: var(--text-secondary);
 }
 
-/* 청구 기준 대비 — 두 줄을 1px 선으로만 가른다 */
+/* 청구 기준 대비 — 일러스트 카드 두 장을 나란히 (Figma `2411:4259`) */
 .compare {
-  display: flex;
-  flex-direction: column;
-  padding: 0 var(--margin-default);
-  border-radius: var(--card-sm-radius);
-  background: var(--bg-quaternary);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
+/* 카드 비율은 Figma 원본(161.5×153) 그대로 */
 .case {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 12px 0;
-}
-
-.case + .case {
-  border-top: 1px solid var(--border-tertiary);
-}
-
-/* 6×12 자리에 놓인 6px 점 — 첫 줄 높이에 맞춰 위로 정렬 */
-.dot {
-  width: 6px;
-  height: 12px;
-  flex: 0 0 auto;
   position: relative;
+  margin: 0;
+  aspect-ratio: 162 / 153;
+  border-radius: var(--card-sm-radius);
+  overflow: hidden;
 }
 
-.dot::after {
-  content: '';
+.illust {
   position: absolute;
-  left: 0;
-  top: 3px;
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-9999);
-  background: currentColor;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.excluded {
-  color: var(--semantic-success);
-}
-
-.chargeable {
-  color: var(--semantic-error);
-}
-
-.caseText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-
-.caseText b {
+/* 라벨은 일러스트 위 좌상단에 얹힌다 */
+.caseTitle {
+  position: relative;
+  padding: 12px 12px 0;
   font-size: var(--font-size-13);
   font-weight: var(--font-weight-bold);
-  color: var(--text-primary);
-}
-
-.caseText span {
-  font-size: var(--font-size-12);
-  font-weight: var(--font-weight-regular);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 
 .source {

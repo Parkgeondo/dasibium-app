@@ -4,18 +4,23 @@ import { Button } from '../../components/atoms/Button';
 import { Chip } from '../../components/atoms/Chip';
 import { CtaBar, TabBar } from '../../components/molecules/BottomBar';
 import { BottomSheet } from '../../components/molecules/BottomSheet';
-import { AddBuildingCard, SearchBox } from '../../components/molecules/BuildingCard';
+import { AddBuildingCard } from '../../components/molecules/BuildingCard';
+import { EmptyState } from '../../components/molecules/EmptyState';
 import { NavBar } from '../../components/molecules/NavBar';
+import { SearchBox } from '../../components/molecules/SearchBox';
 import { TenantCard } from '../../components/molecules/TenantCard';
 import { AddFab } from '../../components/organisms/AddFab';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { tenantStatus } from '../../data/derive';
 import { useTenantDraft } from '../../features/tenant-add/useTenantDraft';
 import { useDragScroll } from '../../hooks/useDragScroll';
+import { useSearchQuery } from '../../hooks/useSearchQuery';
 import { useToast } from '../../hooks/useToast';
 import { useAppStore } from '../../store/appStore';
 import type { TenantStatus } from '../../types/domain';
+import { matchesQuery } from '../../utils/search';
 import styles from './TenantList.module.css';
+import { Stagger } from '../../components/molecules/Stagger';
 
 /** 목록 상단 필터 칩 — 상태 뱃지와 같은 순서(기록 → 확인 → 퇴거). 개수는 실제 세입자로 센다 */
 const FILTERS: Array<'전체' | TenantStatus> = [
@@ -38,6 +43,7 @@ export default function TenantList() {
   const selectTenant = useAppStore((s) => s.selectTenant);
   const removeTenant = useAppStore((s) => s.removeTenant);
   const [filter, setFilter] = useState<'전체' | TenantStatus>('전체');
+  const [query, setQuery] = useSearchQuery();
   /* 타이틀 바 "삭제"를 누르면 고르는 중으로 바뀐다 (건물 목록과 같은 방식) */
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -47,10 +53,12 @@ export default function TenantList() {
   const building = buildings.find((b) => b.id === buildingId) ?? buildings[0];
   const tenants = allTenants.filter((t) => t.buildingId === building.id);
   const empty = tenants.length === 0;
+  /* 검색어로 먼저 거르고 그 안에서 칩으로 한 번 더 — 칩 옆 개수도 검색 결과 기준 */
+  const found = tenants.filter((t) => matchesQuery(query, t.name, t.unit));
   const shown =
-    filter === '전체' ? tenants : tenants.filter((t) => tenantStatus(t).label === filter);
+    filter === '전체' ? found : found.filter((t) => tenantStatus(t).label === filter);
   const countOf = (f: '전체' | TenantStatus) =>
-    f === '전체' ? tenants.length : tenants.filter((t) => tenantStatus(t).label === f).length;
+    f === '전체' ? found.length : found.filter((t) => tenantStatus(t).label === f).length;
   const losingPhotos = tenants
     .filter((t) => selected.includes(t.id))
     .reduce((n, t) => n + t.items.reduce((m, i) => m + i.photos.length, 0), 0);
@@ -107,8 +115,9 @@ export default function TenantList() {
     >
       <div className={styles.searchBlock}>
         <SearchBox
+          value={query}
+          onChange={setQuery}
           placeholder={empty ? '건물 및 세입자 검색' : '찾고자 하는 세입자 이름을 검색하세요'}
-          onClick={() => toast('검색은 아직 준비 중이에요')}
         />
         {/* 세입자가 없으면 거를 것도 없으니 칩 줄을 감춘다 (Figma `900:2043`) */}
         {!empty && (
@@ -122,7 +131,7 @@ export default function TenantList() {
         )}
       </div>
 
-      <div className={styles.list}>
+      <Stagger className={styles.list}>
         {shown.map((t) => (
           <TenantCard
             key={t.id}
@@ -134,7 +143,15 @@ export default function TenantList() {
         ))}
         {/* 세입자가 없을 때만 목록 끝에 추가 진입점을 둔다 — 있을 땐 우하단 추가 버튼(FAB)이 대신한다 (Figma `900:2080`) */}
         {empty && <AddBuildingCard label="세입자 추가하기" onClick={startAdd} />}
-      </div>
+        {!empty && shown.length === 0 && (
+          <EmptyState
+            title={query ? `'${query}'에 맞는 세입자가 없어요` : `${filter} 세입자가 없어요`}
+            description={query ? '이름이나 호수로 찾아보세요' : undefined}
+            actionLabel={query ? '검색어 지우기' : undefined}
+            onAction={() => setQuery('')}
+          />
+        )}
+      </Stagger>
 
       <BottomSheet
         open={confirming}

@@ -1,5 +1,6 @@
 import { AssetIcon } from '../atoms/AssetIcon';
 import styles from './DetailLink.module.css';
+import { Pressable } from '../atoms/Pressable';
 
 interface DetailLinkProps {
   /** 생략하면 꺾쇠만 (카드 전체가 눌리는 경우) */
@@ -19,8 +20,8 @@ export function DetailLink({ label = '자세히보기', onClick }: DetailLinkPro
 
   if (!onClick) return <span className={styles.link}>{inner}</span>;
   return (
-    <button type="button" className={styles.link} onClick={onClick}>
+    <Pressable feedback="dim" className={`${styles.link} ${styles.tappable}`} onClick={onClick}>
       {inner}
-    </button>
+    </Pressable>
   );
 }

@@ -1,10 +1,23 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../atoms/Icon';
 import styles from './WizardLayout.module.css';
+import { Pressable } from '../atoms/Pressable';
+
+/* 단계마다 화면이 새로 그려져 막대도 새로 생긴다 — 마지막으로 보인 폭을 기억해 두고 거기서부터 차오르게
+   (앞으로 가면 늘고, 뒤로 가면 준다) */
+let lastPct = 0;
 
 /** 세입자 추가 마법사의 진행 막대 + "1 / 3 단계" 안내 */
 export function WizardBar({ step, total }: { step: number; total: number }) {
   const pct = Math.round((step / total) * 100);
+  /* 끝까지 갔던 막대는 새 마법사에서 0부터 */
+  const [shown, setShown] = useState(lastPct >= 100 ? 0 : lastPct);
+  useEffect(() => {
+    /* 이전 폭이 한 번 그려진 다음 프레임에 목표 폭으로 — 그래야 CSS width 전환이 돈다 */
+    const raf = requestAnimationFrame(() => setShown(pct));
+    lastPct = pct;
+    return () => cancelAnimationFrame(raf);
+  }, [pct]);
   return (
     <div className={styles.barWrap}>
       <div
@@ -16,11 +29,9 @@ export function WizardBar({ step, total }: { step: number; total: number }) {
         aria-valuemax={total}
         aria-valuetext={`${total}단계 중 ${step}단계`}
       >
-        <i style={{ width: `${pct}%` }} />
+        <i style={{ width: `${shown}%` }} />
       </div>
-      <span className={styles.stepLabel} aria-hidden="true">
-        {step} / {total} 단계
-      </span>
+
     </div>
   );
 }
@@ -53,8 +64,8 @@ interface ChoiceCardProps {
 
 export function ChoiceCard({ icon, title, description, selected, onClick }: ChoiceCardProps) {
   return (
-    <button
-      type="button"
+    <Pressable
+      feedback="card"
       className={`${styles.choice} ${selected ? styles.choiceOn : ''}`}
       onClick={onClick}
       aria-pressed={selected}
@@ -66,6 +77,6 @@ export function ChoiceCard({ icon, title, description, selected, onClick }: Choi
         <b>{title}</b>
         <span>{description}</span>
       </span>
-    </button>
+    </Pressable>
   );
 }

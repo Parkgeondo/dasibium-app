@@ -1,0 +1,30 @@
+/* 위에서 내려다본 평면 — 조립 화면과 같은 전개도 스타일: 무채색 바닥, 검은 굵은 벽 */
+.thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.floor {
+  fill: #ebebeb;
+}
+
+.outer,
+.inner {
+  fill: none;
+  stroke: #1b1b1b;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.outer {
+  stroke-width: 7;
+}
+
+.inner {
+  stroke-width: 4;
+}
+
+.door {
+  display: none;
+}

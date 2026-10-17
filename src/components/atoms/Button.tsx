@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import styles from './Button.module.css';
+import { Pressable } from './Pressable';
 
 /**
  * Figma `Component 3` 의 Design 축과 같다.
@@ -35,7 +36,8 @@ export function Button({
     .join(' ');
 
   return (
-    <button
+    <Pressable
+      feedback="button"
       type={type}
       className={cls}
       disabled={disabled || loading}
@@ -51,6 +53,6 @@ export function Button({
       ) : (
         children
       )}
-    </button>
+    </Pressable>
   );
 }

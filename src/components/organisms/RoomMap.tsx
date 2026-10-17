@@ -1,7 +1,8 @@
-import { Suspense, lazy, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { lazyWithReload } from '../../utils/lazyWithReload';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { Lottie } from 'lottie-react';
-import { roomWalkAnimation } from '../../data/assets';
+import { roomLoadingAnimation } from '../../data/assets';
 import type { RoomMapMarker } from './roomMapTypes';
 import styles from './RoomMap.module.css';
 
@@ -11,7 +12,7 @@ const MAX_HEIGHT = 600;
 const EXPAND_THRESHOLD = 24;
 
 /* three.js 는 무거우니 맵이 실제로 붙는 화면에서만 받아 온다 */
-const RoomScene = lazy(() => import('./RoomScene'));
+const RoomScene = lazyWithReload(() => import('./RoomScene'));
 
 export interface RoomPin {
   no: number | string;
@@ -25,6 +26,20 @@ export interface RoomPin {
    */
   h?: number;
   dim?: boolean;
+  /** 핀 자리에서 찍은 사진 src. 있으면 핀 → 썸네일 → (다시 누르면) onPinClick 순서로 동작한다 */
+  thumb?: string;
+  /** 번호 핀 대신 누를 수 없는 주황 점으로 (자리만 보여 줄 때) */
+  dot?: boolean;
+  /** 새로 추가된 사진 자리 (`freshPhotoRefs`) */
+  fresh?: boolean;
+}
+
+/** 카드 % 로 잡은 한 구역 — 이리로 다가가 본다 */
+export interface RoomMapFocus {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
 }
 
 /** Figma 좌표만 있는 핀이 떠 있을 높이 */
@@ -47,6 +62,29 @@ interface RoomMapProps {
    * 커지고, 커진 만큼 확대(휠/핀치)·이동(가운데버튼 드래그/두 손가락)이 열린다.
    */
   expandable?: boolean;
+  /** 이 구역(카드 %)으로 다가가 본다. null·없음이면 집 전체 */
+  focus?: RoomMapFocus | null;
+  /** 이 구역(카드 %) 바닥을 브랜드 색으로 칠한다 — 고른 방 보여 주기 */
+  highlight?: RoomMapFocus | null;
+  /** 카드 오른쪽 위에 얹는 것 (방 종류 버튼 등) */
+  topRight?: ReactNode;
+  /** 카드 배경 없이 3D 모형만 — 사진 위에 떠 있게 */
+  bare?: boolean;
+  /** 방 이름표 — 카드 % 좌표. 주면 도면 위에 이름을 띄운다. id 를 주면 `onLabelClick` 으로 누를 수 있다 */
+  labels?: { text: string; x: number; y: number; strong?: boolean; id?: string }[];
+  onLabelClick?: (id: string) => void;
+  /** 바깥에서 고른 핀 — 그 핀으로 다가가 펼친다 (`RoomScene`) */
+  openPin?: number | string | null;
+  onOpenPin?: (no: number | string | null) => void;
+  /** 카드 오른쪽을 덮는 목록 폭(px) — 방으로 다가가면 그 왼쪽에 놓는다 */
+  rightInset?: number;
+  /** focus 구역을 바로 위에서 내려다본다 (`RoomScene`) */
+  topDown?: boolean;
+  /**
+   * 카드를 이 높이까지 세로로 늘린다(expandable 일 때) — 방을 고르면 그 방이 크게 보이게.
+   * null·없음이면 원래 높이로 돌아간다. 손잡이로 더 늘려 둔 높이는 줄이지 않는다
+   */
+  grow?: number | null;
 }
 
 /* Figma 카드(345×195) 안에서 렌더 이미지(191×168)가 차지하던 자리.
@@ -59,7 +97,7 @@ const IMG_Y = (CARD_H - 168) / 2;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /** 카드 기준 % → 도면 바운딩 박스 안의 0~1 비율 */
-function toPlanFraction(xPct: number, yPct: number) {
+export function toPlanFraction(xPct: number, yPct: number) {
   return {
     u: clamp01(((xPct / 100) * CARD_W - IMG_X) / 191),
     v: clamp01(((yPct / 100) * CARD_H - IMG_Y) / 168),
@@ -67,7 +105,7 @@ function toPlanFraction(xPct: number, yPct: number) {
 }
 
 /** 그 반대 — 3D 에서 집은 자리를 핀 좌표계(카드 %)로 되돌린다 */
-function toCardPercent(u: number, v: number) {
+export function toCardPercent(u: number, v: number) {
   return {
     x: ((clamp01(u) * 191 + IMG_X) / CARD_W) * 100,
     y: ((clamp01(v) * 168 + IMG_Y) / CARD_H) * 100,
@@ -90,6 +128,17 @@ export function RoomMap({
   flat = false,
   height,
   expandable = false,
+  focus = null,
+  highlight = null,
+  topRight,
+  labels = [],
+  bare = false,
+  onLabelClick,
+  openPin,
+  onOpenPin,
+  rightInset,
+  topDown = false,
+  grow = null,
 }: RoomMapProps) {
   const baseHeight = typeof height === 'number' ? height : CARD_H;
   const [dragHeight, setDragHeight] = useState(baseHeight);
@@ -97,7 +146,18 @@ export function RoomMap({
   /* 부모를 꽉 채우는 맵은 이미 충분히 커서 확대·이동을 바로 연다 */
   const expanded = height === 'fill' || (expandable && dragHeight > baseHeight + EXPAND_THRESHOLD);
 
+  /* 방을 고르면 세로로 늘리고, 풀면 원래대로 — 손으로 끄는 동안이 아니면 높이가 부드럽게 바뀐다 */
+  const [easing, setEasing] = useState(false);
+  useEffect(() => {
+    if (!expandable) return;
+    setEasing(true);
+    setDragHeight((h) => (grow ? Math.max(h, grow) : baseHeight));
+    const t = window.setTimeout(() => setEasing(false), 320);
+    return () => window.clearTimeout(t);
+  }, [grow, expandable, baseHeight]);
+
   const onGrabberDown = (e: ReactPointerEvent) => {
+    setEasing(false);
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     dragState.current = { startY: e.clientY, startHeight: dragHeight };
@@ -114,12 +174,18 @@ export function RoomMap({
 
   const markers: RoomMapMarker[] = pins.map((p) => ({
     key: `pin-${p.no}`,
-    kind: 'pin',
+    kind: p.dot ? 'dot' : 'pin',
     label: p.no,
     ...toPlanFraction(p.x, p.y),
     h: p.h ?? DEFAULT_PIN_H,
     dim: p.dim,
+    thumb: p.thumb,
+    fresh: p.fresh,
   }));
+  /* 방 이름표는 핀 뒤에 붙인다 — 핀 번호(인덱스)가 흔들리지 않게 */
+  labels.forEach((l, i) =>
+    markers.push({ key: `label-${i}-${l.text}`, kind: 'label', label: l.text, ...toPlanFraction(l.x, l.y), h: 1.05, strong: l.strong, labelId: l.id }),
+  );
 
   /* 3D 를 세우는 동안(그리고 flat 일 때) 보여줄 대체 화면 — src 가 없으면 로티 애니메이션 */
   const fallback = (
@@ -138,9 +204,16 @@ export function RoomMap({
             </span>
           ))}
         </>
-      ) : (
-        /* 로딩 애니메이션일 때는 핀 좌표가 아직 무의미하므로 핀 없이 애니메이션만 보여준다 */
-        <Lottie className={styles.render} src={roomWalkAnimation} loop autoplay />
+      ) : bare ? null : (
+        /* 로딩 애니메이션일 때는 핀 좌표가 아직 무의미하므로 핀 없이 애니메이션만 보여준다.
+           떠 있는 모형(bare)은 바탕이 없어 로딩 화면이 흰 판처럼 반짝이므로 아무것도 안 띄운다 */
+        <Lottie
+          className={styles.loading}
+          src={roomLoadingAnimation}
+          rendererSettings={{ preserveAspectRatio: 'xMidYMid slice' }}
+          loop
+          autoplay
+        />
       )}
     </>
   );
@@ -151,10 +224,15 @@ export function RoomMap({
   return (
     <div className={`${styles.wrap} ${fills ? styles.wrapFill : ''}`}>
       <div
-        className={`${styles.room} ${fills ? styles.roomFill : ''} ${onClick ? styles.tappable : ''}`}
-        style={typeof resolvedHeight === 'number' ? { height: resolvedHeight } : undefined}
+        className={`${styles.room} ${bare ? styles.bare : ''} ${fills ? styles.roomFill : ''} ${onClick ? styles.tappable : ''} ${expandable ? styles.withGrabber : ''}`}
+        style={
+          typeof resolvedHeight === 'number'
+            ? { height: resolvedHeight, transition: easing ? 'height var(--motion-slow) var(--motion-ease-move)' : undefined }
+            : undefined
+        }
         onClick={onClick}
         role={onClick ? 'button' : undefined}
+        data-press={onClick ? 'card' : undefined}
         tabIndex={onClick ? 0 : undefined}
       >
         {flat || src ? (
@@ -166,11 +244,39 @@ export function RoomMap({
               onPinClick={onPinClick}
               onPick={onPick && (({ u, v, h }) => onPick({ ...toCardPercent(u, v), h }))}
               zoomPan={expanded}
+              onLabelClick={onLabelClick}
+              openPin={openPin}
+              onOpenPin={onOpenPin}
+              rightInset={rightInset}
+              topDown={topDown}
+              focus={
+                focus
+                  ? (() => {
+                      const a = toPlanFraction(focus.x0, focus.y0);
+                      const b = toPlanFraction(focus.x1, focus.y1);
+                      return { u0: a.u, v0: a.v, u1: b.u, v1: b.v };
+                    })()
+                  : null
+              }
+              highlight={
+                highlight
+                  ? (() => {
+                      const a = toPlanFraction(highlight.x0, highlight.y0);
+                      const b = toPlanFraction(highlight.x1, highlight.y1);
+                      return { u0: a.u, v0: a.v, u1: b.u, v1: b.v };
+                    })()
+                  : null
+              }
             />
           </Suspense>
         )}
 
         {caption && <span className={styles.caption}>{caption}</span>}
+        {topRight && (
+          <div className={styles.topRight} onClick={(e) => e.stopPropagation()}>
+            {topRight}
+          </div>
+        )}
 
         {expandable && (
           <div

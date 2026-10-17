@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Component 1">
+<path id="Rectangle 2" d="M7 12.5C8.933 12.5 10.5 14.067 10.5 16V20.5713C10.5 21.0841 10.0841 21.5 9.57129 21.5H4.42871C3.91588 21.5 3.5 21.0841 3.5 20.5713V16L3.50488 15.8203C3.59842 13.9708 5.12727 12.5 7 12.5Z" stroke="#3D3A3D"/>
+<path id="Rectangle 3" d="M17 14.5C18.933 14.5 20.5 16.067 20.5 18V20.8574C20.4998 21.2122 20.2122 21.4998 19.8574 21.5H14.1426C13.7878 21.4998 13.5002 21.2122 13.5 20.8574V18C13.5 16.067 15.067 14.5 17 14.5Z" stroke="#3D3A3D"/>
+<circle id="Ellipse 1" cx="7" cy="8" r="2.5" stroke="#3D3A3D"/>
+<circle id="Ellipse 2" cx="17" cy="10" r="2.5" stroke="#3D3A3D"/>
+</g>
+</svg>

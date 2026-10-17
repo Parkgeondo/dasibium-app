@@ -6,7 +6,7 @@
   flex-direction: column;
   background: var(--bg-inverse);
   overflow: hidden;
-  animation: screen-fade-in 0.18s ease;
+  /* 들어오는 움직임은 data-enter 로 motion.css 가 준다 */
 }
 
 .quaternary {

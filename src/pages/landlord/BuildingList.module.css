@@ -1,39 +1,10 @@
-/* Figma `900:1802` 03 건물 목록 - 등록 후 */
+/* Figma `2149:3780` 03 건물 목록 - 등록 후 (제목 줄은 NavBar large) */
 
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+/* Figma `2149:3782` Body — 타이틀 바 바로 아래 검색창, 아래 여백 24 */
+.searchBlock {
   width: 100%;
-  padding: 24px var(--margin-default);
+  padding: 0 var(--margin-default) 24px;
   background: var(--bg-inverse);
-}
-
-/* Figma `2009:3357` — 제목 왼쪽, "삭제" 오른쪽 */
-.titleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.title {
-  margin: 0;
-  font-size: var(--font-size-20);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-title);
-  letter-spacing: -0.2px;
-  color: var(--text-primary);
-}
-
-/* Figma `2009:3359` — 13 Bold 브랜드색 */
-.headerAction {
-  font-size: var(--font-size-13);
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
-  letter-spacing: -0.5px;
-  color: var(--brand-primary);
-  white-space: nowrap;
 }
 
 .list {
@@ -42,6 +13,26 @@
   gap: 12px;
   width: 100%;
   padding: 15px var(--margin-default);
+}
+
+/* 검색 결과 묶음 제목 — "건물 2", "숭의동 2차 세입자 3" */
+.sectionLabel {
+  margin: var(--margin-8) 0 0;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+.list > .sectionLabel:first-child,
+.list > .group:first-child .sectionLabel {
+  margin-top: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .sheetText {

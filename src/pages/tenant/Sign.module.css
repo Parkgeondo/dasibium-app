@@ -55,6 +55,11 @@
   color: var(--text-secondary);
 }
 
+/* 접었을 때 — display:flex 가 hidden 속성을 이기므로 따로 끈다 */
+.itemList[hidden] {
+  display: none;
+}
+
 .itemList {
   display: flex;
   flex-direction: column;
@@ -105,26 +110,127 @@
 .agree {
   display: flex;
   flex-direction: column;
-  gap: 16px;
   width: 343px;
   max-width: calc(100% - var(--margin-default) * 2);
-  padding: var(--margin-default);
+  /* 체크 줄이 터치 높이(44)라 위아래에 10씩 이미 비어 있다 — 위아래는 6만 더해 체크박스가 사방 16 안쪽에 오게 */
+  padding: var(--margin-8) var(--margin-default);
   border-radius: var(--card-radius);
   background: var(--bg-quaternary);
 }
 
-/* 서명 — Figma 에 아직 없는 단계라 동의 두 개를 모두 체크했을 때만 연다 */
-.signBlock {
+/* 두 줄 사이를 조금 좁힌다 — 줄 높이(터치 44)는 그대로 두고 6 만 겹친다 */
+.agree > button + button {
+  margin-top: calc(var(--margin-6) * -1);
+}
+
+
+/* 개수만 굵게 — 색은 설명 글자(연한 색)와 맞춘다 */
+.sheetStrong {
+  font-weight: var(--font-weight-semibold);
+  color: inherit;
+}
+
+/* 빠진 동의 안내 — Field 오류 문구와 같은 모양 (12 · Semantic Error Text) */
+.agreeError {
+  margin: var(--margin-4) 0 0;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-body);
+  color: var(--semantic-error-text);
+}
+
+/* 내가 남긴 이의 — 방별 항목 위에 모아서. 누르면 그 항목으로 */
+.objections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 343px;
+  max-width: calc(100% - var(--margin-default) * 2);
+  padding: var(--margin-default);
+  border: var(--stroke-1) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--bg-quaternary);
+}
+
+.objections ul {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 343px;
-  max-width: calc(100% - var(--margin-default) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.signBlock b {
+.objHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.objHead b {
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
   color: var(--text-primary);
+}
+
+.objHead em {
+  font-style: normal;
+  color: var(--brand-primary);
+}
+
+.objRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px var(--margin-default);
+  border-radius: var(--card-radius);
+  background: var(--bg-inverse);
+  text-align: left;
+}
+
+/* 이의 사진 — 항목 행 썸네일과 같은 40px */
+.objThumb {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--card-sm-radius);
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.objText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.objText b {
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.objText span {
+  overflow: hidden;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 항목 줄의 이의 표시 — 연한 브랜드 틴트 칩 (칩 선택 상태와 같은 계열) */
+.objBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-9999);
+  background: var(--brand-quaternary);
+  color: var(--brand-primary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
 }

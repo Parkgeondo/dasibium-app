@@ -32,7 +32,9 @@
   height: 95px;
   border-radius: var(--card-sm-radius);
   overflow: hidden;
-  border: 2.5px solid transparent;
+  /* 선택 테두리는 앱 공통 2px */
+  border: 2px solid transparent;
+  transition: border-color var(--state-duration) ease;
 }
 
 .thumbWrap.on {
@@ -43,6 +45,100 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* 고른 핀 — 입주 사진(배경) 위에 지금 찍은 사진을 얹고 화살표로 잇는다. Figma `2042:3645`.
+   좌표는 Figma 값에서 테두리(2.5)를 뺀 안쪽 기준.
+   고르면 선이 위에서 그어지고 → 화살촉 → 지금 사진이 화살표 쪽에서 커지며 얹힌다(--compare-*).
+   풀면 지연 없이 함께 빠르게 사라진다. */
+.compare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.compare > * {
+  position: absolute;
+  transition-duration: var(--compare-out-duration);
+  transition-timing-function: var(--compare-out-ease);
+}
+
+/* 입주 사진을 살짝 가라앉혀 얹힌 지금 사진·화살표가 먼저 읽히게 */
+.thumbWrap img:first-child {
+  transition: filter var(--state-duration) ease;
+}
+
+.thumbWrap.on:has(.compare) img:first-child {
+  filter: brightness(0.86);
+}
+
+.thumbWrap img.after {
+  left: 35px;
+  top: 35px;
+  width: 49px;
+  height: 49px;
+  border-radius: 8px;
+  /* 배경 사진과 비슷한 색이면 경계가 묻힌다 — 흰 테두리로 떼어 낸다(그림자 없이) */
+  border: 2px solid var(--text-quaternary);
+  box-sizing: border-box;
+  opacity: 0;
+  scale: var(--compare-scale-from);
+  /* 화살촉이 닿는 왼쪽에서 커져 나온다 */
+  transform-origin: left center;
+  transition-property: opacity, scale;
+}
+
+/* 핀 → 지금 사진 화살표. 둥근 끝의 가는 선이 위에서부터 그어지고, 화살촉이 이어서 나타난다 */
+.arrow {
+  left: 0;
+  top: 0;
+  overflow: visible;
+  color: var(--brand-primary);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* 밝은 사진 위에서도 선이 묻히지 않게 아주 옅은 어두운 테두리 */
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.25));
+}
+
+.arrowLine {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--compare-out-duration) var(--compare-out-ease);
+}
+
+.arrowHead {
+  opacity: 0;
+  translate: -3px 0;
+  transition-property: opacity, translate;
+  transition-duration: var(--compare-out-duration);
+  transition-timing-function: var(--compare-out-ease);
+}
+
+.on .compare > * {
+  transition-duration: var(--compare-in-duration);
+  transition-timing-function: var(--compare-in-ease);
+}
+
+.on .arrowLine {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--compare-in-duration) var(--compare-in-ease);
+}
+
+.on .arrowHead {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: var(--compare-in-duration);
+  transition-timing-function: var(--compare-in-ease);
+  transition-delay: var(--compare-step);
+}
+
+.on img.after {
+  opacity: 1;
+  scale: 1;
+  transition-delay: calc(var(--compare-step) * 2);
 }
 
 /* 새로 표시하기 — 사진 대신 얇은 테두리 + 십자 */
@@ -91,13 +187,11 @@
   position: absolute;
   left: 6px;
   top: 6px;
-  width: 16px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  /* 16×20 이면 두 자리 번호(12·13…)가 원 안에서 너무 작았다(2026-10-13) — 3D 지도 핀(20×25)보다 살짝 크게 */
+  width: 21px;
+  height: 26px;
   color: var(--text-quaternary);
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-13);
   font-weight: var(--font-weight-extrabold);
 }
 
@@ -115,9 +209,15 @@
   background-image: url('/icons/pin-small-tenant.svg');
 }
 
+/* 원 가운데에 숫자 가운데를 맞춘다 — 원 중심은 에셋(24×28) y=8.125 → 높이의 40.625%.
+   text-box 로 줄 상자를 숫자 높이에 맞게 깎아 글꼴과 상관없이 가운데에 온다 (RoomMap 핀과 같은 방식) */
 .pinBadge span {
-  position: relative;
-  transform: translateY(-13%);
+  position: absolute;
+  left: 50%;
+  top: 40.625%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
 }
 
 .label {
@@ -125,6 +225,10 @@
   font-size: var(--font-size-12);
   color: var(--text-secondary);
   text-align: center;
+}
+
+.label {
+  transition: color var(--state-duration) ease;
 }
 
 .labelOn {

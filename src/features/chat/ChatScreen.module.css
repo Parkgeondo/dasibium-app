@@ -1,12 +1,14 @@
 /* Figma `1014:2340` 04 이의 채팅 */
 
 /* 타이틀 바 아래에 붙는 흰 블록 — 이의 요약 카드 + 항목 추가 버튼 */
+/* Figma `1012:5502` Title Bar — 내비 아래 이의 카드 + (임대인) 항목 추가 버튼 */
 .headerBlock {
   display: flex;
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  padding: 0 15px 11.5px;
+  /* 좌우 Figma 15 → 앱 공통 16 (2026-10-09) */
+  padding: 0 var(--margin-default) 11.5px;
   background: var(--bg-inverse);
 }
 
@@ -16,14 +18,14 @@
   gap: 13px;
   width: 100%;
   padding: 12px 14px;
-  border-radius: var(--card-sm-radius);
+  border-radius: 12px;
   background: var(--bg-quaternary);
 }
 
 .noticeCard img {
   width: 46px;
   height: 46px;
-  border-radius: var(--thumb-radius);
+  border-radius: 5px;
   object-fit: cover;
   flex: 0 0 auto;
 }
@@ -34,18 +36,26 @@
   justify-content: center;
   flex: 1;
   min-width: 0;
-  color: var(--text-secondary);
-  line-height: var(--line-height-body);
+  line-height: 1.45;
+  word-break: keep-all;
 }
 
+/* Body/B3_M */
 .noticeText b {
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
 }
 
+/* Body/B4_R — 실제 첫 메시지를 두 줄까지만 */
 .noticeText span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-regular);
+  color: var(--text-secondary);
 }
 
 /* 대화 영역 */
@@ -108,6 +118,10 @@
   border: 1px solid var(--border-tertiary);
   border-radius: var(--card-sm-radius);
   overflow: hidden;
+  /* 채팅 속 사진은 버튼이라(누르면 자세히보기) 기본 버튼 모양을 지운다 */
+  padding: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .attachment img {
@@ -117,6 +131,7 @@
 }
 
 /* 사진 위 위치 칩 — 어느 방을 찍은 건지 (Figma `1020:8183`) */
+/* 사진 위 방 이름 칩 — 핀은 Figma map-pin(`2234:4271`) 그대로 14px */
 .roomChip {
   position: absolute;
   left: 8px;
@@ -125,6 +140,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px 10px 4px 8px;
+  line-height: 14px;
   border-radius: var(--radius-9999);
   background: rgba(17, 18, 18, 0.85);
   color: var(--text-quaternary);
@@ -135,7 +151,7 @@
 /* 말풍선 — 상대는 왼쪽 위 모서리가, 나는 오른쪽 위 모서리가 4px */
 .bubble {
   max-width: 280px;
-  padding: 14px 20px;
+  padding: 10px 16px;
   border-radius: var(--radius-4) var(--card-radius) var(--card-radius) var(--card-radius);
   border: 1px solid var(--border-tertiary);
   background: var(--bg-inverse);
@@ -248,7 +264,7 @@
   position: absolute;
   inset: 0;
   background: var(--opacity-60);
-  animation: screen-fade-in 0.18s ease;
+  /* 움직임은 data-motion="scrim" (motion.css) */
 }
 
 .addSheet {
@@ -260,7 +276,7 @@
   padding: 8px 0 34px;
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   background: var(--bg-inverse);
-  animation: sheet-slide-up 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+  /* 움직임은 data-motion="sheet" (motion.css) */
 }
 
 .addGrabber {
@@ -314,4 +330,191 @@
 
 .addCta {
   padding: 8px 20px 0;
+}
+
+/* 처음 보는 메시지가 시작되는 자리 — 들어왔을 때 어디부터 새로 온 건지 */
+.newDivider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: var(--font-size-12);
+  /* 선은 옅게(--bg-primary), 글자는 읽히게 한 단계 진한 회색 */
+  color: var(--text-tertiary);
+}
+
+.newDivider::before,
+.newDivider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--bg-primary);
+}
+
+/* 입주 기록 공유 카드 — 말풍선 아래 달라진 항목 버튼들 */
+.shareCard {
+  display: flex;
+  flex-direction: column;
+  width: 264px;
+  max-width: 100%;
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--card-radius);
+  background: var(--bg-inverse);
+  overflow: hidden;
+}
+
+/* 머리줄 — 무엇이 몇 개 달라졌는지 한 번만 */
+.shareHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border-tertiary);
+}
+
+.shareHead span {
+  font-size: var(--font-size-12);
+  color: var(--text-tertiary);
+}
+
+.shareHead b {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.shareRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px 10px 14px;
+  text-align: left;
+}
+
+.shareRow + .shareRow {
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.shareRow:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 항목 사진 한 장 — 무엇이 바뀌었는지 글보다 먼저 알아본다. 삭제된 항목은 빈 칸 */
+.shareThumb {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: var(--thumb-radius);
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.shareThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shareText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.shareText b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  line-height: var(--line-height-title);
+}
+
+.shareText > span {
+  font-size: var(--font-size-12);
+  color: var(--text-tertiary);
+  line-height: var(--line-height-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shareChevron {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.shareMore {
+  width: 100%;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--border-tertiary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* 퇴거 정산 카드 — 알림톡형 (Figma `2529:4476`). 틀(폭·테두리)은 공유 카드와 같고,
+   일러스트 띠 · 제목 · 키:값 줄 · 카드 안 버튼 */
+.settleCard {
+  display: flex;
+  flex-direction: column;
+  width: 264px;
+  max-width: 100%;
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--card-radius);
+  background: var(--bg-inverse);
+  overflow: hidden;
+  text-align: left;
+}
+
+/* 캐릭터는 띠 아래 끝에 걸쳐 잘린다 — 그림(114) + 위 여백 20 = 띠 높이 134 */
+.settleArt {
+  display: flex;
+  justify-content: center;
+  height: 134px;
+  padding-top: 20px;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+.settleArt img {
+  flex: none;
+  display: block;
+}
+
+.settleBody {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: var(--margin-16);
+}
+
+.settleRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.settleRows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settleRows dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Figma cta 래퍼의 위 8 — 줄과 버튼 사이를 조금 더 띄운다 */
+.settleCta {
+  margin-top: 8px;
 }

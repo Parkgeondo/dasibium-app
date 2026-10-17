@@ -23,6 +23,7 @@ export function buildTenant(draft: TenantDraft, room: DrawnRoom | null, building
   return {
     id: `t${Date.now()}`,
     buildingId,
+    occupants: draft.occupants,
     name: draft.name.trim() || '이름 미입력',
     unit,
     contract: {

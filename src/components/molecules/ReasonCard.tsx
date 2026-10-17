@@ -9,18 +9,27 @@ interface ReasonCardProps {
   amount?: ReactNode;
   quote: string;
   date: string;
+  /** 이 이의의 대화에 아직 안 본 메시지 수 — 있으면 제목 옆에 빨간 숫자 */
+  unread?: number;
   onClick?: () => void;
 }
 
 /** Figma `1610:3522` 정보 카드 — 차감 근거 · 이의 항목에서 함께 쓴다 */
-export function ReasonCard({ photo, title, amount, quote, date, onClick }: ReasonCardProps) {
+export function ReasonCard({ photo, title, amount, quote, date, unread = 0, onClick }: ReasonCardProps) {
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag {...(onClick ? { type: 'button' as const, onClick } : {})} className={styles.card}>
       <img src={photo} alt="" />
       <span className={styles.body}>
         <span className={styles.titleRow}>
-          <b>{title}</b>
+          <b>
+            {title}
+            {unread > 0 && (
+              <span className={styles.unread} aria-label={`새 메시지 ${unread}개`}>
+                {unread}
+              </span>
+            )}
+          </b>
           {amount != null && <span>{amount}</span>}
         </span>
         <p className={styles.quote}>{quote}</p>

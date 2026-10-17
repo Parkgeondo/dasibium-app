@@ -34,8 +34,8 @@ for (const role of ['landlord', 'tenant']) {
     if (f.endsWith('.tsx')) pageFiles.push(`./pages/${role}/${f.replace(/\.tsx$/, '')}`);
   }
 }
-/* RoomFromPhoto 는 RoomDrawPage 안에서만 쓰이는 하위 화면이라 라우트가 없다 */
-const notRouted = new Set(['./pages/landlord/RoomFromPhoto']);
+/* RoomFromPhoto 는 RoomDrawPage 안에서만 쓰이는 하위 화면, RoomChoiceArt 는 RoomChoice 카드 그림이라 라우트가 없다 */
+const notRouted = new Set(['./pages/landlord/RoomFromPhoto', './pages/landlord/RoomChoiceArt']);
 for (const p of pageFiles) {
   if (!imports.includes(p) && !notRouted.has(p)) problems.push(`라우터에 연결되지 않은 화면: ${p}`);
 }

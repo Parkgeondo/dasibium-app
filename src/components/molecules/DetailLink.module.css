@@ -8,7 +8,6 @@
   align-items: center;
   gap: 6px;
   flex: 0 0 auto;
-  min-height: var(--touch-target);
   padding: 0 var(--margin-4);
   /* 16px 프레임 안에서 꺾쇠가 3px 안쪽에 있어 그만큼 당겨 준다 */
   margin-right: -3px;
@@ -17,4 +16,11 @@
   line-height: var(--line-height-body);
   color: var(--text-primary);
   white-space: nowrap;
+}
+
+/* 실제로 눌리는 경우에만 44px 터치 영역을 잡는다.
+   카드 전체가 눌리는 곳에서는 꺾쇠만 그리는 장식이라 글자 높이면 충분하고,
+   44px 을 물고 있으면 카드 머리줄이 글자보다 25px 이나 길어진다. */
+.tappable {
+  min-height: var(--touch-target);
 }

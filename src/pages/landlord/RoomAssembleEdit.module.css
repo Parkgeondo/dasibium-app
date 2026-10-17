@@ -1,0 +1,144 @@
+/* 배치 단계 도구 줄 — 평면 바로 아래 */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px var(--margin-default) 4px;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius-9999);
+  background: var(--bg-inverse);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.add {
+  margin-left: auto;
+  border-color: var(--brand-primary);
+  color: var(--text-brand);
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+/* 도면 사진 원본 — 평면 모서리에 작게 */
+.shot {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  width: 56px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid var(--bg-inverse);
+  box-shadow: var(--shadow-02);
+  pointer-events: none;
+}
+
+/* 전개도 바탕 — 흰 종이 위 점 모눈 */
+.stage {
+  background: #f7f7f7;
+}
+
+/* 3D 가 뜨기 전·페이드인하는 동안 뒤에 깔리는 2D 평면 — 만질 수 없게 */
+.frozen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.frozen + * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 층 고르기 — 무대 오른쪽 위에 떠 있는 알약 묶음 */
+.floors {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-9999);
+  background: var(--bg-inverse);
+  box-shadow: var(--shadow-02);
+}
+
+.floorBtn {
+  height: var(--chip-overlay-height);
+  padding: 0 var(--chip-overlay-padding-x);
+  border-radius: var(--radius-9999);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+.floorOn {
+  background: var(--text-primary);
+  color: var(--text-quaternary);
+}
+
+/* 2층이 비어 있을 때 안내 */
+.floorHint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-13);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+
+/* 무대 오른쪽 위 '2층 추가' — 도구 줄 칩과 같은 모양, 자리만 무대 위 */
+.floorAddChip {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  margin: 0;
+  /* Figma `2497:4991` — 계단 아이콘과 글자 사이 6, 좌우 16, SemiBold */
+  gap: 6px;
+  padding: 0 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 3D 확인 — 왼쪽 위 방 이름 켜기·끄기 (오른쪽 위 층 고르기와 같은 알약) */
+.namesBtn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  height: var(--chip-overlay-height);
+  padding: 0 var(--chip-overlay-padding-x);
+  border-radius: var(--radius-9999);
+  background: var(--bg-inverse);
+  box-shadow: var(--shadow-02);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+/* 켜짐 — .namesBtn 이 .floorOn 보다 뒤에 적혀 있어 색을 덮지 않게 두 클래스로 */
+.namesBtn.floorOn {
+  background: var(--text-primary);
+  color: var(--text-quaternary);
+}

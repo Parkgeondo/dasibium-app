@@ -1,9 +1,17 @@
 import react from '@vitejs/plugin-react'
+import { codeInspectorPlugin } from 'code-inspector-plugin'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    /*
+     * 개발 서버에서 Alt+Shift 를 누른 채 요소를 클릭하면 에디터에서 그 JSX 줄이 열린다.
+     * 빌드(npm run build)에는 들어가지 않는다.
+     */
+    codeInspectorPlugin({ bundler: 'vite' }),
+    react(),
+  ],
   server: {
     /*
      * ut-harness(5180) 가 `/ut/` 밖 요청을 전부 이 포트로 프록시한다.

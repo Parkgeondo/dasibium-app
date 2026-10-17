@@ -5,7 +5,7 @@ import styles from './LhStandardSheet.module.css';
 
 /**
  * Figma `1375:3328` LH 표준 설명 시트.
- * "LH 표준" 배지를 누르면 열리며, 청구 제외 / 청구 가능 두 줄만 보여준다.
+ * "LH 표준" 배지를 누르면 열리며, 청구 제외 / 청구 가능을 일러스트 카드 두 장으로 대비해 보여준다.
  */
 export function LhStandardSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
@@ -24,15 +24,10 @@ export function LhStandardSheet({ open, onClose }: { open: boolean; onClose: () 
 
       <div className={styles.compare}>
         {lhStandard.cases.map((c) => (
-          <div key={c.title} className={styles.case}>
-            <span
-              className={`${styles.dot} ${c.chargeable ? styles.chargeable : styles.excluded}`}
-            />
-            <span className={styles.caseText}>
-              <b>{c.title}</b>
-              <span>{c.example}</span>
-            </span>
-          </div>
+          <figure key={c.title} className={styles.case}>
+            <img className={styles.illust} src={c.image} alt="" />
+            <figcaption className={styles.caseTitle}>{c.title}</figcaption>
+          </figure>
         ))}
       </div>
 

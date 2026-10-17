@@ -3,24 +3,14 @@
  * 값은 Figma 파일의 확정 목업 기준값을 따른다 — src/data/ 참고.
  */
 
-/** public/images 에 있는 사진 키 */
-export type AssetKey =
-  | 'room3d'
-  | 'wall'
-  | 'cameraMock'
-  | 'bedroom'
-  | 'w1'
-  | 'w2'
-  | 'w3'
-  | 'w4'
-  | 'w5'
-  | 'l1'
-  | 'l2'
-  | 'l3'
-  | 'd1'
-  | 'd2'
-  | 'd3'
-  | 'd4';
+import type { PhotoKey } from '../data/photoCatalog';
+
+/**
+ * 목업 사진 키 = public/images/photos 안의 `항목폴더/파일이름` (확장자 뺌) — 목록은 data/photoCatalog.ts.
+ * in-N 은 입주 때, out-N 은 퇴거 때 찍은 사진. 무엇을 찍은 자리인지는 public/images/README.md.
+ * room3d·cameraMock 은 사진이 아니라 화면 그림(public/images/ui).
+ */
+export type AssetKey = 'room3d' | 'cameraMock' | 'floorPlanShot' | PhotoKey;
 
 /**
  * 사진 참조. 목업 사진은 AssetKey, 참가자가 직접 찍은 사진은
@@ -29,12 +19,13 @@ export type AssetKey =
 export type PhotoRef = string;
 
 /** 항목이 속한 방. 데이터 모델이 방(카테고리) 단위로 확정돼 있다. */
-export type RoomName = '거실' | '침실' | '주방' | '욕실';
+/** 기록 항목·사진의 방. 베란다는 한 항목이 여러 방에 걸칠 때(베란다 쪽 방문 등) 사진 단위로 쓴다 */
+export type RoomName = '거실' | '침실' | '주방' | '욕실' | '베란다';
 
 export type Role = 'landlord' | 'tenant';
 
 /** 상태 배지 톤 */
-export type Tone = 'info' | 'warn' | 'success' | 'error';
+export type Tone = 'info' | 'warn' | 'success' | 'error' | 'neutral';
 
 export interface Contract {
   tenantName: string;
@@ -67,6 +58,16 @@ export interface RecordPhoto {
   ref: PhotoRef;
   /** 위치 지정 단계에서 찍은 자리. 아직 안 찍었으면 null */
   pin: MapPin | null;
+  /** 항목의 방과 다른 방에서 찍었으면 그 방 (예: 전등 항목의 침실 전등) */
+  room?: RoomName;
+}
+
+/** 기록에 붙은 동영상 한 편 — 포스터는 ref 로 사진처럼 푼다 */
+export interface RecordVideo {
+  ref: PhotoRef;
+  pin: MapPin | null;
+  /** 재생 길이 표기 (예: 0:32) */
+  duration: string;
 }
 
 /** 입주 상태 기록의 한 항목 (예: 거실 · 벽지(도배)) */
@@ -75,6 +76,8 @@ export interface RecordItem {
   room: RoomName;
   name: string;
   photos: RecordPhoto[];
+  /** 사진과 따로 센다 — "사진 N장" 을 세는 곳이 많아 섞지 않는다 */
+  videos?: RecordVideo[];
   /** 원상 복구 기준 문구 */
   standard: string;
   shotAt: string;
@@ -93,6 +96,8 @@ export interface DamagePin {
   itemId: string;
   x: number;
   y: number;
+  /** 높이(벽 높이 비율) — 도면을 눌러 찍었으면 누른 표면(바닥 0 · 벽 · 천장 1). 없으면 기본 높이 */
+  h?: number;
   room: RoomName;
   /** 입주 사진 */
   beforePhoto: PhotoRef;
@@ -116,6 +121,8 @@ export interface ObjectionPin {
   itemId: string;
   x: number;
   y: number;
+  /** 높이(벽 높이 비율) — 도면을 눌러 찍었으면 누른 표면(바닥 0 · 벽 · 천장 1). 없으면 기본 높이 */
+  h?: number;
   room: RoomName;
   /** 비교할 입주 사진. 새 자리에 건 이의면 비어 있다 */
   beforePhoto: PhotoRef;
@@ -129,11 +136,19 @@ export interface ObjectionPin {
 /** 임차인이 등록한 이의 */
 export interface Objection {
   target: string;
+  /**
+   * damage = 임대인이 매긴 파손 판정에 대한 이의 (핀 하나를 가리킨다)
+   * add    = 기록에 빠진 항목을 넣어 달라는 요청 (가리킬 핀이 없어 pinNo 는 0)
+   */
+  kind: 'damage' | 'add';
   pinNo: number;
   filedAt: string;
   reason: string;
   summary: string;
   reply: string;
+  /** 임차인이 함께 보낸 사진 — 대화와 이의 카드가 같이 쓴다 */
+  photo: PhotoRef;
+  room: RoomName;
 }
 
 /**
@@ -182,6 +197,8 @@ export interface TenantSummary {
 /** 세입자 한 명의 전체 데이터 — 목록 카드 정보 + 계약·기록·핀·방 구조 */
 export interface Tenant extends TenantSummary {
   buildingId: string;
+  /** 이 집에 사는 사람 수 — 홈 "총 세입자 수"는 계약(가구) 수가 아니라 이 합계다. 없으면 1명 */
+  occupants?: number;
   contract: Contract;
   items: RecordItem[];
   pins: DamagePin[];
@@ -193,6 +210,15 @@ export interface Tenant extends TenantSummary {
   room: DrawnRoom | null;
   /** 임차인에게 마지막으로 공유한 입주 기록. 한 번도 안 했으면 null */
   share: RecordShare | null;
+  /**
+   * 임차인에게 마지막으로 보낸 퇴거 정산 — 언제 보냈는지와 그때 내용(sig).
+   * 같은 내용은 다시 못 보내고, 판정을 고쳐 내용이 바뀌면 다시 보낼 수 있다. 안 보냈으면 없음
+   */
+  settleSent?: { at: string; sig: string };
+  /** 임대인이 앱에서 직접 찍어 추가했고 아직 공유하지 않은 사진 — 임대인 화면의 "방금 추가" 표시. 공유하면 비운다 */
+  freshPhotos?: string[];
+  /** 이 집에만 있는 항목(베란다 창고처럼) — 기본 카테고리 목록 뒤에 붙는다 */
+  extraCategories?: string[];
 }
 
 /** 공유한 날의 항목 모습 — 다음 공유 때 무엇이 달라졌는지 견줄 기준이다 */
@@ -206,6 +232,8 @@ export interface SharedItem {
 export interface RecordShare {
   sharedAt: string;
   items: SharedItem[];
+  /** 이 공유에서 처음 보낸 항목 — 임차인·임대인 화면의 "새 항목(N)" 표시가 이걸 읽는다 */
+  addedIds?: string[];
 }
 
 export interface Dashboard {
@@ -218,8 +246,6 @@ export interface Dashboard {
   tenants: number;
   totalDeposit: string;
   totalIncome: string;
-  /** 홈 알림 줄에 뜨는 이의 건수 */
-  objectionCount: number;
   expiringSoon: { name: string; unit: string; expiresAt: string };
   inProgress: Array<{ name: string; unit: string; status: string; tone: Tone }>;
 }
@@ -244,9 +270,58 @@ export interface RoomPlan {
   outline: Point[];
   /** 내벽 (열린 폴리라인) */
   walls: Point[][];
+  /** 방문 — 3D 에서 문짝을 세운다. h 경첩, j 반대쪽 문설주, n 열리는 쪽(단위 벡터) */
+  doors?: DoorLeaf[];
+}
+
+export interface DoorLeaf {
+  h: Point;
+  j: Point;
+  n: Point;
+}
+
+/** 조립으로 만든 집의 방 한 칸 (격자 칸 단위) — 핀이 어느 방에 속하는지 가를 때 쓴다 */
+export interface RoomPiece {
+  id: string;
+  name: string;
+  /** 방 종류 (living·bath·entry …) — 3D 바닥 재질을 고를 때 쓴다 */
+  kind?: string;
+  /** 0 = 1층(기본), 1 = 2층 */
+  floor?: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** 3D 바닥 한 조각 (도면 좌표) — 방 종류에 따라 마루·타일·석재 */
+export interface FloorPatch {
+  kind: 'wood' | 'tile' | 'stone';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** 1 이면 2층(복층 위층) 바닥 */
+  level?: number;
 }
 
 export interface DrawnRoom {
   plan: RoomPlan;
   entrance: Entrance | null;
+  /** 조립으로 만든 집이면 방 조각 목록 (손그림·도면 사진은 없음) */
+  rooms?: RoomPiece[];
+  /** 복층이면 위층 — 도면과 방 조각. 1층 벽 위에 얹히고 계단 자리는 뚫린다 */
+  /** 2층 — plan 은 벽(계단 자리 포함, 계단 쪽은 열림), slabs 는 바닥판이 깔리는 방 사각형(계단 자리는 뚫림) */
+  upper?: { plan: RoomPlan; rooms: RoomPiece[]; slabs: { x: number; y: number; w: number; h: number }[] };
+  /** 복층 계단 — 1층 바닥에서 end 쪽(2층 방이 붙은 쪽)으로 올라간다. 도면 좌표 */
+  stairs?: StairRun[];
+}
+
+export interface StairRun {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** 다 올라간 쪽 — n 위(-y) · s 아래(+y) · w 왼쪽 · e 오른쪽 */
+  end: 'n' | 's' | 'w' | 'e';
 }

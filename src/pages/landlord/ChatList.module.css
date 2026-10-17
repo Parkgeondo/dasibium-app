@@ -1,24 +1,15 @@
 /* Figma `995:2058` 02 임차인 대화 목록 */
 
-/* Figma `1009:4247` Header — 타이틀 바 · 건수 · 카드가 10px 간격으로 쌓인다 */
+/* Figma `1009:4247` Header — 타이틀 바 아래 카드가 10px 간격으로 쌓인다 */
 .block {
   display: flex;
   flex-direction: column;
   gap: 10px;
   width: 100%;
-  padding-top: 10px;
+  /* 목록 위 "임차인 이의 N건" 제목을 뺐다 — 제목줄(임차인 대화) 아래 카드가 바로 붙지 않게 조금 띄운다 */
+  padding-top: var(--margin-16);
 }
 
-/* 위아래 14 + 20×1.4 = Figma 의 56px 행 */
-.title {
-  margin: 0;
-  padding: 14px var(--margin-default);
-  font-size: var(--font-size-20);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-title);
-  letter-spacing: -0.2px;
-  color: var(--text-primary);
-}
 
 .list {
   display: flex;
@@ -81,7 +72,8 @@
   margin-right: -10px;
   padding: 0 8px;
   border-radius: var(--radius-9999);
-  background: var(--brand-primary);
+  /* 안 읽은 수는 빨강 — 홈·탭의 빨간 점과 같은 "아직 안 봄" 색 */
+  background: var(--semantic-error);
   color: var(--system-white);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-bold);

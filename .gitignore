@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 목업 사진 원본(2K PNG) — 앱은 public/images/photos 의 줄인 JPG 만 쓴다
+photo-originals

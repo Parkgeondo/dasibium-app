@@ -104,6 +104,26 @@ src/
 - 주 CTA(xl)의 글자는 **16 SemiBold(Title/T4_B)** — 오렌지 위 흰 글자(2.75:1)를 브랜드 예외로 두는 대신 크기로 보완한다 (결정 8)
 - 눌림은 `--button-fill-brand-press`(Label Color/Brand/Press), 비활성은 `--button-fill-brand-disabled` + `--button-text-disabled`(#8b91a0)
 - 새로 만드는 동작("+ 항목추가")은 lineGray 의 **점선** 변형 `dashed`
+- **크기는 자리로 정한다 (2026-09-27 정리)** — 같은 역할인데 크기가 제각각이던 곳을 이 표로 맞췄다
+  | 자리 | 크기 | 예 |
+  |---|---|---|
+  | 하단 CTA 바 · 바텀시트 footer | xl 52 | 촬영하기, 다음으로, 메모 작성 "완료" |
+  | 본문 섹션 안 전체폭 보조 | lg 48 (lineGray) | 입주 기록 확인하기, 사진찍고 작성하기 |
+  | 확인 팝업(`ConfirmDialog`) | lg 48 두 개 | 취소 · 보내기 |
+  | 헤더·인라인 작은 동작 | sm 38 | 공유, 편집/초기화/완료, 이의 채팅 "항목 추가하기" |
+  | 빈 상태 가운데 한 개 | md 44 | EmptyState |
+  - 버튼처럼 생긴 것을 `Pressable` 로 따로 그리지 말 것 — 공유 버튼이 그래서 Bold·36px 로 혼자 달랐다 (Figma `Title Bar` 도 같이 고침)
+  - 지도 위 토글 칩(방 이름·방 고르기·층)은 버튼이 아니라 칩: `--chip-overlay-height` 32 한 값
+
+**입력이 덜 됐다고 버튼을 막지 않는다 (2026-09-27)** — 누르면 빠진 자리에 빨간 인라인 오류 + 그 자리로 스크롤·포커스.
+오류는 한 번 눌러 본 뒤에만 보이고 고치면 사라진다. 버튼 위 회색 안내(helper)는 폐기. 예: 임차인 최종 확인(`Sign.tsx`) 동의 체크박스
+(`Checkbox invalid` → 테두리 `--input-border-error`, 문구 `--semantic-error-text`), Figma `08-1 … 동의 누락 안내` `2360:4167`.
+예외: 권한·로딩·잠김·이미 보냄처럼 입력과 무관하게 못 하는 경우, 고를 게 0개인 "0개 삭제".
+적용한 곳: 임차인 코드 입력(빈 칸만 오류색) · 항목 추가 요청 · 최종 확인 동의 · 이의 등록 시트 / 임대인 파손 판정 시트(사유·위치) · 퇴거 항목 저장(파손 확인인데 사진 0장) ·
+카테고리 선택 · 위치 선택 · 새 항목/카테고리 만들기. 입력칸이 아닌 곳의 오류는 `InlineError`(atoms/Field) 한 줄.
+
+**확인 팝업** (`molecules/ConfirmDialog`, Figma `Dialog` `2357:4090`) — 되돌릴 수 없는 동작 바로 앞에서만.
+입력칸 없이 제목 18 + 설명 14 + 버튼 두 개. 열리면 포커스는 "취소"에 간다. 값은 `--dialog-*` 토큰.
 
 **탭 영역과 글자 크기**
 - 탭 가능한 것은 `--touch-target`(44) 이상. 보이는 건 작아도 히트 영역을 늘린다(시트 닫기 ✕, PinRow 삭제 ✕, DetailLink, 체크박스 행)
@@ -229,6 +249,24 @@ RoomDrawer   5단계: 그리기 → 정리 → 다듬기 → 입구 → 3D
 | `sent` 작성 중 | `900:3115` | 파란 "상태 작성 중" + "…에 링크를 보냈어요" | 확인 요청 보내기(`971:3718`)의 CTA |
 | `done` 확인 완료 | `2082:3431` | 초록 "확인 완료" + "…에 확인을 마쳤어요", 버튼 잠김 | 임차인 앱 최종 확인(`pages/tenant/Sign.tsx`)의 "동의하기" |
 
+**임차인 이의 화면 (`DisputeDetail`, 2026-09-27 다듬음)** — 지도·계약 정보 아래 요약 한 줄("이의 3건" / "항목 추가 요청 1건", 금액은 빼기로 함), 방마다 흰 카드 한 장 + 1px 구분선 행(사진 52 · 항목명 · 판정 사유 2줄 · 날짜, 금액 없음), 건수는 회색 알약 대신 "2건" 글자, 안 읽음은 `UnreadDot`. 예전 시연용 가짜 4번 핀은 뺐다. `ReasonCard` 는 정산 화면 전용으로 남김.
+
+**퇴거 정산 공유 → 임차인 (2026-09-27)** — 정산 화면 "임차인에게 내용 공유하기" → 공유하기 누르면 대화방에 정산 카드(`ChatMessage.settle`: 보증금·차감·돌려받을 금액·건수). 카드 → 임차인 `/tenant/settle`(같은 `Settle` 화면을 `role="tenant"` 로 — "돌려받을 보증금", 하단 문의하기·확인했어요), 임대인 쪽 카드 → `/landlord/settle`.
+
+**입주 기록 공유 → 표시 (2026-09-27)**
+- 공유할 때 항목마다 새로 들어온 사진(`addedRefs`)·기준 변경 여부를 채팅 공유 카드에 싣고, `RecordShare.addedIds` 에 이번에 처음 보낸 항목을 남긴다.
+- **공유 카드에서 항목을 눌러 들어올 때만** 라우터 state(`shareFocus`, `hooks/useShareFocus`)로 바뀐 사진에 브랜드 테두리·앞으로 당김, 기준이 바뀌었으면 기준 블록 테두리, 도면은 바뀐 자리만 또렷하게. 헤더 아래 안내 줄은 두지 않는다(사용자 결정). **새로 공유된 항목도 수정 항목과 같은 테두리**(사진 전부)로 통일 — 이때는 N 을 빼서 표시가 겹치지 않게. 목록·세입자 카드로 들어오면 state 가 없어 표시 없음.
+- **3D 도면의 핀·점은 허공에 뜨지 않는다** (`RoomScene` `snapToSurface`): 가까운 벽(1.6칸 이내)의 **기본 시점(`viewFace`, 현관 정면)에서 보이는 쪽 면**에 붙이고(높이 유지), 벽에서 멀거나 낮으면 바닥(h=0). 이름표·2층(h>1)은 그대로.
+- **새로 들어온 사진 표시** (`atoms/NewDot` — 안 읽음 점과 같은 빨간 6px + 흰 2px 점 — 썸네일·핀 모서리와 **카드 이름 글씨 오른쪽 위**(글자 대신, 뜻은 aria-label), 규칙 `freshPhotoRefs`, 사진 단위): 임대인은 **앱에서 직접 찍어 추가했고 아직 공유 안 한 사진만**(`Tenant.freshPhotos`, `commitDraft` 가 쌓고 `shareRecord` 가 비움) → 점 뜻 "기록 추가한 항목". 임차인은 최근 공유에서 처음 받은 항목의 사진 → "새로 공유됨". 썸네일·번호 핀 오른쪽 위 점, 도면 점은 링. "N" 배지는 촌스럽다는 의견으로 폐기(Mobbin: Shazam "Recently found" 글자, eBay "added" 한 줄 — 배지 대신 글자·점).
+- 공유 카드는 줄마다 색 알약 대신 머리줄 요약("새 항목 4 · 수정 2") + 항목 사진 40px + 한 줄 설명(새 항목은 "새 항목 · 사진 4장"), 3줄 넘으면 "나머지 N개 보기".
+
+**임차인이 확인을 마치면(`done`) 입주 기록이 잠긴다** (`recordLocked` in `data/derive.ts` = `confirm.stage === 'done'`).
+확인 대기(`sent`) 중에는 아직 고칠 수 있다. 확인 요청을 보낼 때 `ConfirmDialog` 로 "임차인이 확인을 마치면 입주 기록을 더 이상 수정할 수 없습니다" 를 미리 알린다.
+잠기면 기록 목록·항목 상세·사진 기록이 읽기 전용이 된다(안내 띠는 두지 않는다 — 사용자 결정) — 항목 추가 FAB·촬영·＋칸·기준 편집·사진 선택 삭제가 사라지고
+"사진찍고 작성하기" 는 비활성. 편집 화면 라우트(records/new·camera·mark·memo·category·position)는 `RecordEditGuard` 가 목록으로 돌려보낸다.
+Figma: `01-1 … 잠금 확인 팝업` `2357:4123` · `03-2 … 잠김 (임차인 확인 완료 후)` `2357:4305` · `02-3 … 잠김 (임차인 확인 완료 후)` `2357:4550`.
+목업에서 확인 완료 상태인 세입자는 t4 — 잠긴 모습은 그 세입자로 본다.
+
 UT 때 단계만 따로 옮겨 보려면 **더보기 → 개발용 → "임차인 확인 상태 넘기기"** 를 누른다
 (요청 전 → 작성 중 → 확인 완료 → 다시 요청 전 로 순환).
 목업 세입자는 저장하지 않으므로(5. 목업 데이터) **새로고침하면 요청 전으로 돌아간다.**
@@ -251,6 +289,10 @@ UT 때 단계만 따로 옮겨 보려면 **더보기 → 개발용 → "임차�
 
 핀 좌표는 Figma 가 카드(345×195) 기준 %로 찍어 둔 값이라, 렌더 이미지가 차지하던
 191×168 영역을 거쳐 도면 좌표로 환산한다(`RoomMap.tsx` 의 `toPlanFraction`).
+
+### 방 도구(RoomToolsMap)의 방 버튼
+- 항목 화면(임대인 기록 상세·임차인 상태 확인·퇴실 항목)은 **그 항목 핀이 있는 방만** 버튼으로 보여 준다. 퇴실 항목의 '자리 고르기' 탭만 집 전체 방(`roomSource="house"`).
+- 방 버튼은 하나씩 떨어진 흰 알약으로 지도 오른쪽에 세로로 쌓는다. 넘치면 세로 스크롤(목록 높이는 지도 카드 높이를 따라가 카드를 늘이면 더 보이고 흐림도 다시 잰다) — 손가락·휠·마우스 끌기 모두 되고, 가려진 쪽(위/아래) 끝은 버튼이 투명해지며 흐려진다.
 
 ## 6. 데이터에 대하여
 
@@ -276,15 +318,95 @@ UT 때 단계만 따로 옮겨 보려면 **더보기 → 개발용 → "임차�
 |---|---|---|
 | 더보기 (임대인·임차인) | `features/more/MoreScreen.tsx` | 원본 없음. 프로필 + 설정 목록 + 개발용(역할 전환·임차인 확인 상태 넘기기·초기화) |
 | 방 구조 확인(도면 사진 경로) | `pages/landlord/RoomFromPhoto.tsx` | 촬영한 사진 확인만. 도면 인식은 없음 |
-| 검색 (건물 목록) | `molecules/BuildingCard.tsx` 의 `SearchBox` | 자리표시. 누르면 안내 문구만 |
+| 검색 (건물 목록·세입자 목록) | `molecules/SearchBox.tsx` · `utils/search.ts` · `hooks/useSearchQuery.ts` | 원본은 자리표시만. 치는 대로 목록을 거른다 — 건물 목록은 건물 이름 + 세입자 이름·호수(세입자는 건물별로 묶음), 세입자 목록은 이름·호수(칩과 함께 걸림). 초성 검색 가능, 검색어는 `?q=` 에 남아 뒤로 와도 유지 |
+| 모션 가이드 (개발용) | `pages/landlord/MotionGuide.tsx` | 원본 없음. 움직임 설정값 표 + 눌러 보기. 9절 참고 |
 | 임차인 서명 패드 | `pages/tenant/Sign.tsx` | 원본(`900:3021`)은 "동의하기"까지만 그려져 있다. 동의 2개를 모두 체크하면 서명 패드가 열리도록 뒀다 |
 
 그 밖에 "아직 준비 중인 화면이에요" 토스트가 뜨는 자리는 원본에서도 더미인 진입점이다
-(계약 만료 임박 카드, 박건도 외 세입자 상세 등).
+(계약 만료 임박 카드, 박민식 외 세입자 상세 등).
 
 ## 8. 남은 것
 
 - 실제 API·인증 연결 (지금은 전부 목업 + localStorage)
 - 카메라는 HTTPS(또는 localhost)에서만 열린다. 권한이 막히면 파일 선택으로 대체된다.
 - 전 화면 픽셀 대조는 하지 않았다 — 표본으로 홈·상태 기록·퇴거 판정·정산·서명·채팅을 확인했다.
-- 이미지는 `public/images/` 의 목업 15장. 실제 사진으로 바꾸려면 같은 파일명으로 덮어쓰면 된다.
+- 이미지는 `public/images/` — 목업 사진은 `photos/<항목>/in-N·out-N.jpg`, 화면 그림은 `ui/`. 같은 이름으로 덮어쓰면 바뀐다. 자리별로 무엇을 찍어야 하는지·지금 사진의 문제는 `public/images/README.md`.
+
+## 9. 모션 — 움직임 설정값은 `src/styles/motion.css` 한 곳
+
+**눈으로 보면서 고치기**: 더보기 → 개발용 → **모션 가이드** (`/landlord/dev/motion`).
+실제 값을 CSS 에서 읽어 보여 주고, 누름·화면 전환·시트·토스트·목록을 눌러서 확인할 수 있다. "느리게 보기 ×5" 로 천천히 볼 수 있다.
+`motion.css` 를 고치고 저장하면 그 화면의 숫자와 움직임이 바로 바뀐다.
+
+### 구조 — 누가 무엇을 맡나
+
+| 맡는 것 | 파일 | 쓰는 법 |
+|---|---|---|
+| 설정값(토큰) · 키프레임 · 움직임 규칙 전부 | `styles/motion.css` | 값은 여기서만 고친다 |
+| 누름 반응 | `atoms/Pressable` | `<button>` 대신 `<Pressable feedback="card">`. Button·Chip 도 안에서 이걸 쓴다 |
+| 목록 차례 등장 | `molecules/Stagger` | 목록을 `<Stagger className={styles.list}>` 로 감싼다. 뒤로 돌아왔을 땐 안 움직인다 |
+| 화면 전환 | `templates/ScreenLayout` | 자동. 앞으로=오른쪽에서, 뒤로=왼쪽에서, 탭 이동·첫 화면·replace=페이드 |
+| 바텀시트 오르내림 | `molecules/BottomSheet` | 자동. 닫힐 때도 내려가는 움직임이 끝난 뒤에 사라진다 |
+| 토스트 | `atoms/Primitives` 의 `Toast` | 자동 |
+| 토큰 설명 목록(가이드 화면용) | `styles/motion.ts` | 토큰을 더하면 여기도 한 줄 |
+
+컴포넌트는 **data 속성만 붙이고**(`data-press` · `data-stagger` · `data-enter` · `data-motion`), 움직임 규칙은 전부 `motion.css` 에 있다.
+
+화면 안에서 새로 생기는 것에 붙이는 `data-motion` 값 (2026-10-09 추가):
+
+| 값 | 움직임 | 어디에 |
+|---|---|---|
+| `reveal` | 8px 아래에서 떠오름 (`--reveal-duration` base 180) | 선택하면 열리는 칸(4명 이상 → 몇 명인가요?), 입력 오류 문구(Field·InlineError 자동), 아코디언 본문, 파손·이의 블록, 새 채팅 메시지 |
+| `fade` | 제자리 페이드 | 검색 지우기(×), 새 메시지 구분선, 빈 화면 안내, "위치 보기" 칩 |
+| `pop` | 0.96 → 1 커지며 페이드 | 메모 말풍선·메모 입력창, 선택 모드 체크 동그라미 |
+| `grow` | 왼쪽부터 차오름 (`--progress-duration`) | 건물 카드 점유 막대 |
+
+- 펼침 화살표는 아이콘을 바꾸지 말고 `AssetIcon rotate` 로 돌린다 — AssetIcon 에 transform 전환이 있다.
+- 사용자가 지금 누른 반응(아코디언 펼침)은 `<Stagger>`(뒤로 온 화면에선 안 움직임) 대신 `data-stagger=""` 를 직접 붙인다.
+- `prefers-reduced-motion` 이면 시간뿐 아니라 지연·반복도 없앤다 (motion.css 맨 끝).
+`*.module.css` 안에서 공용 키프레임 이름을 부르면 CSS Modules 가 이름을 바꿔 버려 조용히 안 돈다 — 그래서 한 곳에 모았다.
+
+### 3계층 (tokens.css 와 같은 방식)
+
+- **1층 Primitive** — `--duration-80/120/180/240/320`, `--easing-standard/decelerate/accelerate/sheet`, `--distance-8/24`
+- **2층 Semantic** — 앱 전체 빠르기·느낌. 여기 한 줄을 바꾸면 그걸 쓰는 움직임이 다 같이 바뀐다
+- **3층 Component** — 컴포넌트별 값. 한 가지 움직임만 바꾸고 싶을 때
+
+| 2층 | 값 | 어디에 |
+|---|---|---|
+| `--motion-instant` | 80ms | 손가락에 바로 붙는 반응 (눌림) |
+| `--motion-fast` | 120ms | 색·테두리 상태 변화, 입력칸 포커스 |
+| `--motion-base` | 180ms | 페이드, 스크림, 작은 요소 등장 |
+| `--motion-slow` | 240ms | 화면 전환, 눌림 복귀, 토스트, 목록, 시트 닫힘, 진행 막대 |
+| `--motion-slower` | 320ms | 바텀시트 열림 |
+| `--motion-ease-move` | `cubic-bezier(0.2, 0, 0, 1)` | 화면 안에서 자리를 옮길 때 |
+| `--motion-ease-enter` | `cubic-bezier(0, 0, 0, 1)` | 들어올 때 |
+| `--motion-ease-exit` | `cubic-bezier(0.3, 0, 1, 1)` | 나갈 때 |
+| `--motion-ease-sheet` | `cubic-bezier(0.32, 0.72, 0, 1)` | 시트 열림 |
+
+| 3층 | 값 | 설명 |
+|---|---|---|
+| `--press-in-duration` / `--press-out-duration` | instant 80 / slow 240 | 누르면 빨리 줄고, 떼면 천천히 돌아온다 |
+| `--press-scale-button` | 0.97 | Button · FAB · 공유 |
+| `--press-scale-card` | 0.98 | 건물·세입자·항목 카드, 사진 칸 (클수록 덜 줄인다) |
+| `--press-scale-chip` | 0.95 | 칩 · 하단 탭 · 세그먼트 |
+| `--press-scale-icon` | 0.88 | 뒤로가기 · 닫기 · 셔터 · 핀 |
+| `--press-dim-opacity` | 0.55 | 글자 링크 · 목록 줄 · 펼침 제목은 크기 대신 흐려진다 |
+| `--state-duration` | fast 120 | 누름·선택으로 색/테두리가 바뀌는 시간 |
+| `--screen-duration` / `--screen-shift` | slow 240 / 24px | 화면이 옆에서 밀려 들어오는 시간·거리 |
+| `--screen-fade-duration` | base 180 | 탭 이동·첫 화면의 페이드 |
+| `--sheet-in-duration` / `--sheet-out-duration` | slower 320 / slow 240 | 시트 열림 / 닫힘 |
+| `--scrim-duration` | base 180 | 시트 뒤가 어두워지는 시간 |
+| `--toast-duration` / `--toast-shift` | slow 240 / 8px | 토스트가 위에서 내려오는 시간·거리 |
+| `--list-duration` / `--list-shift` / `--list-step` | slow 240 / 8px / 40ms | 목록 한 줄이 떠오르는 시간·거리, 줄마다 늦어지는 간격(7번째부터는 같이) |
+| `--compare-in-duration` / `--compare-out-duration` / `--compare-step` / `--compare-scale-from` | slow 240 / fast 120 / 80ms / 0.6 | 위치 표시 핀 후보: 고르면 선 → 화살촉 → 지금 사진 순서로 나타나고, 풀면 바로 사라진다 |
+| `--cta-reveal-duration` / `--cta-reveal-ease` | slow 240 / enter | 보는 도중 아래 버튼이 새로 생길 때(파손·이의를 처음 적었을 때) 아래에서 살짝 떠오른다 |
+| `--field-focus-duration` | fast 120 | 입력칸·검색창 포커스 링 |
+| `--progress-duration` | slow 240 | 진행 막대 |
+
+### 알아 둘 것
+
+- 누름은 `transform` 이 아니라 **`scale` 속성**으로 준다 — translate 로 자리를 잡은 요소(핀, FAB 메뉴)와 부딪히지 않게.
+- 자기 `transition` 을 따로 가진 컴포넌트(Button · Chip · FAB 메뉴)는 끝에 `var(--press-transition)` 을 덧붙여야 누름이 부드럽다.
+- "동작 줄이기"(prefers-reduced-motion)를 켠 기기에서는 `global.css` 가 모든 움직임을 사실상 끈다.
+- 아직 토큰으로 안 옮긴 곳: 사진 표시 화면의 확대(`PhotoMark.module.css`), 버튼 로딩 점(`Button.module.css`). 화면마다 하나뿐인 움직임이라 그대로 뒀다.

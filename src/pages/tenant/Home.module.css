@@ -1,10 +1,7 @@
-/* Figma `1610:3779` 임차인 02 홈 — Body 는 섹션 사이 10px */
+/* Figma `1610:3779` 임차인 02 홈 — 임대인 홈과 같은 그룹 리듬(Dashboard) 위에 얹는다 */
 
-.screen {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
+/* 도면 → 계약 카드 — 인사 아래로 10 간격으로 붙는다 (Figma `2477:4710`) */
+.contract {
   padding-top: 10px;
 }
 
@@ -67,7 +64,3 @@
   text-align: right;
 }
 
-/* 배너는 좌우 16px 여백 안에 들어간다 */
-.banner {
-  padding: 0 var(--margin-default);
-}

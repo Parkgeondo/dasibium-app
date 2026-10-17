@@ -1,0 +1,310 @@
+/* 조립 평면 — 전개도처럼: 점 모눈 위에 무채색 바닥, 검은 굵은 벽, 가는 문 기호 */
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.room {
+  stroke: #b5b5b5;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+/* 방 색은 채도 없이 하나로 — 방 종류는 이름으로 읽는다 */
+.common,
+.private,
+.wet {
+  fill: #ebebeb;
+}
+
+.dot {
+  fill: #c9c9c9;
+}
+
+.selected {
+  stroke: var(--brand-primary);
+  stroke-width: 2.5;
+}
+
+/* 다른 방과 겹친 방 — 테두리만 빨갛게(겹친 자리는 아래 .clash 빗금) */
+.bad {
+  stroke: var(--semantic-error);
+}
+
+/* 겹친 자리 — 놓을 수는 있지만 다음 단계로 넘어가기 전에 고쳐야 하는 곳 */
+.clashFill {
+  fill: var(--semantic-error);
+  fill-opacity: 0.16;
+}
+
+.clashHatch {
+  stroke: var(--semantic-error);
+  stroke-opacity: 0.55;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.clashEdge {
+  fill: none;
+  stroke: var(--semantic-error);
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* '배치 다 했어요'를 눌렀는데 겹친 곳이 있으면 세 번 깜빡여 눈길을 끈다 */
+.clashFlash {
+  animation: clash-flash 0.45s ease-in-out 3;
+}
+
+@keyframes clash-flash {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.label,
+.area {
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.labels {
+  transition: opacity 0.15s;
+}
+
+.label {
+  fill: #2b2b2b;
+  font-weight: var(--font-weight-semibold);
+}
+
+.area {
+  fill: #8a8a8a;
+}
+
+.handle {
+  fill: var(--brand-primary);
+  stroke: var(--bg-inverse);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  cursor: nwse-resize;
+}
+
+.outline {
+  fill: none;
+  stroke: #1b1b1b;
+  stroke-width: 7;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.wall {
+  stroke: #1b1b1b;
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* 거실·주방처럼 이어진 공간 — 벽 없이 옅은 점선만 */
+.openEdge {
+  stroke: #b5b5b5;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* 막힌 벽을 누를 수 있게 넓은 투명 띠 */
+.hit {
+  stroke: transparent;
+  stroke-width: 22;
+  vector-effect: non-scaling-stroke;
+  cursor: copy;
+}
+
+/* 전개도 문 기호 — 문짝은 진하게, 여닫는 궤적은 가늘게 */
+.leaf {
+  stroke: #1b1b1b;
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.swing {
+  fill: none;
+  stroke: #9a9a9a;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* 문 둘레의 넉넉한 잡는 자리 — 보이지 않는다 */
+.doorHit {
+  fill: transparent;
+  cursor: grab;
+}
+
+.doorHitLine {
+  stroke: transparent;
+  stroke-width: 32;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+/* 현관 자리의 바깥벽을 무대 바탕색으로 덮어 끊어 보이게 */
+.entranceGap {
+  stroke: #f7f7f7;
+  stroke-width: 9;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* 문 끌기 손잡이 — 흰 원 + 양쪽 화살표, 처음엔 두 번 살짝 커졌다 작아지며 눈에 띈다 */
+.grip {
+  cursor: grab;
+}
+
+.gripBg {
+  fill: var(--bg-inverse);
+  stroke: #1b1b1b;
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: grip-nudge 1.2s ease-in-out 0.4s 2;
+}
+
+.gripArrow {
+  fill: none;
+  stroke: #1b1b1b;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.gripOn .gripBg {
+  fill: var(--brand-primary);
+  stroke: var(--brand-primary);
+}
+
+.gripOn .gripArrow {
+  stroke: var(--text-quaternary);
+}
+
+@keyframes grip-nudge {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+/* 다른 층 밑그림 — 2층을 맞출 때 1층 자리를 흐리게 */
+.underlay {
+  fill: none;
+  stroke: #b5b5b5;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* 계단 구멍 — 빗금 느낌의 회색, 방을 못 놓는 자리 */
+.ghost {
+  fill: #dedede;
+  stroke: #9a9a9a;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.ghostLabel {
+  fill: #8a8a8a;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+/* 계단 — 디딤판 줄과 올라가는 방향 화살표 (시작 점 → 2층 방 쪽 화살촉) */
+.stair {
+  pointer-events: none;
+}
+
+.tread {
+  stroke: #c4c4c4;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.stairArrow {
+  fill: none;
+  stroke: #6b6b6b;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 시작 → 끝 가운데 길 — 점선 */
+.stairPath {
+  stroke: #6b6b6b;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 2층에서 뚫린 자리도 잡아서 옮길 수 있다 */
+.ghostGrab {
+  pointer-events: all;
+  cursor: grab;
+}
+
+/* 계단 시작·끝 손잡이 — 방에 닿지 않으면 회색 테두리, 닿으면 주황으로 채움 */
+.stairGrip {
+  cursor: grab;
+  touch-action: none;
+}
+
+.stairGripHit {
+  fill: transparent;
+}
+
+.stairGripBg {
+  fill: #fff;
+  stroke: #9a9a9a;
+  stroke-width: 2;
+}
+
+.stairGripDot {
+  fill: #9a9a9a;
+}
+
+.stairGripArrow {
+  fill: none;
+  stroke: #9a9a9a;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stairLinked .stairGripBg {
+  fill: var(--brand-primary);
+  stroke: var(--brand-primary);
+}
+
+.stairLinked .stairGripDot {
+  fill: #fff;
+}
+
+.stairLinked .stairGripArrow {
+  stroke: #fff;
+}

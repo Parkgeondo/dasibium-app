@@ -3,6 +3,8 @@ import { usePhotoSrc } from '../../hooks/usePhotos';
 import type { PhotoRef } from '../../types/domain';
 import { formatNumber, formatWon } from '../../utils/format';
 import styles from './PinRow.module.css';
+import { AssetIcon } from '../atoms/AssetIcon';
+import { Pressable } from '../atoms/Pressable';
 
 /** 임대인 파손 핀·임차인 이의가 같은 줄을 쓴다 — 번호와 비교 사진만 있으면 된다 */
 export interface ComparePin {
@@ -46,7 +48,7 @@ export function PinRow({
       <span className={styles.stripe} />
       <span className={styles.pin}>
         <span className={styles.glyph} />
-        <span>{pin.no}</span>
+        <span className={styles.no}>{pin.no}</span>
       </span>
 
       <Main
@@ -80,21 +82,14 @@ export function PinRow({
       </Main>
 
       {onRemove && (
-        <button
-          type="button"
+        <Pressable
+          feedback="icon"
           className={styles.remove}
           onClick={onRemove}
           aria-label={`핀 ${pin.no} 기록 삭제`}
         >
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-            <path
-              d="M0 0 L10 10 M10 0 L0 10"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
+          <AssetIcon name="remove-x" size={20} />
+        </Pressable>
       )}
     </div>
   );

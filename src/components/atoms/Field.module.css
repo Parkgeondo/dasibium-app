@@ -8,10 +8,12 @@
   gap: var(--input-label-gap);
 }
 
+/* 라벨·도움말·오류는 입력칸(박스) 과 한 줄로 서므로 눈으로 맞춘다 (--optical-text-inset) */
 .label {
   display: flex;
   align-items: center;
   gap: var(--margin-4);
+  padding-left: var(--optical-text-inset);
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
@@ -34,6 +36,9 @@
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
+  transition:
+    border-color var(--field-focus-duration) ease,
+    box-shadow var(--field-focus-duration) ease;
 }
 
 .input::placeholder,
@@ -69,12 +74,14 @@
 }
 
 .help {
+  padding-left: var(--optical-text-inset);
   font-size: var(--font-size-12);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
 }
 
 .error {
+  padding-left: var(--optical-text-inset);
   font-size: var(--font-size-12);
   line-height: var(--line-height-body);
   color: var(--semantic-error-text);

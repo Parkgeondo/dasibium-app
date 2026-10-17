@@ -62,8 +62,10 @@
   --stroke-6: 6px;
   --stroke-8: 8px;
 
-  /* Font — Font_Family/KR_EN */
-  --font-family: "Pretendard", -apple-system, BlinkMacSystemFont,
+  /* Font — Font_Family/KR_EN
+     global.css 가 불러오는 CDN 웹폰트는 이름이 "Pretendard Variable" 이다.
+     "Pretendard" 는 PC 에 설치된 폰트만 찾으므로, 설치 안 된 기기에서는 웹폰트가 안 쓰였다. */
+  --font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -86,6 +88,7 @@
   /* lineHeight — Title 1.4 / Body 1.45 */
   --line-height-title: 1.4;
   --line-height-body: 1.45;
+  /* --line-height-body: 1.45; */
 
   /* ══════════════════════════════════════════════════════════════════════
      2. SEMANTIC — Color Modes (기본은 임대인 모드 · 오렌지)
@@ -190,6 +193,10 @@
   --touch-target: 44px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* 하단 탭바 한 줄 높이 (위 8 + 아이콘·라벨 44 + 아래 12 + 보더 1). 추가 버튼이 이 위에 뜬다 */
+  --tabbar-height: 65px;
+  /* 탭바 밑 홈바 — 실기기는 safe-area, 데스크톱 기기 프레임에선 34 (global.css 에서 덮어쓴다) */
+  --homebar-height: max(var(--margin-8), var(--safe-bottom));
 
   /* Card — 대시보드·요약 카드 16, 목록/항목 카드 12 (결정 2) */
   --card-radius: var(--radius-16);
@@ -239,6 +246,10 @@
   --chip-select-text-on: var(--text-brand);
 
   /* Badge — Figma 상태 뱃지 */
+  /* 글자와 박스가 한 줄로 서면, 박스는 테두리가 선으로 딱 서는데 글자는 자소 옆 여백 때문에
+     같은 x 에 있어도 왼쪽으로 밀려 보인다. 맨 글자 쪽에만 얹어 눈으로 맞추는 값. */
+  --optical-text-inset: 4px;
+
   --badge-radius: var(--radius-8);
   --badge-padding-y: var(--margin-4);
   --badge-padding-x: var(--margin-8);
@@ -247,6 +258,18 @@
   --sheet-radius: var(--radius-16);
   --sheet-padding: var(--margin-16);
   --sheet-gap: var(--margin-24);
+
+  /* 지도(3D 맵) 위에 뜨는 작은 토글 칩 — 방 이름·방 고르기·층 전환. 필터 칩(44)보다 낮게, 한 높이로 */
+  --chip-overlay-height: 32px;
+  --chip-overlay-padding-x: var(--margin-12);
+
+  /* Dialog — 되돌릴 수 없는 동작 앞 확인 팝업 (Figma Component/Dialog) */
+  --dialog-radius: var(--radius-16);
+  --dialog-max-width: 327px;
+  --dialog-margin-x: var(--margin-24);
+  --dialog-padding-top: var(--margin-24);
+  --dialog-padding-x: var(--margin-20);
+  --dialog-gap: var(--margin-24);
 
   /* 썸네일·작은 이미지 */
   --thumb-radius: var(--radius-8);
@@ -277,4 +300,14 @@
   --label-brand-hover: #126cb6;
   --label-brand-press: #1061a4;
   --label-brand-focus: #7cc2fb;
+}
+
+/* 데스크톱 기기 프레임(global.css 의 같은 조건) 안에서는 목업 홈바가 34 로 그려진다 —
+   토큰 파일이 global.css 보다 뒤에 읽혀서, 덮어쓰기도 여기 둬야 이긴다 */
+@media (min-width: 680px) and (min-height: 800px) {
+  /* 원래 값이 [data-role] 블록에 있어 같은 선택자로 덮는다 */
+  :root,
+  [data-role] {
+    --homebar-height: 34px;
+  }
 }

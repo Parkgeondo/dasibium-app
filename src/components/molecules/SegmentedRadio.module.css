@@ -36,6 +36,7 @@
   border-radius: var(--radius-9999);
   box-shadow: inset 0 0 0 1px var(--text-disable);
   flex: 0 0 auto;
+  transition: box-shadow var(--state-duration) var(--motion-ease-move);
 }
 
 /* 선택됨 — 톤에 따라 배경과 색이 달라진다 */

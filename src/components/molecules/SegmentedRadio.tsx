@@ -1,4 +1,5 @@
 import styles from './SegmentedRadio.module.css';
+import { Pressable } from '../atoms/Pressable';
 
 export type SegmentTone = 'brand' | 'warning' | 'success';
 
@@ -30,9 +31,9 @@ export function SegmentedRadio<T extends string>({
       {options.map((o) => {
         const on = value === o.value;
         return (
-          <button
+          <Pressable
+            feedback="chip"
             key={o.value}
-            type="button"
             role="radio"
             aria-checked={on}
             className={`${styles.option} ${toneClass[o.tone ?? 'brand']} ${on ? styles.on : ''}`}
@@ -40,7 +41,7 @@ export function SegmentedRadio<T extends string>({
           >
             <span className={styles.mark} />
             {o.label}
-          </button>
+          </Pressable>
         );
       })}
     </div>

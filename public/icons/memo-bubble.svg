@@ -1,9 +1,9 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="37" height="24" viewBox="0 0 37 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group 32878">
+<g id="Group 32879">
 <rect id="Rectangle 106" y="5" width="37" height="19" rx="5" fill="#111212"/>
-<circle id="Ellipse 8505" cx="19" cy="15" r="2" fill="#F4F7F9"/>
-<circle id="Ellipse 8506" cx="11" cy="15" r="2" fill="#F4F7F9"/>
-<circle id="Ellipse 8507" cx="27" cy="15" r="2" fill="#F4F7F9"/>
+<circle id="Ellipse 8505" cx="19" cy="15" r="2" fill="#747683"/>
+<circle id="Ellipse 8506" cx="11" cy="15" r="2" fill="#747683"/>
+<circle id="Ellipse 8507" cx="27" cy="15" r="2" fill="#747683"/>
 <path id="Polygon 6" d="M19 0L24.1962 9H13.8038L19 0Z" fill="#111212"/>
 </g>
 </svg>

@@ -1,13 +1,17 @@
+/* 탭바 위 14px 에 뜬다 (Figma `2231:3743`). 탭바·홈바 높이가 바뀌어도 따라가도록 토큰으로 잰다 */
 .wrap {
   position: absolute;
   right: 16px;
-  bottom: 122px;
+  bottom: calc(var(--homebar-height) + var(--tabbar-height) + 14px);
   z-index: 20;
+  /* 닫혀 있어도 숨은 메뉴 줄 높이만큼 상자가 남아 그 아래 세입자 줄을 누를 수 없었다(UT 2026-10-10).
+     상자 자체는 터치를 통과시키고, 버튼·펼친 메뉴·바깥 닫기 막만 터치를 받는다 */
+  pointer-events: none;
 }
 
 /* 하단 탭바 없이 홈 인디케이터 바만 있는 화면(입주 상태 기록)에서는 그만큼 더 내린다 */
 .wrapLow {
-  bottom: 46px;
+  bottom: calc(var(--homebar-height) + 12px);
 }
 
 .scrim {
@@ -17,6 +21,7 @@
   padding: 0;
   background: transparent;
   cursor: default;
+  pointer-events: auto;
 }
 
 .stack {
@@ -40,6 +45,7 @@
   background: var(--brand-primary);
   box-shadow: var(--shadow-float);
   cursor: pointer;
+  pointer-events: auto;
 }
 
 /* Figma `Property=Open` 맨 아래 X 버튼 — 46×46 흰 원 */
@@ -65,6 +71,8 @@
   width: 16px;
   height: 16px;
   flex: 0 0 auto;
+  /* 선을 따로 돌리면 서로 반대로 도는 것처럼 보여서, + 통째로 한 덩어리로 돌린다 */
+  transition: transform var(--motion-slow) var(--motion-ease-move);
 }
 
 .plus::before,
@@ -78,7 +86,6 @@
   background: var(--bg-inverse);
   border-radius: 2px;
   transform: translate(-50%, -50%);
-  transition: transform 200ms ease;
 }
 
 .plus::after {
@@ -86,17 +93,13 @@
 }
 
 /* 열렸을 때는 흰 원 위에 브랜드색 X 로 보인다 */
+.plusOpen {
+  transform: rotate(45deg);
+}
+
 .plusOpen::before,
 .plusOpen::after {
   background: var(--brand-primary);
-}
-
-.plusOpen::before {
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.plusOpen::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 /* Figma `Property=Open` 의 각 줄 — 흰 필, radius58(=완전 둥근꼴), padding 12/16/10/10 */
@@ -117,9 +120,11 @@
   opacity: 0;
   transform: translateY(8px) scale(0.96);
   pointer-events: none;
+  /* 메뉴가 펼쳐지는 움직임(opacity·transform) + 누름(scale) */
   transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+    opacity var(--motion-base) var(--motion-ease-enter),
+    transform var(--motion-base) var(--motion-ease-enter),
+    scale var(--press-out-duration) var(--press-ease);
 }
 
 .item[data-open] {

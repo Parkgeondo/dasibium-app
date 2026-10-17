@@ -150,7 +150,7 @@
 | `946:209` Input | Size XL54/L48/M44 × State Default/Hover/Focus/Active/Completion/Disabled | `atoms/Field` (결정 3: L48 기준) |
 | `963:3733` Selection Chip | Type Outline/Filled × State | `atoms/Chip` selection |
 | `1034:2397` Tab Button | Style Filled/Outlined | `atoms/Chip` 기본(필터) |
-| `1602:3012` 상태 뱃지 | Type Info/Warning/Error/Success | `atoms/Badge` (결정 5와 일치) |
+| `1602:3012` 상태 뱃지 | Type Info/Warning/Error/Success + `2103:3702` 상태 작성 중 | `atoms/Badge` 4톤 + `neutral`(기록 전) |
 | `1444:3084` Status Badge | State Damage/None | `atoms/Badge` 파손용 |
 | `922:3071` Title Bar | | `molecules/NavBar` |
 | `1027:2436` Bottom CTA | Type Single/Type3/Double | `molecules/BottomBar`·고정 CTA |

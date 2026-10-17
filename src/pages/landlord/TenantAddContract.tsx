@@ -1,11 +1,14 @@
+import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/atoms/Button';
-import { Field, Input, ReadonlyField } from '../../components/atoms/Field';
+import { Chip } from '../../components/atoms/Chip';
+import { Field, Input } from '../../components/atoms/Field';
 import { CtaBar } from '../../components/molecules/BottomBar';
 import { NavBar } from '../../components/molecules/NavBar';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
-import { FieldPair, WizardBar, WizardBlock } from '../../components/templates/WizardLayout';
+import { ChipRow, FieldPair, WizardBar, WizardBlock } from '../../components/templates/WizardLayout';
 import { useTenantDraft } from '../../features/tenant-add/useTenantDraft';
+import { useAppStore } from '../../store/appStore';
 
 const digitsOnly = (v: string) => v.replace(/[^0-9]/g, '');
 
@@ -15,6 +18,13 @@ export default function TenantAddContract() {
   const navigate = useNavigate();
   const draft = useTenantDraft((s) => s.draft);
   const update = useTenantDraft((s) => s.update);
+  const buildings = useAppStore((s) => s.buildings);
+  const current = buildings.find((b) => b.id === buildingId);
+
+  /* 주소로 바로 들어오거나 다른 건물에서 시작했을 때도 건물 이름을 URL 에 맞춘다 */
+  useEffect(() => {
+    if (current && draft.building !== current.name) update({ building: current.name });
+  }, [current, draft.building, update]);
 
   return (
     <ScreenLayout
@@ -41,8 +51,27 @@ export default function TenantAddContract() {
           </>
         }
       >
+        {/* 다른 건물로 잘못 들어왔을 때 여기서 바로 바꾼다 — 고르면 마법사가 그 건물로 옮겨간다 */}
         <Field label="건물">
-          {() => <ReadonlyField>{draft.building}</ReadonlyField>}
+          {() => (
+            <ChipRow>
+              {buildings.map((b) => (
+                <Chip
+                  key={b.id}
+                  kind="select"
+                  selected={b.id === buildingId}
+                  onClick={() => {
+                    update({ building: b.name });
+                    navigate(`/landlord/buildings/${b.id}/tenants/new/contract`, {
+                      replace: true,
+                    });
+                  }}
+                >
+                  {b.name}
+                </Chip>
+              ))}
+            </ChipRow>
+          )}
         </Field>
         <Field label="호실">
           {(id) => (

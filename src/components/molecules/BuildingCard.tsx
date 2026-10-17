@@ -4,6 +4,7 @@ import { Icon } from '../atoms/Icon';
 import type { BuildingStats } from '../../data/derive';
 import type { Building } from '../../types/domain';
 import styles from './BuildingCard.module.css';
+import { Pressable } from '../atoms/Pressable';
 
 /** Figma `915:3019` building-status-card */
 export function BuildingCard({
@@ -25,14 +26,14 @@ export function BuildingCard({
   const pct = (n: number) => (b.units ? (n / b.units) * 100 : 0);
 
   return (
-    <button
-      type="button"
+    <Pressable
+      feedback="card"
       className={`${styles.card} ${selected ? styles.selected : ''}`}
       onClick={onClick}
       aria-pressed={selectMode ? selected : undefined}
     >
       {selectMode && (
-        <span className={styles.check}>
+        <span className={styles.check} data-motion="pop">
           <Icon name="check" size={13} />
         </span>
       )}
@@ -47,7 +48,8 @@ export function BuildingCard({
         </span>
 
         {/* 임대중은 남는 폭을 다 쓰고, 만료 임박·공실은 가구 수 비율만큼 */}
-        <span className={styles.bar}>
+        {/* 처음 그려질 때 왼쪽부터 차오른다 */}
+        <span className={styles.bar} data-motion="grow">
           {stats.rented > 0 && <span className={styles.rented} style={{ flex: 1 }} />}
           {stats.expiring > 0 && (
             <span className={styles.expiring} style={{ width: `${pct(stats.expiring)}%` }} />
@@ -61,22 +63,28 @@ export function BuildingCard({
         <span className={styles.legend}>
           <span className={styles.legendItem}>
             <AssetIcon name="dot-rented" size={8} />
-            임대중<em>{stats.rented}</em>
+            <span className={styles.legendText}>
+              임대중<em>{stats.rented}</em>
+            </span>
           </span>
           <span className={styles.legendItem}>
             <AssetIcon name="dot-expiring" size={8} />
-            만료 임박<em>{stats.expiring}</em>
+            <span className={styles.legendText}>
+              만료 임박<em>{stats.expiring}</em>
+            </span>
           </span>
           <span className={styles.legendItem}>
             <AssetIcon name="dot-vacant" size={8} />
-            공실<em>{stats.vacant}</em>
+            <span className={styles.legendText}>
+              공실<em>{stats.vacant}</em>
+            </span>
           </span>
         </span>
       </span>
 
       {/* 고르는 중에는 "들어가기" 화살표를 감춘다 */}
       {!selectMode && <AssetIcon name="more-dots" size={31} />}
-    </button>
+    </Pressable>
   );
 }
 
@@ -89,13 +97,13 @@ export function AddBuildingCard({
   onClick?: () => void;
 }) {
   return (
-    <button type="button" className={styles.addCard} onClick={onClick}>
+    <Pressable feedback="card" className={styles.addCard} onClick={onClick}>
       <span className={styles.addIcon}>
         <AssetIcon name="add-house" width={22} height={22.158} className={styles.house} />
         <AssetIcon name="add-plus" size={7} className={styles.plus} />
       </span>
       {label}
-    </button>
+    </Pressable>
   );
 }
 
@@ -110,18 +118,9 @@ export function DashedAddCard({
   onClick?: () => void;
 }) {
   return (
-    <button type="button" className={styles.addCard} onClick={onClick}>
+    <Pressable feedback="card" className={styles.addCard} onClick={onClick}>
       <AssetIcon name={icon} width={25} height={21} />
       {label}
-    </button>
-  );
-}
-
-export function SearchBox({ placeholder, onClick }: { placeholder: string; onClick?: () => void }) {
-  return (
-    <button type="button" className={styles.search} onClick={onClick}>
-      <AssetIcon name="search" size={24} />
-      {placeholder}
-    </button>
+    </Pressable>
   );
 }

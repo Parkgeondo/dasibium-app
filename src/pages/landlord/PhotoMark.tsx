@@ -1,15 +1,19 @@
 import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/atoms/Button';
 import { StatusBar } from '../../components/atoms/Primitives';
 import { NavBar } from '../../components/molecules/NavBar';
 import { SpotMarker } from '../../components/molecules/SpotMarker';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
-import { imageOf } from '../../data/assets';
-import { exitShotKey, objectionShotKey } from '../../data/photoKeys';
+import { FALLBACK_PHOTO, imageOf } from '../../data/assets';
+import { cameraShots, exitCameraShots } from '../../data/mock';
+import { exitShotKey, flowOf, objectionShotKey } from '../../data/photoKeys';
 import { useAppStore } from '../../store/appStore';
+import { usePhotoSrc } from '../../hooks/usePhotos';
+import { useToast } from '../../hooks/useToast';
 import styles from './PhotoMark.module.css';
+import { Pressable } from '../../components/atoms/Pressable';
 
 const MAX = 50;
 /** 찍은 지점을 화면 가운데로 옮기며 이 배율만큼 확대한다 */
@@ -26,24 +30,50 @@ export default function PhotoMark() {
   const { itemId = 'wall' } = useParams();
   const navigate = useNavigate();
   const [search] = useSearchParams();
-  /* 퇴거 파손 판정·임차인 이의에서 들어오면 항목에 붙이지 않고 그 시트로 돌아간다 */
-  const next = search.get('next');
+  const { pathname } = useLocation();
+  /* 퇴거 파손 판정·임차인 이의에서 들어오면 항목에 붙이지 않고 그 시트로 돌아간다.
+     ?next 가 없으면(UT 결과의 화면 재생처럼 주소만으로 다시 연 경우) 경로로 짐작한다 */
+  const next = search.get('next') ?? flowOf(pathname);
   const forExit = next === 'exit';
   const forObjection = next === 'objection';
+  const forRequest = next === 'request';
+  /* 임차인이 사진 자세히 보기에서 곧장 이의를 걸러 온 경우 — 카메라를 거치지 않았다 */
+  const fromPhoto = search.get('from') === 'photo';
+  /* 판정·이의 시트의 사진 '자세히 보기'에서 왔다 — 이미 표시해 둔 사진을 다시 고친다(추가·메모·삭제).
+     '완료'는 그 사진의 표시를 덮어쓰고 시트로 돌아간다 */
+  const editKey = search.get('edit');
+  const photoSrc = usePhotoSrc();
+  const photoMarks = useAppStore((s) => s.photoMarks);
+  const updateDraft = useAppStore((s) => s.updateDraft);
   const draft = useAppStore((s) => s.draft);
   const setPhotoMarks = useAppStore((s) => s.setPhotoMarks);
   const startDraft = useAppStore((s) => s.startDraft);
   const addDraftMark = useAppStore((s) => s.addDraftMark);
   const setMarkMemo = useAppStore((s) => s.setMarkMemo);
   const removeDraftMark = useAppStore((s) => s.removeDraftMark);
+  const warn = useToast((s) => s.error);
+  /* 표시 없이 '완료'를 눌렀다 — 안내 문구를 흔들어 눈길을 끈다(누를 때마다 다시) */
+  const [nudge, setNudge] = useState(0);
+
+  /* 고치러 왔으면 그 사진과 이미 찍어 둔 표시를 그대로 펼쳐 놓고 시작한다 */
+  const editSrc = editKey ? photoSrc(editKey) : null;
+  useEffect(() => {
+    if (!editKey || !editSrc) return;
+    startDraft(editSrc);
+    updateDraft({ marks: photoMarks[editKey] ?? [] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editKey]);
 
   /* 카메라를 건너뛰고 바로 들어온 경우에도 화면이 비지 않게 한다 */
   useEffect(() => {
-    if (!draft) startDraft(imageOf.wall);
-  }, [draft, startDraft]);
+    /* 찍은 사진 없이 바로 들어왔으면 그 항목의 촬영 화면에 뜨는 사진으로 — 엉뚱한 방 사진이 뜨지 않게 */
+    if (!draft && !editKey) startDraft(shotFor(itemId, next) ?? FALLBACK_PHOTO);
+  }, [draft, editKey, startDraft]);
 
-  const marks = draft?.marks ?? [];
-  const src = draft?.src ?? imageOf.wall;
+  /* 고치는 사진이 draft 에 올라오기 전(첫 렌더)엔 이전 촬영의 표시가 비치지 않게 */
+  const draftReady = !editSrc || draft?.src === editSrc;
+  const marks = draftReady ? (draft?.marks ?? []) : [];
+  const src = editSrc ?? draft?.src ?? FALLBACK_PHOTO;
 
   const [activeNo, setActiveNo] = useState<number | null>(null);
   const [memo, setMemo] = useState('');
@@ -89,39 +119,71 @@ export default function PhotoMark() {
         <img src={src} alt="" />
       </div>
 
-      <StatusBar dark />
-      <NavBar
-        title="강조할 부분 체크하기"
-        onPhoto
-        onBack={() => {
-          if (forExit) navigate(`/landlord/exit/${itemId}/camera?next=exit`, { replace: true });
-          else if (forObjection)
-            navigate(`/tenant/items/${itemId}/camera?next=objection`, { replace: true });
-          else navigate(`/landlord/records/${itemId}/camera`, { replace: true });
-        }}
-        action="완료"
-        onAction={() => {
-          if (activeNo != null) setMarkMemo(activeNo, memo);
-          if (forObjection) {
-            setPhotoMarks(
-              objectionShotKey(itemId),
-              activeNo != null ? marks.map((m) => (m.no === activeNo ? { ...m, memo } : m)) : marks,
-            );
-            navigate(`/tenant/items/${itemId}?shot=1`, { replace: true });
-            return;
-          }
-          if (forExit) {
-            /* setMarkMemo 는 다음 렌더에 반영되므로 마지막 메모는 직접 얹어 넘긴다 */
-            setPhotoMarks(
-              exitShotKey(itemId),
-              activeNo != null ? marks.map((m) => (m.no === activeNo ? { ...m, memo } : m)) : marks,
-            );
-            navigate(`/landlord/exit/${itemId}?shot=1`, { replace: true });
-            return;
-          }
-          navigate(`/landlord/records/${itemId}/category`, { replace: true });
-        }}
-      />
+      {/* 사진 자세히보기와 같은 어두운 띠 — 밝은 사진 위에서도 화살표·제목이 읽힌다 */}
+      <div className={styles.headerWrap}>
+        <StatusBar dark />
+        <NavBar
+          title="강조할 부분 체크하기"
+          onPhoto
+          onBack={() => {
+            /* 고치러 왔으면 바꾼 표시를 버리고 시트로 돌아간다 */
+            if (editKey) navigate(-1);
+            else if (forExit) navigate(`/landlord/exit/${itemId}/camera?next=exit`, { replace: true });
+            else if (forRequest)
+              navigate('/tenant/items/new/camera?next=request', { replace: true });
+            else if (forObjection && fromPhoto) navigate(-1);
+            else if (forObjection)
+              navigate(`/tenant/items/${itemId}/camera?next=objection`, { replace: true });
+            else navigate(`/landlord/records/${itemId}/camera`, { replace: true });
+          }}
+          action="완료"
+          onAction={() => {
+            /* 이의·파손은 사진에 표시한 곳(메모)이 사유가 된다 — 하나도 없으면 넘어가지 않고 여기서 알려 준다 */
+            if ((forObjection || forExit) && marks.length === 0) {
+              warn('사진에서 문제가 있는 곳을 눌러 표시해 주세요');
+              setNudge((n) => n + 1);
+              return;
+            }
+            if (activeNo != null) setMarkMemo(activeNo, memo);
+            if (editKey) {
+              setPhotoMarks(
+                editKey,
+                activeNo != null ? marks.map((m) => (m.no === activeNo ? { ...m, memo } : m)) : marks,
+              );
+              navigate(-1);
+              return;
+            }
+            if (forRequest) {
+              setPhotoMarks(
+                search.get('key') ?? '',
+                activeNo != null ? marks.map((m) => (m.no === activeNo ? { ...m, memo } : m)) : marks,
+              );
+              navigate('/tenant/items/new?shot=1', { replace: true });
+              return;
+            }
+            if (forObjection) {
+              setPhotoMarks(
+                objectionShotKey(itemId),
+                activeNo != null ? marks.map((m) => (m.no === activeNo ? { ...m, memo } : m)) : marks,
+              );
+              /* 사진 자세히 보기에서 왔으면 그 사진의 자리를 위치로 미리 넘긴다 */
+              const spot = search.get('spot');
+              navigate(`/tenant/items/${itemId}?shot=1${spot ? `&spot=${spot}` : ''}`, { replace: true });
+              return;
+            }
+            if (forExit) {
+              /* setMarkMemo 는 다음 렌더에 반영되므로 마지막 메모는 직접 얹어 넘긴다 */
+              setPhotoMarks(
+                exitShotKey(itemId),
+                activeNo != null ? marks.map((m) => (m.no === activeNo ? { ...m, memo } : m)) : marks,
+              );
+              navigate(`/landlord/exit/${itemId}?shot=1`, { replace: true });
+              return;
+            }
+            navigate(`/landlord/records/${itemId}/category`, { replace: true });
+          }}
+        />
+      </div>
 
       <div className={`${styles.photo} ${activeMark ? styles.expanded : ''}`} onClick={onTap}>
         <div
@@ -153,13 +215,13 @@ export default function PhotoMark() {
       </div>
 
       {activeMark && (
-        <div className={styles.composer} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.composer} data-motion="pop" onClick={(e) => e.stopPropagation()}>
           <span className={styles.composerTail} />
           <div className={styles.composerBox}>
             <div className={styles.composerHead}>
-              <button type="button" className={styles.composerDelete} onClick={onDelete}>
+              <Pressable feedback="dim" className={styles.composerDelete} onClick={onDelete}>
                 삭제
-              </button>
+              </Pressable>
             </div>
             <textarea
               ref={textareaRef}
@@ -171,7 +233,7 @@ export default function PhotoMark() {
             <div className={styles.composerCounter}>
               {memo.length}/{MAX}
             </div>
-            <Button size="lg" fullWidth className={styles.composerAction} onClick={closeComposer}>
+            <Button fullWidth className={styles.composerAction} onClick={closeComposer}>
               완료
             </Button>
           </div>
@@ -179,7 +241,7 @@ export default function PhotoMark() {
       )}
 
       {!activeMark && (
-        <p className={styles.hint}>
+        <p key={nudge} className={`${styles.hint} ${nudge ? styles.hintNudge : ''}`}>
           {marks.length ? '더 표시할 곳이 있으면 눌러주세요' : '기록해 둘 곳을 손가락으로 눌러주세요'}
         </p>
       )}
@@ -189,4 +251,11 @@ export default function PhotoMark() {
       </div>
     </ScreenLayout>
   );
+}
+
+/** 그 항목의 촬영 화면에 뜨는 사진 — 퇴거면 상한 뒤 사진, 아니면 평소 사진 */
+function shotFor(itemId: string, next: string | null): string | undefined {
+  const key = (next === 'exit' ? exitCameraShots[itemId] : undefined) ?? cameraShots[itemId];
+  /* 정해 둔 사진이 없는 항목(창문·창틀 등)은 카메라 기본 화면과 같은 사진 */
+  return key ? imageOf[key] : imageOf.cameraMock;
 }

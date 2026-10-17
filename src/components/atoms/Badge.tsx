@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import styles from './Badge.module.css';
 
-/** Figma `상태 뱃지`(1602:3012) Type=Info / Warning / Error / Success — 이 넷뿐이다 (결정 5) */
-export type BadgeTone = 'info' | 'warn' | 'success' | 'error';
+/** Figma `상태 뱃지`(1602:3012) Type=Info / Warning / Error / Success + 중립(`2103:3702` 상태 작성 중) */
+export type BadgeTone = 'info' | 'warn' | 'success' | 'error' | 'neutral';
 
 interface BadgeProps {
   tone?: BadgeTone;

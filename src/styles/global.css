@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './motion.css';
 
 /* Pretendard — 한글 자간/획이 Figma 원본과 맞는 유일한 웹폰트 */
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css');
@@ -95,7 +96,10 @@ canvas {
   max-width: 520px;
   margin: 0 auto;
   background: var(--bg-inverse);
+  /* hidden 은 코드로는 스크롤된다 — 화면이 오른쪽에서 24px 밀려 들어오는 동안 대화방의 scrollIntoView 가
+     이 틀을 가로로 8px 끌어당겼다가 되감아서 전환이 튕겨 보였다. clip 은 어떤 방법으로도 스크롤되지 않는다 */
   overflow: hidden;
+  overflow: clip;
   display: flex;
   flex-direction: column;
 }
@@ -117,30 +121,4 @@ canvas {
   }
 }
 
-/* 화면 전환 */
-@keyframes screen-push-in {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes screen-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes sheet-slide-up {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
+/* 화면 전환·시트 키프레임과 모션 토큰은 motion.css */

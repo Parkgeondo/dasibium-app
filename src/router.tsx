@@ -10,10 +10,13 @@ import TenantAddName from './pages/landlord/TenantAddName';
 import TenantAddContract from './pages/landlord/TenantAddContract';
 import RoomChoice from './pages/landlord/RoomChoice';
 import RoomDrawPage from './pages/landlord/RoomDrawPage';
+import RoomAssemble from './pages/landlord/RoomAssemble';
+import RoomAssembleEdit from './pages/landlord/RoomAssembleEdit';
 import TenantDetail from './pages/landlord/TenantDetail';
 import SendLink from './pages/landlord/SendLink';
 import RecordList from './pages/landlord/RecordList';
 import RecordItemDetail from './pages/landlord/RecordItemDetail';
+import { RecordEditGuard } from './pages/landlord/RecordEditGuard';
 import CategoryPick from './pages/landlord/CategoryPick';
 import CameraPage from './pages/landlord/CameraPage';
 import PhotoMark from './pages/landlord/PhotoMark';
@@ -28,6 +31,7 @@ import ChatList from './pages/landlord/ChatList';
 import DisputeDetail from './pages/landlord/DisputeDetail';
 import LandlordChat from './pages/landlord/Chat';
 import LandlordMore from './pages/landlord/More';
+import MotionGuide from './pages/landlord/MotionGuide';
 
 /* 임차인 */
 import TenantCode from './pages/tenant/Code';
@@ -58,18 +62,22 @@ export const router = createBrowserRouter([
       { path: 'buildings/:buildingId/tenants/new/contract', element: <TenantAddContract /> },
       { path: 'buildings/:buildingId/tenants/new/room', element: <RoomChoice /> },
       { path: 'buildings/:buildingId/tenants/new/room/draw', element: <RoomDrawPage /> },
+      { path: 'buildings/:buildingId/tenants/new/room/assemble', element: <RoomAssemble /> },
+      { path: 'buildings/:buildingId/tenants/new/room/assemble/edit', element: <RoomAssembleEdit /> },
+      { path: 'buildings/:buildingId/tenants/new/room/saved/edit', element: <RoomAssembleEdit /> },
+      { path: 'buildings/:buildingId/tenants/new/room/photo/edit', element: <RoomAssembleEdit /> },
 
       { path: 'tenants/:tenantId', element: <TenantDetail /> },
       { path: 'tenants/:tenantId/send-link', element: <SendLink /> },
 
       { path: 'records', element: <RecordList /> },
-      { path: 'records/new', element: <CategoryPick /> },
+      { path: 'records/new', element: <RecordEditGuard><CategoryPick /></RecordEditGuard> },
       { path: 'records/:itemId', element: <RecordItemDetail /> },
-      { path: 'records/:itemId/camera', element: <CameraPage /> },
-      { path: 'records/:itemId/mark', element: <PhotoMark /> },
-      { path: 'records/:itemId/memo', element: <PhotoMemo /> },
-      { path: 'records/:itemId/category', element: <CategoryPick /> },
-      { path: 'records/:itemId/position', element: <PositionPick /> },
+      { path: 'records/:itemId/camera', element: <RecordEditGuard><CameraPage /></RecordEditGuard> },
+      { path: 'records/:itemId/mark', element: <RecordEditGuard><PhotoMark /></RecordEditGuard> },
+      { path: 'records/:itemId/memo', element: <RecordEditGuard><PhotoMemo /></RecordEditGuard> },
+      { path: 'records/:itemId/category', element: <RecordEditGuard><CategoryPick /></RecordEditGuard> },
+      { path: 'records/:itemId/position', element: <RecordEditGuard><PositionPick /></RecordEditGuard> },
 
       { path: 'photos', element: <PhotoLibrary /> },
       { path: 'photos/:photoKey', element: <PhotoDetail /> },
@@ -85,6 +93,7 @@ export const router = createBrowserRouter([
       { path: 'chats/:chatId/thread', element: <LandlordChat /> },
 
       { path: 'more', element: <LandlordMore /> },
+      { path: 'dev/motion', element: <MotionGuide /> },
     ],
   },
 
@@ -103,8 +112,10 @@ export const router = createBrowserRouter([
       { path: 'photos', element: <TenantPhotoLibrary /> },
       { path: 'photos/:photoKey', element: <TenantPhotoDetail /> },
       { path: 'objection', element: <TenantObjection /> },
-      { path: 'chat', element: <TenantChat /> },
+      { path: 'chat', element: <DisputeDetail role="tenant" /> },
+      { path: 'chat/thread', element: <TenantChat /> },
       { path: 'sign', element: <TenantSign /> },
+      { path: 'settle', element: <Settle role="tenant" /> },
       { path: 'more', element: <TenantMore /> },
     ],
   },

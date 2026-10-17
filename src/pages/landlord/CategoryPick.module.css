@@ -18,3 +18,16 @@
 }
 
 /* 위치 지정 시트 안의 도면은 `RoomMap height="fill"` 이 그린다 */
+
+/* 위치 지정 2단계 — 단계 제목 + 도면을 누르라는 안내 */
+.pickStep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--margin-4);
+}
+
+.pickHint {
+  margin: 0;
+  font-size: var(--font-size-14);
+  color: var(--text-secondary);
+}

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
 import styles from './Primitives.module.css';
+import { Pressable } from './Pressable';
 
 /** 얇은 구분선. 섹션 사이의 8px 회색 바는 thick 을 쓴다. */
 export function Divider({ thick = false }: { thick?: boolean }) {
@@ -92,8 +93,8 @@ export function PinMarker({
       </span>
     );
   return (
-    <button
-      type="button"
+    <Pressable
+      feedback="icon"
       className={cls}
       style={style}
       onClick={onClick}
@@ -101,7 +102,7 @@ export function PinMarker({
       aria-pressed={selected}
     >
       {no}
-    </button>
+    </Pressable>
   );
 }
 
@@ -130,13 +131,29 @@ export function StatusBar({ dark = false, solid = false }: { dark?: boolean; sol
   );
 }
 
-export function Toast({ children }: { children: ReactNode }) {
+export function Toast({ children, tone = 'success' }: { children: ReactNode; tone?: 'success' | 'error' }) {
   return (
-    <div className={styles.toast} role="status" aria-live="polite">
-      <span className={styles.toastCheck} aria-hidden="true">
-        <Icon name="check" size={12} />
-      </span>
-      {children}
+    <div
+      className={styles.toast}
+      role={tone === 'error' ? 'alert' : 'status'}
+      aria-live={tone === 'error' ? 'assertive' : 'polite'}
+      data-motion="toast"
+    >
+      {tone === 'error' ? (
+        /* 경고 — 빨간 원 안 느낌표 */
+        <span className={`${styles.toastCheck} ${styles.toastError}`} aria-hidden="true">
+          {/* 글자 '!' 는 글꼴 기준선 때문에 원 안에서 위아래로 치우친다 — 막대+점을 직접 그려 정중앙에 */}
+          <svg width="12" height="12" viewBox="0 0 12 12">
+            <rect x="5" y="1.6" width="2" height="5.4" rx="1" fill="currentColor" />
+            <circle cx="6" cy="9.3" r="1.1" fill="currentColor" />
+          </svg>
+        </span>
+      ) : (
+        <span className={styles.toastCheck} aria-hidden="true">
+          <Icon name="check" size={12} />
+        </span>
+      )}
+      <span className={styles.toastText}>{children}</span>
     </div>
   );
 }
@@ -146,23 +163,36 @@ export function Checkbox({
   checked,
   onChange,
   children,
+  invalid = false,
+  describedBy,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   children: ReactNode;
+  /** 필수인데 안 체크한 채로 다음을 눌렀을 때 — 상자 테두리가 오류색이 된다 */
+  invalid?: boolean;
+  /** 오류 문구 id (aria-describedby) */
+  describedBy?: string;
 }) {
   return (
-    <button
-      type="button"
+    <Pressable
+      feedback="dim"
       role="checkbox"
       aria-checked={checked}
+      aria-invalid={invalid || undefined}
+      aria-describedby={invalid ? describedBy : undefined}
       className={styles.checkRow}
       onClick={() => onChange(!checked)}
     >
-      <span className={`${styles.checkBox} ${checked ? styles.checkBoxOn : ''}`} aria-hidden="true">
+      <span
+        className={[styles.checkBox, checked && styles.checkBoxOn, invalid && !checked && styles.checkBoxInvalid]
+          .filter(Boolean)
+          .join(' ')}
+        aria-hidden="true"
+      >
         <Icon name="check" size={14} />
       </span>
       <span>{children}</span>
-    </button>
+    </Pressable>
   );
 }

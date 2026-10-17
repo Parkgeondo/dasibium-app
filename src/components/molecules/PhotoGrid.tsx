@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from '../atoms/Icon';
 import styles from './PhotoGrid.module.css';
+import { Pressable } from '../atoms/Pressable';
 
 export interface PhotoCellData {
   key: string;
@@ -33,9 +34,9 @@ export function PhotoGrid({
       {photos.map((p) => {
         const selected = selectedKeys.includes(p.key);
         return (
-          <button
+          <Pressable
+            feedback="card"
             key={p.key}
-            type="button"
             className={`${styles.cell} ${selected ? styles.selected : ''}`}
             onClick={() => (selectable ? onSelect?.(p.key) : onOpen?.(p.key))}
           >
@@ -46,14 +47,14 @@ export function PhotoGrid({
                 <Icon name="check" size={13} />
               </span>
             )}
-          </button>
+          </Pressable>
         );
       })}
       {onAdd && (
-        <button type="button" className={styles.add} onClick={onAdd}>
+        <Pressable feedback="card" className={styles.add} onClick={onAdd}>
           <Icon name="camera" size={20} />
           촬영
-        </button>
+        </Pressable>
       )}
     </div>
   );

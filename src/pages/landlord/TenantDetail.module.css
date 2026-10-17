@@ -1,4 +1,4 @@
-/* Figma `900:3115` 02 세입자 상세 - 입주 사진 후 */
+/* Figma `900:3115` 02 세입자 상세 — UT 뒤 단계 카드로 바꿈 (시안 `2587:4921`) */
 
 .screen {
   display: flex;
@@ -34,36 +34,8 @@
   width: 100%;
 }
 
-/* 임차인 확인 상태 헤더 */
-.statusHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-}
-
-.statusText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  white-space: nowrap;
-}
-
-.statusText b {
-  font-size: var(--font-size-16);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-title);
-  color: var(--text-primary);
-}
-
-.statusText span {
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-body);
-  color: var(--text-tertiary);
-}
-
-.summaryBlock {
-  padding-bottom: 10px;
+/* 입주 · 퇴거 기록 단계 — 트랙 ↔ 카드 16, 화면 아래 여백 32 (하단 고정 버튼이 없어졌으므로) */
+.stageBlock {
+  gap: var(--margin-16);
+  padding-bottom: var(--margin-32);
 }

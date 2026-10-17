@@ -13,15 +13,80 @@
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
   margin-bottom: -3px;
+  /* 큰 금액 글자의 왼쪽 여백만큼 살짝 안쪽으로 */
+  padding-left: 4px;
 }
 
 .hero b {
   font-size: 32px;
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-title);
-  letter-spacing: -0.32px;
+  /* 큰 금액은 자간을 좁혀 한 덩어리로 읽히게 (-1px). 한 줄짜리 숫자라 고정폭 숫자는 쓰지 않는다 —
+     tabular-nums 는 1 · 쉼표 둘레를 벌려 금액이 성겨 보였다 */
+  letter-spacing: -0.03em;
   color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
+}
+
+/* 로고 줄 — 상태바 아래 10, 좌 24 (Figma `1879:3441`) */
+.logoBar {
+  display: flex;
+  align-items: center;
+  padding: 10px 24px 0;
+}
+
+.logoBarFlush {
+  padding-left: 20px;
+}
+
+.logoBar img {
+  display: block;
+}
+
+/* 홈 맨 위 인사 — 제목 24 Bold, 아래 한 줄 16 Medium. 할 일 수만 브랜드 글자색 */
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 20px 24px;
+}
+
+.greeting h1 {
+  margin: 0;
+  font-size: var(--font-size-24);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+/* 임대인 홈 인사 — Figma `2473:4432`: 20px 두 줄 SemiBold, 첫 줄(strong)만 ExtraBold, 둘 다 Primary.
+   아래 덩어리와 10 (Figma 묶음 간격). 임대인 홈은 타일 행 위 10 을 따로 더한다 */
+.greetingCompact {
+  padding-bottom: 10px;
+}
+
+.greetingCompact h1 {
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+}
+
+.greetingCompact h1 strong {
+  font-weight: var(--font-weight-extrabold);
+  color: var(--text-primary);
+}
+
+.greeting p {
+  margin: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
+}
+
+.greeting strong {
+  font-weight: var(--font-weight-bold);
+  color: var(--text-brand);
 }
 
 /* 소제목으로 묶는 그룹 */
@@ -50,8 +115,9 @@
 .expiry {
   display: flex;
   flex-direction: column;
+  gap: 4px;
   width: 100%;
-  padding: 20px 20px 16px;
+  padding: 16px 20px;
   border-radius: var(--card-radius);
   background: var(--icon-primary);
   text-align: left;
@@ -64,12 +130,90 @@
   width: 100%;
 }
 
+/* 페이지 점 — 6px 셋, 간격 3 (Figma `Frame 2147235036` 24×6). 지금 장만 흰색 */
+.dots {
+  display: inline-flex;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-9999);
+  background: #111212;
+  transition: background-color var(--state-duration) ease;
+}
+
+.dots .dotOn {
+  background: var(--system-white);
+}
+
+/* 계약 만료 카드 넘기기 — 판은 그대로, 안의 글만 옆으로 (사이 20 = 판 좌우 여백) */
+.expiryCarousel {
+  --carousel-gap: 20px;
+  position: relative;
+  /* 세로 스크롤은 브라우저에 맡기고 가로 밀기만 받는다 */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* 점은 라벨 줄 가운데 높이에 고정 (위 여백 16 + (라벨 줄 17.4 - 점 6) / 2) */
+.dotsFixed {
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  z-index: 1;
+}
+
+/* 글이 판 모서리까지 밀려 나가지 않게 판 안쪽에서만 보인다 */
+.viewport {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  gap: var(--carousel-gap);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.track.dragging {
+  transition: none;
+}
+
+.slide {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+/* 라벨이 오른쪽 위 점 밑으로 들어가지 않게 */
+.slide .label {
+  padding-right: 40px;
+}
+
+/* 이름과 만료일은 붙어서 한 묶음 (Figma `2241:4295`) */
+.expiryBody {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
 .expiry .label,
 .expiry .date {
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
+}
+
+/* 위 라벨만 한 톤 밝게 — 어두운 카드 위에서 읽히게 (Figma Text Color/Disable) */
+.expiry .label {
+  color: var(--text-disable);
 }
 
 .expiry .name {
@@ -171,7 +315,6 @@
 .collectionRows {
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
 
 .collectionLine {
@@ -182,7 +325,7 @@
 
 .collectionLine span {
   flex: 1;
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
@@ -191,7 +334,7 @@
 .collectionLine b {
   flex: 1;
   text-align: right;
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-body);
   color: var(--text-primary);
@@ -203,7 +346,14 @@
   color: var(--semantic-error);
 }
 
-/* 통계 타일 2×2 — 각각 흰 카드, 간격 10 */
+/* 통계 — 큰 타일 2칸(주인공 숫자) + 아래 보조 숫자 한 카드 */
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -211,6 +361,7 @@
   width: 100%;
 }
 
+/* Figma 1879:3501 — padding 12, 라벨→숫자 2. 16/6으로 만들었다가 이 구역만 퍼져 보여 원본대로 조임 */
 .tile {
   display: flex;
   flex-direction: column;
@@ -233,11 +384,49 @@
   white-space: nowrap;
 }
 
+/* 16 SemiBold — 18 은 "20 가구 / 22가구" 처럼 길어지면 라벨(14)보다 너무 커 보여 한 단계 내림 (2026-10-09) */
 .tile b {
+  /* 라벨 아이콘만큼은 아니고 살짝 안쪽으로 */
+  padding-left: 4px;
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
   color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* "/ 22가구" — 전체 수는 Disable 색으로 한 단계 낮춘다 (Figma `2473:4493`) */
+.tileTotal {
+  color: var(--text-disable);
+}
+
+/* 보조 숫자 — 한 카드 안에 줄로, 구분선 하나 */
+.minorCard {
+  display: flex;
+  flex-direction: column;
+  /* 좌우 12 — 위 큰 타일의 아이콘과 세로 라인을 맞춘다 */
+  padding: 4px 12px;
+  border-radius: var(--card-radius);
+  background: var(--bg-inverse);
+}
+
+.minorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.minorRow + .minorRow {
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.minorRow b {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -247,7 +436,7 @@
   flex-direction: column;
   gap: 8px;
   width: 100%;
-  padding: 20px;
+  padding: 16px 20px;
   border-radius: var(--card-radius);
   background: var(--bg-inverse);
 }
@@ -301,4 +490,17 @@
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
+}
+
+/* 알림 아이콘 — 새 소식 점을 말풍선 오른쪽 위에 얹는다 (A안) */
+.noticeIcon {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.noticeDot {
+  position: absolute;
+  top: 3px;
+  right: 1px;
 }

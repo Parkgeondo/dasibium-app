@@ -6,6 +6,8 @@
   flex-direction: column;
   gap: 10px;
   width: 100%;
+  /* 위 6px 은 머리줄이 44px 이던 시절 그 여백에 얹어 맞춘 값이라,
+     머리줄이 글자 높이로 줄어든 지금은 Figma 원래 값(8)로 돌린다 */
   padding: 16px;
   border: var(--stroke-1) solid var(--card-border);
   border-radius: var(--card-sm-radius);
@@ -21,6 +23,7 @@
 }
 
 .name {
+  position: relative;
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
@@ -123,4 +126,54 @@
 .meta b {
   font-weight: var(--font-weight-semibold);
   color: var(--text-secondary);
+}
+
+/* 새로 추가된 사진 — 오른쪽 위 모서리 작은 점 */
+.thumbNew {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+}
+
+/* 공유 메시지로 들어왔을 때 이번에 바뀐 사진 — 브랜드 2.5 테두리 */
+.changed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 2.5px solid var(--brand-primary);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* 새 사진이 있는 항목 — 이름 글씨 오른쪽 위 점 (위첨자 자리) */
+.nameDot {
+  position: absolute;
+  top: 2px;
+  right: -8px;
+}
+
+/* 이름 + 새 사진 수 배지 */
+.nameRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 새로 들어온 사진 수 — 대화 목록의 안 읽은 수와 같은 빨간 알약 */
+.freshCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-9999);
+  background: var(--semantic-error);
+  color: var(--system-white);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
 }

@@ -15,6 +15,14 @@
   opacity: 0.1;
 }
 
+/* 상태바 + 내비바를 함께 덮는 어두운 띠 — Figma 사진 자세히보기 헤더와 같은 규격 */
+.headerWrap {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  background: var(--opacity-70);
+}
+
 /* 298×646 @ (38,112) — 375×812 기준 비율로 환산.
    강조 표시를 찍고 메모를 적는 동안(`.expanded`)은 Figma `1332:3685` 처럼
    카드 틀을 벗어나 화면 전체를 꽉 채운다. */
@@ -112,8 +120,10 @@
   font-size: var(--font-size-15);
   line-height: 1.45;
   resize: none;
+  /* 어두운 말풍선 위에서는 틴트 포커스 링(밝은 --brand-quaternary)이 흰 네모로 보인다.
+     여기 입력칸은 열리자마자 포커스되므로 링은 늘 떠 있게 되고, 디자인(Figma 1333:4227)에도 없다.
+     투명 outline 만 남겨 브라우저 기본 링은 막고 고대비 모드에서는 살려 둔다. */
   outline: var(--stroke-2) solid transparent;
-  box-shadow: 0 0 0 3px var(--brand-quaternary);
 }
 
 .composerBox textarea::placeholder {
@@ -193,8 +203,10 @@
   color: var(--text-quaternary);
   font-size: var(--font-size-15);
   resize: none;
+  /* 어두운 말풍선 위에서는 틴트 포커스 링(밝은 --brand-quaternary)이 흰 네모로 보인다.
+     여기 입력칸은 열리자마자 포커스되므로 링은 늘 떠 있게 되고, 디자인(Figma 1333:4227)에도 없다.
+     투명 outline 만 남겨 브라우저 기본 링은 막고 고대비 모드에서는 살려 둔다. */
   outline: var(--stroke-2) solid transparent;
-  box-shadow: 0 0 0 3px var(--brand-quaternary);
 }
 
 .memoBox textarea::placeholder {
@@ -205,4 +217,20 @@
   text-align: right;
   font-size: var(--font-size-11);
   color: var(--text-tertiary);
+}
+
+/* 표시 없이 '완료'를 눌렀을 때 — 안내 문구를 밝히고 좌우로 살짝 흔든다 */
+.hintNudge {
+  color: #fff;
+  font-weight: var(--font-weight-semibold);
+  animation: hint-nudge 0.4s ease-in-out 2;
+}
+
+@keyframes hint-nudge {
+  25% {
+    translate: -6px 0;
+  }
+  75% {
+    translate: 6px 0;
+  }
 }

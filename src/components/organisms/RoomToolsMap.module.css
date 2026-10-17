@@ -1,0 +1,23 @@
+/* 지도 카드 + 그 아래 방 · 핀 고르기 */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--margin-16);
+  width: 100%;
+}
+
+/* 핀이 하나도 없을 때 방 줄 자리 — 방 줄(`RoomPinBar` .bar)과 같은 폭 */
+.empty {
+  width: min(100%, 343px);
+  margin: 0 auto;
+  padding: var(--margin-12) 0;
+  font-size: var(--font-size-14);
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* 시트를 꽉 채우는 지도 — 지도가 남는 세로를 갖고 아래 줄은 제 높이만 */
+.fill {
+  flex: 1;
+  min-height: 0;
+}

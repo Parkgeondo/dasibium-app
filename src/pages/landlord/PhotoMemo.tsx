@@ -5,7 +5,7 @@ import { StatusBar } from '../../components/atoms/Primitives';
 import { NavBar } from '../../components/molecules/NavBar';
 import { SpotMarker } from '../../components/molecules/SpotMarker';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
-import { imageOf } from '../../data/assets';
+import { FALLBACK_PHOTO } from '../../data/assets';
 import { useAppStore } from '../../store/appStore';
 import styles from './PhotoMark.module.css';
 
@@ -26,7 +26,7 @@ export default function PhotoMemo() {
 
   useEffect(() => {
     if (!draft) {
-      startDraft(imageOf.wall);
+      startDraft(FALLBACK_PHOTO);
       return;
     }
     if (draft.marks.length === 0) addDraftMark(56, 38);
@@ -37,7 +37,7 @@ export default function PhotoMemo() {
     return () => clearTimeout(t);
   }, []);
 
-  const src = draft?.src ?? imageOf.wall;
+  const src = draft?.src ?? FALLBACK_PHOTO;
 
   return (
     <ScreenLayout background="dark" scroll={false} statusBar={false}>

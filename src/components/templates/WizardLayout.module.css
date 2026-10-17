@@ -10,7 +10,7 @@
   display: block;
   height: 100%;
   background: var(--brand-primary);
-  transition: width 0.24s ease;
+  transition: width var(--progress-duration) var(--progress-ease);
 }
 
 /* Figma `900:1867` — 제목과 필드 사이 35px */
@@ -111,8 +111,11 @@
 }
 
 /* 진행 막대 + 단계 텍스트 */
+/* 스크롤해도 진행바는 NavBar 바로 아래에 붙어 있다 (스크롤 영역의 바로 아래 자식일 때) */
 .barWrap {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
 .stepLabel {

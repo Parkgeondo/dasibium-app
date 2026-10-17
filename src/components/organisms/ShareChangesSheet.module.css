@@ -55,8 +55,10 @@
   color: var(--text-tertiary);
 }
 
+/* 박스 바로 아래 한 줄 — 박스 모서리와 눈으로 맞춘다 */
 .note {
   margin: 0;
+  padding-left: var(--optical-text-inset);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);

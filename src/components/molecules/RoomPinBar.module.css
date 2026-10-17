@@ -1,0 +1,296 @@
+/* 3D 지도 아래 방 · 핀 고르기 — 지도 카드(`RoomMap` .room)와 같은 폭으로 가운데. 여백 없는 화면(퇴거 항목)에서도 지도와 왼쪽 끝이 맞는다.
+   Figma 시안 A(`2610:4960`): 방 글자 탭, 그 아래 고른 방의 사진 한 줄 */
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--margin-14);
+  width: min(100%, 343px);
+  margin: 0 auto;
+}
+
+/* 사진 줄 — 고른 탭 쪽(--dir: 1 오른쪽 · -1 왼쪽 · 0 처음)에서 밀려 들어온다 */
+@keyframes pinGroupIn {
+  from {
+    opacity: 0;
+    translate: calc(var(--dir, 0) * var(--roombar-panel-shift)) 0;
+  }
+}
+
+/* 사진 한 칸씩 — 살짝 아래에서 차례로 */
+@keyframes thumbIn {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.empty {
+  padding: var(--margin-12) 0;
+  font-size: var(--font-size-14);
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* 사진 줄 아래 한 줄 — 왼쪽 설명, 오른쪽 링크 */
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--margin-8);
+}
+
+/* 단계 제목 — 번호 원 + 제목 */
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: var(--margin-8);
+  margin: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.stepNo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-9999);
+  background: var(--brand-primary);
+  color: var(--text-quaternary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
+}
+
+/* 사진 핀 — 번호보다 사진이 어느 자리인지 알아보기 쉽다 */
+/* 한 줄 5칸 — 343 폭에서 칸 63 · 사이 7 */
+.thumb {
+  position: relative;
+  flex: 0 0 63px;
+  width: 63px;
+  height: 63px;
+  padding: 0;
+  /* 기본일 땐 테두리 없이 사진만 — 투명 테두리 2px 자리로 뒤 배경(회색)이 비쳐 테두리처럼 보였다(2026-10-13).
+     고른 것만 사진 안쪽으로 테두리를 그린다(outline 이라 크기·자리가 그대로) */
+  border: 0;
+  border-radius: var(--card-sm-radius);
+  overflow: hidden;
+  background: var(--bg-tertiary);
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition:
+    var(--press-transition),
+    outline-color var(--state-duration) ease;
+}
+
+.thumb {
+  animation: thumbIn var(--roombar-thumb-duration) var(--motion-ease-enter) backwards;
+  animation-delay: calc(var(--roombar-thumb-step) * min(var(--i, 0), 6));
+}
+
+.thumbOn {
+  outline-color: var(--brand-primary);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    opacity var(--state-duration) ease,
+    scale var(--motion-slow) var(--motion-ease-move);
+}
+
+/* 하나를 고르면 나머지는 살짝 흐리게(지도의 다른 핀처럼), 고른 사진은 안에서 조금 당겨 보인다 */
+.strip[data-picked] .thumb:not(.thumbOn) img {
+  opacity: 0.5;
+}
+
+/* 사진 없는 핀(파손 · 이의) — 같은 칸에 사진 자리만 비운다. 흐림은 칸 전체에 */
+.thumbEmpty {
+  transition:
+    var(--press-transition),
+    outline-color var(--state-duration) ease,
+    opacity var(--state-duration) ease;
+}
+
+.strip[data-picked] .thumbEmpty:not(.thumbOn) {
+  opacity: 0.5;
+}
+
+.thumbOn img {
+  scale: 1.06;
+}
+
+/* 썸네일 위 핀 번호 — 3D 지도와 같은 물방울 에셋 (PinPicker 와 같은 모양) */
+.badge {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  /* 16×20 이면 두 자리 번호(12·13…)가 원 안에서 너무 작았다(2026-10-13) — 3D 지도 핀(20×25)보다 살짝 크게 */
+  width: 21px;
+  height: 26px;
+  color: var(--text-quaternary);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-extrabold);
+}
+
+.badge::before {
+  content: '';
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 0;
+  bottom: -40%;
+  background: url('/icons/pin-small.svg') no-repeat center / contain;
+}
+
+[data-role='tenant'] .badge::before {
+  background-image: url('/icons/pin-small-tenant.svg');
+}
+
+/* 원 가운데에 숫자 가운데를 맞춘다 — 원 중심은 에셋(24×28) y=8.125 → 높이의 40.625%.
+   text-box 로 줄 상자를 숫자 높이에 맞게 깎아 글꼴과 상관없이 가운데에 온다 (RoomMap 핀과 같은 방식) */
+.badge span {
+  position: absolute;
+  left: 50%;
+  top: 43.625%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+.fresh {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
+/* 탭 줄 — 아래 1px 선 위에 고른 탭의 2px 주황 밑줄이 겹친다. 방이 많아 넘치면 옆으로 넘긴다.
+   선은 테두리가 아니라 안쪽 그림자 — 넘김 상자(overflow)에선 테두리 위로 탭 밑줄을 겹칠 수 없다 */
+.tabs {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  /* 양 끝 탭이 줄 끝에 딱 붙지 않게 */
+  padding: 0 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: inset 0 -1px 0 var(--border-tertiary);
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* 오른쪽에 탭이 더 남았을 때 — 끝 28px 을 흐리게 */
+.tabsMore {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  gap: 3px;
+  margin: 0;
+  padding: 12px 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  /* 17pt 는 토큰이 없다 — NavBar 제목과 같은 크기 */
+  font-size: 17px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color var(--state-duration) ease,
+    border-color var(--state-duration) ease;
+}
+
+/* 고른 탭 밑줄 — 하나가 탭 사이를 미끄러진다(자리 · 너비는 RoomPinBar 가 잰다) */
+.ink {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--brand-primary);
+  pointer-events: none;
+}
+
+.inkMove {
+  transition:
+    translate var(--roombar-ink-duration) var(--roombar-ink-ease),
+    width var(--roombar-ink-duration) var(--roombar-ink-ease);
+}
+
+.tab:hover:not(.tabOn) {
+  color: var(--text-secondary);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.tabOn {
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  cursor: default;
+}
+
+/* 안 고른 탭의 숫자는 자리만 잡고 안 보인다(시안에서 흰 글자) */
+.tabCount {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-brand);
+  color: var(--text-tertiary);
+  opacity: 0.4;
+  /* translate: 0 3px; */
+  transition:
+    opacity var(--state-duration) ease,
+    translate var(--roombar-ink-duration) var(--roombar-ink-ease);
+}
+
+.tabOn .tabCount {
+  color: var(--text-brand);
+  opacity: 1;
+  translate: none;
+}
+
+.tabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--margin-12);
+  animation: pinGroupIn var(--roombar-panel-duration) var(--motion-ease-enter) both;
+}
+
+/* 사진 줄 — 넘치면 옆으로 넘긴다(2026-10-15 사용자, 시안은 3열 격자).
+   scroll-snap 은 쓰지 않는다 — 마우스로 끌 때 scrollLeft 를 바꿀 때마다 칸에 다시 붙어 뚝뚝 끊겼다.
+   줄을 화면 오른쪽 여백(16)까지 늘려 여섯째 사진이 살짝 보이게 — 넘길 게 있다는 표시 */
+.strip {
+  display: flex;
+  gap: 7px;
+  margin-right: calc(-1 * var(--margin-default));
+  padding-right: var(--margin-default);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip:active,
+.tabs:active {
+  cursor: grabbing;
+}
