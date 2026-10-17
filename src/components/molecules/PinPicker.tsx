@@ -64,9 +64,11 @@ export function PinPicker({ pins, value, onChange, onNew, newOn, afterSrc }: Pin
               {afterSrc && (
                 <span className={styles.compare} aria-hidden={!on}>
                   {/* 핀 번호 바로 아래에서 내려와 지금 사진 왼쪽 가장자리에 닿는 화살표.
-                      색은 currentColor(역할 색), 좌표는 썸네일 안쪽(91×91) 기준 */}
+                      색은 currentColor(역할 색), 좌표는 썸네일 안쪽(91×91) 기준.
+                      꼬리는 핀 물방울 끝(x 16.5 · y 32 — 배지 left 6 + 폭 21 의 가운데, 에셋 끝 y20 × 1.3 + top 6) 바로 아래에서 시작한다.
+                      예전엔 x 14 라 핀 가운데에서 왼쪽으로 비껴 나와 보였다(2026-10-17) */}
                   <svg className={styles.arrow} viewBox="0 0 91 91" width="91" height="91">
-                    <path className={styles.arrowLine} pathLength={1} d="M14 32 V50 Q14 59.5 23.5 59.5 H31" />
+                    <path className={styles.arrowLine} pathLength={1} d="M16.5 35 V51 Q16.5 59.5 25 59.5 H31" />
                     <path className={styles.arrowHead} d="M26.5 55 L31 59.5 L26.5 64" />
                   </svg>
                   <img className={styles.after} src={afterSrc} alt={on ? '지금 찍은 사진' : ''} />

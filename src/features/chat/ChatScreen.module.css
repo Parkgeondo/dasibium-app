@@ -130,23 +130,6 @@
   object-fit: cover;
 }
 
-/* 사진 위 위치 칩 — 어느 방을 찍은 건지 (Figma `1020:8183`) */
-/* 사진 위 방 이름 칩 — 핀은 Figma map-pin(`2234:4271`) 그대로 14px */
-.roomChip {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px 4px 8px;
-  line-height: 14px;
-  border-radius: var(--radius-9999);
-  background: rgba(17, 18, 18, 0.85);
-  color: var(--text-quaternary);
-  font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
-}
 
 /* 말풍선 — 상대는 왼쪽 위 모서리가, 나는 오른쪽 위 모서리가 4px */
 .bubble {
@@ -249,87 +232,14 @@
   background: var(--system-black);
 }
 
-/* 항목 추가 확인 시트 (Figma `2030:5370`) — LH 표준 시트와 같은 20-radius 규격.
-   내용은 제목 한 줄 + 버튼 하나뿐이라 시트 껍데기만 여기 따로 둔다. */
-.addSheetWrap {
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.addSheetScrim {
-  position: absolute;
-  inset: 0;
-  background: var(--opacity-60);
-  /* 움직임은 data-motion="scrim" (motion.css) */
-}
-
-.addSheet {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+/* 항목 추가 확인 시트 (Figma `2030:5370`) — 시트 틀은 BottomSheet(info), 본문은 보낸 사진 한 장 */
+.addPhoto {
+  display: block;
   width: 100%;
-  padding: 8px 0 34px;
-  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
-  background: var(--bg-inverse);
-  /* 움직임은 data-motion="sheet" (motion.css) */
-}
-
-.addGrabber {
-  width: 36px;
-  height: 4px;
-  border-radius: var(--radius-4);
-  background: var(--border-tertiary);
-  align-self: center;
-  flex: 0 0 auto;
-}
-
-.addTitle {
-  margin: 0;
-  padding: 0 20px;
-  font-size: var(--font-size-16);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-title);
-  color: var(--text-primary);
-}
-
-/* 시트 안 사진 미리보기 — 채팅의 .attachment/.roomChip 을 그대로 재사용한다 */
-.addPhotoRow {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 0 20px;
-}
-
-.addInfo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  text-align: center;
-}
-
-.addInfo b {
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-bold);
-  color: var(--text-primary);
-}
-
-.addInfo span {
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-body);
-  color: var(--text-tertiary);
-}
-
-.addCta {
-  padding: 8px 20px 0;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--card-sm-radius);
+  object-fit: cover;
+  background: var(--bg-tertiary);
 }
 
 /* 처음 보는 메시지가 시작되는 자리 — 들어왔을 때 어디부터 새로 온 건지 */

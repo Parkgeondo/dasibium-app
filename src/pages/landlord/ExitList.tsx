@@ -6,7 +6,6 @@ import { ItemCard, type PhotoBlockData } from '../../components/organisms/ItemCa
 import { RoomToolsMap } from '../../components/organisms/RoomToolsMap';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { TODAY, exitPhotos } from '../../data/mock';
-import { photoPins } from '../../data/derive';
 import { exitShotKey } from '../../data/photoKeys';
 import { activeTenant, useAppStore } from '../../store/appStore';
 import styles from './ExitList.module.css';
@@ -49,13 +48,11 @@ export default function ExitList() {
       {/* 원본은 "퇴실 사진 전"(`900:3459`)에만 3D 맵이 있다 — 다른 상태 기록 화면과 맞춰 항상 둔다 */}
       <div className={styles.screen}>
         {/* 입주 기록과 같은 방 도구 — 방을 고르면 그 방으로 다가가고 다른 방 핀은 흐리게 */}
+        {/* 파손 기록 번호 핀만 — 입주 사진 자리를 누를 수 없는 주황 점으로 깔던 건 뺐다(2026-10-17, 다른 지도와 같은 핀 한 가지).
+            방 탭은 집의 방 전부 — 파손이 하나도 없을 때도 방 줄이 보이게 */}
         <RoomToolsMap
-          pins={[
-            /* 입주 사진 자리 — 누를 수 없는 점 (퇴거하며 어디를 비교할지 보이게). 번호는 파손 핀과 안 겹치게 문자로 */
-            ...photoPins(items).map((p) => ({ no: `in-${p.no}`, x: p.x, y: p.y, h: p.h, dot: true, room: p.room })),
-            /* 파손 기록 — 번호 핀 */
-            ...pins.map((p) => ({ no: p.no, x: p.x, y: p.y, h: p.h, room: p.room })),
-          ]}
+          pins={pins.map((p) => ({ no: p.no, x: p.x, y: p.y, h: p.h, room: p.room }))}
+          roomSource="house"
           expandable
         />
 

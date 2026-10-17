@@ -19,15 +19,57 @@
 
 /* 위치 지정 시트 안의 도면은 `RoomMap height="fill"` 이 그린다 */
 
-/* 위치 지정 2단계 — 단계 제목 + 도면을 누르라는 안내 */
-.pickStep {
-  display: flex;
-  flex-direction: column;
-  gap: var(--margin-4);
+/* 위치 지정 — 도면 아래 안내 한 줄. 완료를 눌렀는데 자리가 없으면 같은 줄이 경고로 바뀐다(줄이 새로 생기지 않게) */
+/* 흔들릴 때 시트에 가로 스크롤이 생기지 않게 — 흔드는 건 안쪽 줄, 바깥 줄이 자른다 */
+.pickHint {
+  min-height: 20px;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-14);
+  line-height: 20px;
+  color: var(--text-secondary);
+  transition: color var(--state-duration) var(--motion-ease-move);
 }
 
-.pickHint {
-  margin: 0;
-  font-size: var(--font-size-14);
-  color: var(--text-secondary);
+.pickHintBody {
+  display: flex;
+  align-items: center;
+  gap: var(--margin-6);
+}
+
+.pickHintError {
+  color: var(--semantic-error-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.pickHintError .pickHintBody {
+  animation: pickHintNudge 360ms var(--motion-ease-move);
+}
+
+.pickHintIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--semantic-error);
+}
+
+/* 다시 눌러 보라고 오른쪽으로 살짝 두 번 튕긴다 — 왼쪽으로 가면 줄 끝에서 잘린다 */
+@keyframes pickHintNudge {
+  0%,
+  40%,
+  100% {
+    translate: 0;
+  }
+  20% {
+    translate: 6px;
+  }
+  60% {
+    translate: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pickHintError .pickHintBody {
+    animation: none;
+  }
 }

@@ -324,6 +324,8 @@ export interface RoomSceneOptions {
   lockView?: boolean;
   /** 처음 뜰 때 살짝 돌면서 나타나게 할지 (맵 카드용). 모션 줄이기 설정이면 무시된다. */
   intro?: boolean;
+  /** 내려다보는 정도 — 프리셋의 elev 대신. 클수록 위에서 본다 (사진 자세히 보기의 떠 있는 모형은 1.65) */
+  elev?: number;
 }
 
 /** 등장 — 작고 돌아간 자리에서 시작해 돌면서 커지다 제자리에 선다.
@@ -903,7 +905,7 @@ export function createRoomScene(
   const target = new THREE.Vector3(cx, WALL_H * 0.42, cz);
   /* 정면 시점은 모서리 시점보다 좀 더 위에서 내려다본다 — 앞쪽 벽이 뒤를 덜 가리게 */
   /* 조립 화면(frontView)은 도면 그대로 아래쪽에서 조금 더 높이, 나머지(카드·상세)는 현관 정면에서 */
-  const dir = new THREE.Vector3(faceX, look.elev * (opts.frontView ? 1.5 : 1.3), faceZ).normalize();
+  const dir = new THREE.Vector3(faceX, (opts.elev ?? look.elev) * (opts.frontView ? 1.5 : 1.3), faceZ).normalize();
   const corners: THREE.Vector3[] = [];
   for (const y of [0, upperTop]) {
     for (const [px, pz] of [

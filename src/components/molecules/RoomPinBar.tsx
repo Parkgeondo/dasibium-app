@@ -46,6 +46,8 @@ interface RoomPinBarProps {
   step?: boolean;
   /** 사진 줄 아래 한 줄 — 찍은 날 · 자세히 보기 등 화면이 붙인다 */
   foot?: ReactNode;
+  /** 고른 탭에 핀이 없을 때 문구 (「전체」면 '아직 핀이 없어요') */
+  emptyText?: string;
 }
 
 /**
@@ -55,7 +57,17 @@ interface RoomPinBarProps {
  * 사진은 한 줄 5칸, 넘치면 옆으로 넘긴다(사용자 후속 — 시안의 3열 격자 · 사진 아래 이름은 뺐다).
  * 방이 많아 탭이 한 줄을 넘으면 탭 줄도 옆으로 넘긴다(자리 고르는 화면은 집의 방 전부라 7개 안팎).
  */
-export function RoomPinBar({ rooms, value, onChange, pins, pinValue = null, onPin, step, foot }: RoomPinBarProps) {
+export function RoomPinBar({
+  rooms,
+  value,
+  onChange,
+  pins,
+  pinValue = null,
+  onPin,
+  step,
+  foot,
+  emptyText = '이 방엔 핀이 없어요',
+}: RoomPinBarProps) {
   const tabRow = useDragScroll<HTMLDivElement>();
   const strip = useDragScroll<HTMLDivElement>();
   /* 고른 방 탭 · 고른 사진이 줄 밖에 있으면(지도에서 골랐을 때) 보이는 자리로 넘겨 준다 */
@@ -163,7 +175,7 @@ export function RoomPinBar({ rooms, value, onChange, pins, pinValue = null, onPi
           className={styles.tabPanel}
           style={{ '--dir': dir.current } as CSSProperties}
         >
-          {pins.length === 0 && <span className={styles.empty}>이 방엔 핀이 없어요</span>}
+          {pins.length === 0 && <span className={styles.empty}>{emptyText}</span>}
           {pins.length > 0 && (
             /* 한 줄 5칸, 넘치면 옆으로 — 줄을 화면 오른쪽 끝까지 늘려 다음 사진이 살짝 보이게.
                사진 없는 핀(파손 · 이의)도 「N번」 칩 대신 같은 핀 썸네일 칸으로(사진 자리만 비운다).

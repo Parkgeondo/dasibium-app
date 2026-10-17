@@ -1,8 +1,8 @@
 /** 3D 맵 위에 얹는 마커 하나. `RoomMap` 이 만들고 `RoomScene` 이 배치한다. */
 export interface RoomMapMarker {
   key: string;
-  /** pin 물방울 핀(번호) · count 뭉침 배지 · dot 누를 수 없는 주황 점 */
-  kind: 'pin' | 'count' | 'dot' | 'label';
+  /** pin 물방울 핀(번호) · count 뭉침 배지 · dot 누를 수 없는 주황 점 · spot 찍은 자리(점 + 퍼지는 원 + 방 말풍선) */
+  kind: 'pin' | 'count' | 'dot' | 'label' | 'spot';
   label: number | string;
   /** 도면 바운딩 박스 안에서의 위치 (0~1) */
   u: number;

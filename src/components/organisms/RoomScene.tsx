@@ -120,6 +120,8 @@ export default function RoomScene({
   onOpenPin,
   rightInset = 0,
   topDown = false,
+  elev,
+  intro = true,
 }: {
   markers: RoomMapMarker[];
   onPinClick?: (no: number | string) => void;
@@ -133,6 +135,10 @@ export default function RoomScene({
   rightInset?: number;
   /** 고른 방(focus)을 바로 위에서 축에 맞춰 내려다본다 */
   topDown?: boolean;
+  /** 내려다보는 정도 — 처음 세울 때만 읽는다 */
+  elev?: number;
+  /** 처음 뜰 때 돌면서 나타나는 등장 — 사진 위에 떠 있는 위치 모형은 끈다 */
+  intro?: boolean;
   /** 도면을 눌러 자리를 고를 때 — 바운딩 박스 안의 0~1 비율 + 누른 높이 */
   onPick?: (at: { u: number; v: number; h: number }) => void;
   /** 확대(휠/핀치)·이동(가운데버튼 드래그/두 손가락) 을 열지 — "자세히보기" 로 커졌을 때 */
@@ -220,10 +226,23 @@ export default function RoomScene({
   live.forEach((k) => {
     if (!bornAt.current.has(k)) bornAt.current.set(k, now);
   });
+  /* 자리를 옮긴 핀 — 같은 핀의 자리가 바뀌면 그때를 적어 둔다(처음 꽂힐 땐 떨어지는 모션만).
+     연달아 옮기면 a ↔ b 를 바꿔 애니메이션 이름이 달라져야 다시 흔들린다 */
+  const movedAt = useRef(new Map<string, { pos: string; at: number; n: number }>());
+  for (const k of movedAt.current.keys()) if (!live.has(k)) movedAt.current.delete(k);
+  markers.forEach((m) => {
+    if (m.kind === 'label') return;
+    const pos = `${m.u.toFixed(4)},${m.v.toFixed(4)},${(m.h ?? 0).toFixed(3)}`;
+    const prev = movedAt.current.get(m.key);
+    if (!prev) movedAt.current.set(m.key, { pos, at: -Infinity, n: 0 });
+    else if (prev.pos !== pos) movedAt.current.set(m.key, { pos, at: now, n: prev.n + 1 });
+  });
   const motionAttrs = (key: string, i: number) => {
     const born = bornAt.current.get(key);
     const s = settle.current;
+    const mv = movedAt.current.get(key);
     return {
+      'data-move': mv && now - mv.at < ENTER_MS ? (mv.n % 2 ? 'a' : 'b') : undefined,
       'data-enter': born != null && now - born < ENTER_MS ? '' : undefined,
       'data-settle': s && s.key === key && key !== openKey && now - s.at < ENTER_MS ? '' : undefined,
       style: { '--pin-i': i } as CSSProperties,
@@ -238,7 +257,7 @@ export default function RoomScene({
   const anchors: SceneAnchor[] = markers.map((m) => {
     const b = planBounds(room.plan);
     const raw = { x: b.x0 + b.w * m.u, y: b.y0 + b.h * m.v, h: m.h };
-    return m.kind === 'pin' || m.kind === 'dot' ? snapToSurface(raw, segs, view) : raw;
+    return m.kind === 'pin' || m.kind === 'dot' || m.kind === 'spot' ? snapToSurface(raw, segs, view) : raw;
   });
   /* onAnchors 클로저는 씬 생성 시 한 번만 만들어지므로 최신 anchors 는 ref 로 전달한다 */
   const anchorsRef = useRef(anchors);
@@ -268,10 +287,11 @@ export default function RoomScene({
         upper: room.upper ? { plan: room.upper.plan, slabs: room.upper.slabs } : undefined,
         stairs: room.upper ? room.stairs : undefined,
         preset: 'card',
+        elev,
         lockView: !zoomPanRef.current,
         onDragStart: () => setOpenKey(null),
         /* 화면에 처음 붙을 때 살짝 돌면서 나타난다 */
-        intro: true,
+        intro,
         onPick: (hit) => {
           const b = planBounds(room.plan);
           pickRef.current?.({
@@ -318,7 +338,10 @@ export default function RoomScene({
             el.style.visibility = front ? 'visible' : 'hidden';
             /* 벽 뒤에 있으면 지우지 않고 흐리게 — 어디 있었는지는 보이는 편이 낫다.
                펼쳐 둔 핀은 예외 — 위에서 내려다보면 벽에 붙은 핀이 벽 꼭대기에 걸려 가린 것으로 잡히곤 한다 */
-            el.style.opacity = occluded && g.key !== openKeyRef.current ? '0.28' : '';
+            /* 찍은 자리 표시(spot — 사진 자세히 보기)는 벽에 가려도 흐리게 하지 않는다 — 이 화면은 그 자리 하나를 보여 주는 게 전부라
+               벽 뒤라고 옅어지면 어디인지 안 보인다(2026-10-17 요청) */
+            const alwaysShown = g.indices.length === 1 && currentMarkers[g.indices[0]].kind === 'spot';
+            el.style.opacity = occluded && !alwaysShown && g.key !== openKeyRef.current ? '0.28' : '';
           });
         },
       });
@@ -493,6 +516,25 @@ export default function RoomScene({
             </span>
           );
         }
+        /* 찍은 자리 — 번호 없이 점 + 퍼지는 원, 그 위에 방 이름 말풍선(사진 자세히 보기, 2026-10-17) */
+        if (!isCluster && kind === 'spot') {
+          return (
+            <span
+              key={g.key}
+              ref={(el) => {
+                markerElRef.current[g.key] = el;
+              }}
+              className={`${styles.marker} ${styles.marker3d} ${styles.spot}`}
+              {...motionAttrs(g.key, g.indices[0])}
+            >
+              <span className={styles.spotRing} aria-hidden />
+              <span className={styles.spotCore} aria-hidden />
+              {typeof first.label === 'string' && first.label && (
+                <span className={styles.spotBubble}>{first.label}</span>
+              )}
+            </span>
+          );
+        }
         /* 누를 수 없는 주황 점 — 자리만 보여 준다 */
         if (!isCluster && kind === 'dot') {
           return (
@@ -564,6 +606,7 @@ export default function RoomScene({
             style={style}
             data-enter={motion['data-enter']}
             data-settle={motion['data-settle']}
+            data-move={motion['data-move']}
             onClick={() => (first.thumb ? setOpenKey(g.key) : onPinClick?.(first.label))}
             aria-label={`핀 ${first.label}`}
           >
@@ -579,6 +622,7 @@ export default function RoomScene({
             style={style}
             data-enter={motion['data-enter']}
             data-settle={motion['data-settle']}
+            data-move={motion['data-move']}
             aria-label={isCluster ? `핀 ${g.indices.length}개 뭉침 — 확대하면 나뉘어요` : undefined}
           >
             {inner}

@@ -7,7 +7,7 @@ import { NavBar } from '../../components/molecules/NavBar';
 import { UnreadDot } from '../../components/atoms/UnreadDot';
 import { RoomToolsMap } from '../../components/organisms/RoomToolsMap';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
-import { TODAY } from '../../data/mock';
+import { roomSpot, TODAY } from '../../data/mock';
 import { usePhotoSrc } from '../../hooks/usePhotos';
 import { activeTenant, objectionOf, useAppStore } from '../../store/appStore';
 import { formatWon, shortUnit } from '../../utils/format';
@@ -32,7 +32,8 @@ export default function DisputeDetail({ role = 'landlord' }: { role?: Role }) {
     if (chatId !== currentId) selectTenant(chatId);
   }, [chatId, currentId, selectTenant]);
   const contract = useAppStore((s) => activeTenant(s).contract);
-  const pins = useAppStore((s) => activeTenant(s).pins);
+  const allPins = useAppStore((s) => activeTenant(s).pins);
+  const house = useAppStore((s) => activeTenant(s).room);
   const items = useAppStore((s) => activeTenant(s).items);
   const photoSrc = usePhotoSrc();
   /* 이 세입자 대화에 아직 안 본 메시지 — 대화로 이어지는 첫 카드에 빨간 숫자를 단다 */
@@ -61,6 +62,12 @@ export default function DisputeDetail({ role = 'landlord' }: { role?: Role }) {
   };
 
   const isAdd = objection.kind === 'add';
+  /* 이의가 걸린 파손 핀만 — 이의 대상 핀과 대화에서 핀을 짚어 말한 것. 판정만 있고 이의가 없는 핀은 지도 · 목록에서 뺀다(2026-10-17) */
+  const disputed = new Set<number>([
+    ...(isAdd ? [] : [objection.pinNo]),
+    ...thread.filter((m) => m.fromTenant && m.pinNo != null).map((m) => m.pinNo as number),
+  ]);
+  const pins = allPins.filter((p) => disputed.has(p.no));
   /*
    * 한 목록에 두 갈래를 합친다 —
    * ① 대화로 건 이의(파손 판정 반박) : 누르면 대화방
@@ -104,11 +111,19 @@ export default function DisputeDetail({ role = 'landlord' }: { role?: Role }) {
   }));
   const allRows = [...chatRows, ...itemRows];
   const rooms = [...new Set(allRows.map((r) => r.room))];
-  /* 지도에도 같은 순서 번호로 — 파손 핀 다음에 항목 이의 핀 */
-  const mapPins = [
-    ...(isAdd ? [] : pins.map((p) => ({ x: p.x, y: p.y, h: p.h, room: p.room }))),
-    ...objectionPins.map((o) => ({ x: o.x, y: o.y, h: o.h, room: o.room })),
-  ].map((p, i) => ({ ...p, no: i + 1 }));
+  /* 빠진 항목 추가 요청 — 기록에 자리가 없으니 그 방 한가운데(전등이면 천장)에 핀을 세운다 */
+  const addSpot = isAdd ? roomSpot(house, objection.room, objection.target) : null;
+  /* 지도에도 같은 순서 번호로 — 추가 요청 → 파손 핀 → 항목 이의 핀. 핀마다 그 이의의 사진을 썸네일로,
+     썸네일을 누르면 목록 행과 같은 곳(대화방 · 항목 화면)으로 */
+  const mapEntries = [
+    ...(addSpot ? [{ ...addSpot, room: objection.room, photo: objection.photo, go: () => openThread() }] : []),
+    ...chatRows.map((r, i) => ({ x: pins[i].x, y: pins[i].y, h: pins[i].h, room: r.room, photo: r.photo, go: () => openRow(r) })),
+    ...itemRows.map((r, i) => {
+      const o = objectionPins[i];
+      return { x: o.x, y: o.y, h: o.h, room: r.room, photo: r.photo, go: () => openRow(r) };
+    }),
+  ];
+  const mapPins = mapEntries.map(({ photo, go: _go, ...p }, i) => ({ ...p, no: i + 1, thumb: photo ? photoSrc(photo) : undefined }));
   /* 안 읽은 메시지 점은 대화로 이어지는 첫 행에만 */
   const firstThreadKey = rooms.flatMap((room) => allRows.filter((r) => r.room === room)).find((r) => r.inThread)?.key;
   const openRow = (r: Row) =>
@@ -129,7 +144,10 @@ export default function DisputeDetail({ role = 'landlord' }: { role?: Role }) {
         {/* 지도 + 계약 정보는 Figma "박민식님의 이의 블록" — 흰 배경 한 덩어리다 */}
         <div className={styles.topBlock}>
           {/* 입주 기록과 같은 방 도구 — 방을 고르면 그 방으로 다가가고 다른 방 핀은 흐리게 */}
-          <RoomToolsMap pins={mapPins} expandable />
+          {/* 주소로 바로 들어오면 처음 한 번은 앞 세입자 기준으로 그려진다 — 세입자가 바뀌면 지도를 새로 세워 처음 고를 방을 다시 정한다 */}
+          <RoomToolsMap
+            key={currentId}
+            pins={mapPins} onPinClick={(no) => mapEntries[Number(no) - 1]?.go()} expandable />
 
           <div className={styles.contractBlock}>
             <Pressable

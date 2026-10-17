@@ -6,10 +6,12 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [
     /*
-     * 개발 서버에서 Alt+Shift 를 누른 채 요소를 클릭하면 에디터에서 그 JSX 줄이 열린다.
+     * 개발 서버에서 Shift+B 를 누른 뒤 요소를 클릭하면 에디터에서 그 JSX 줄이 열린다(2026-10-17, 예전엔 Alt+Shift 를 누른 채 클릭).
+     * 이 플러그인은 Ctrl·Alt·Shift·Meta 조합만 받아서, 자체 단축키는 끄고(hotKeys: false)
+     * src/devInspector.ts 가 Shift+B 로 고르기 모드를 켠다. 한 번 열면 저절로 꺼진다(autoToggle).
      * 빌드(npm run build)에는 들어가지 않는다.
      */
-    codeInspectorPlugin({ bundler: 'vite' }),
+    codeInspectorPlugin({ bundler: 'vite', hotKeys: false, autoToggle: true }),
     react(),
   ],
   server: {

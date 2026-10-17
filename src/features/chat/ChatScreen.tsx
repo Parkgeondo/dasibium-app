@@ -5,6 +5,7 @@ import { AssetIcon } from '../../components/atoms/AssetIcon';
 import { Icon } from '../../components/atoms/Icon';
 import { Button } from '../../components/atoms/Button';
 import { Text } from '../../components/atoms/Text';
+import { BottomSheet } from '../../components/molecules/BottomSheet';
 import { NavBar } from '../../components/molecules/NavBar';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { usePhotoSrc } from '../../hooks/usePhotos';
@@ -78,11 +79,17 @@ export function ChatScreen({ role }: { role: Role }) {
   }, [messages]);
 
   /* 첨부 사진 → 그 사진 자세히보기. 어느 항목 사진인지 알면 그 항목 사진첩으로 넘긴다 */
-  const openPhoto = (ref: string) => {
+  const openPhoto = (ref: string, room?: string) => {
     const item = items.find((i) => i.photos.some((p) => p.ref === ref));
-    /* from=chat — 대화에서 온 사진은 자세히보기에서 그 한 장만 보여 준다 */
-    const query = item ? `?item=${item.id}&from=chat` : '?from=chat';
-    navigate(`/${role}/photos/${encodeURIComponent(ref)}${query}`);
+    /* from=chat — 대화에서 온 사진은 자세히보기에서 그 한 장만 보여 준다.
+       기록에 없는 사진은 메시지의 방(room)과 요청 항목(what)을 넘겨 자세히보기 아래 위치 모형에 자리를 잡는다 */
+    const q = new URLSearchParams({ from: 'chat' });
+    if (item) q.set('item', item.id);
+    else if (room) {
+      q.set('room', room);
+      q.set('what', objection.target);
+    }
+    navigate(`/${role}/photos/${encodeURIComponent(ref)}?${q}`);
   };
 
   const submit = () => {
@@ -197,16 +204,11 @@ export function ChatScreen({ role }: { role: Role }) {
                 <Pressable
                   feedback="card"
                   className={styles.attachment}
-                  onClick={() => openPhoto(m.attachment!)}
+                  onClick={() => openPhoto(m.attachment!, m.room)}
                   aria-label={`${m.room ?? ''} 사진 자세히 보기`.trim()}
                 >
+                  {/* 방 칩은 뺐다 — 어디서 찍었는지는 눌러서 자세히보기 아래 위치 모형으로(2026-10-17) */}
                   <img src={photoSrc(m.attachment)} alt="" />
-                  {m.room && (
-                    <span className={styles.roomChip}>
-                      <AssetIcon name="map-pin" size={14} />
-                      {m.room}
-                    </span>
-                  )}
                 </Pressable>
               )}
               <span className={styles.bubble}>{m.text}</span>
@@ -251,65 +253,45 @@ export function ChatScreen({ role }: { role: Role }) {
       </div>
 
       {/* Figma `2030:5370` — 항목 추가 전에 임차인이 보낸 사진을 먼저 보여주고 확인만 받는다.
-          아직 "다른 사진 고르기" 단계는 없어 이의에 첨부된 사진 그대로 추가된다. */}
-      {addSheetOpen && (
-        <div className={styles.addSheetWrap} role="dialog" aria-modal="true">
-          <button
-            type="button"
-            className={styles.addSheetScrim}
-            data-motion="scrim"
-            aria-label="닫기"
-            onClick={() => setAddSheetOpen(false)}
-          />
-          <div className={styles.addSheet} data-motion="sheet">
-            <span className={styles.addGrabber} />
-            <h2 className={styles.addTitle}>임차인 사진으로 항목추가</h2>
-
-            {tenantPhoto?.attachment && (
-              <div className={styles.addPhotoRow}>
-                <span className={styles.attachment}>
-                  <img src={photoSrc(tenantPhoto.attachment)} alt="" />
-                  {tenantPhoto.room && (
-                    <span className={styles.roomChip}>
-                      <AssetIcon name="map-pin" size={14} />
-                      {tenantPhoto.room}
-                    </span>
-                  )}
-                </span>
-                <span className={styles.addInfo}>
-                  <b>{objection.target}</b>
-                  <span>{contract.tenantName} 님이 보낸 사진을 이 항목 기록에 추가합니다</span>
-                </span>
-              </div>
-            )}
-
-            <div className={styles.addCta}>
-              <Button
-                fullWidth
-                onClick={() => {
-                  setAddSheetOpen(false);
-                  /* 요청받은 항목이 기록에 없으면 임차인 사진을 붙여 새로 만든다 */
-                  if (!items.some((i) => i.name === objection.target)) {
-                    addItem({
-                      id: `item-${Date.now()}`,
-                      room: objection.room,
-                      name: objection.target,
-                      photos: [{ ref: tenantPhoto?.attachment ?? objection.photo, pin: null }],
-                      standard: lhStandardFor(objection.target),
-                      shotAt: TODAY,
-                    });
-                  }
-                  toast('이 항목을 기록에 추가했어요');
-                  /* 추가한 김에 바로 임차인에게 — 기록 화면까지 돌아가 공유 버튼을 찾지 않게 */
-                  setShareOpen(true);
-                }}
-              >
-                항목 추가할게요
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+          아직 "다른 사진 고르기" 단계는 없어 이의에 첨부된 사진 그대로 추가된다.
+          2026-10-17: 직접 그리던 시트를 공유 시트와 같은 BottomSheet(info)로 — 테두리 카드 · 배지 · 점 구분 메타를 걷고
+          제목 · 설명 · 사진 한 장 · 버튼만 남겼다 */}
+      <BottomSheet
+        open={addSheetOpen}
+        onClose={() => setAddSheetOpen(false)}
+        variant="info"
+        textInset
+        title="임차인 사진으로 항목 추가"
+        description={`${contract.tenantName} 님이 보낸 사진으로 ${objection.target} 항목을 기록에 넣어요`}
+        footer={
+          <Button
+            fullWidth
+            onClick={() => {
+              setAddSheetOpen(false);
+              /* 요청받은 항목이 기록에 없으면 임차인 사진을 붙여 새로 만든다 */
+              if (!items.some((i) => i.name === objection.target)) {
+                addItem({
+                  id: `item-${Date.now()}`,
+                  room: objection.room,
+                  name: objection.target,
+                  photos: [{ ref: tenantPhoto?.attachment ?? objection.photo, pin: null }],
+                  standard: lhStandardFor(objection.target),
+                  shotAt: TODAY,
+                });
+              }
+              toast('이 항목을 기록에 추가했어요');
+              /* 추가한 김에 바로 임차인에게 — 기록 화면까지 돌아가 공유 버튼을 찾지 않게 */
+              setShareOpen(true);
+            }}
+          >
+            항목 추가할게요
+          </Button>
+        }
+      >
+        {tenantPhoto?.attachment && (
+          <img className={styles.addPhoto} src={photoSrc(tenantPhoto.attachment)} alt="" />
+        )}
+      </BottomSheet>
 
       {role === 'landlord' && <ShareChangesSheet open={shareOpen} onClose={() => setShareOpen(false)} />}
     </ScreenLayout>

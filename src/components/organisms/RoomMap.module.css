@@ -206,6 +206,60 @@ button.openPin {
   animation: pin-settle var(--pin-settle-duration) var(--motion-ease-enter);
 }
 
+/* 자리를 옮기면 — 꽂힌 끝(아래 가운데)을 축으로 좌우로 살짝 흔들리다 선다.
+   연달아 옮길 때 다시 돌도록 이름이 같은 두 벌(a · b)을 번갈아 쓴다 */
+.marker3d[data-move] {
+  transform-origin: 50% 100%;
+}
+.marker3d[data-move='a'] {
+  animation: pin-wobble-a var(--pin-wobble-duration) var(--motion-ease-move);
+}
+.marker3d[data-move='b'] {
+  animation: pin-wobble-b var(--pin-wobble-duration) var(--motion-ease-move);
+}
+
+@keyframes pin-wobble-a {
+  0% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(calc(var(--pin-wobble-angle) * -1));
+  }
+  45% {
+    transform: rotate(var(--pin-wobble-angle));
+  }
+  70% {
+    transform: rotate(calc(var(--pin-wobble-angle) * -0.4));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes pin-wobble-b {
+  0% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(calc(var(--pin-wobble-angle) * -1));
+  }
+  45% {
+    transform: rotate(var(--pin-wobble-angle));
+  }
+  70% {
+    transform: rotate(calc(var(--pin-wobble-angle) * -0.4));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker3d[data-move] {
+    animation: none;
+  }
+}
+
 @keyframes pin-drop {
   0% {
     opacity: 0;
@@ -288,6 +342,102 @@ button.openPin {
 
 /* 핀에서 펼쳐진 사진 썸네일은 아래 `button.openPin` · `.openThumb`.
    (Figma `2191:5873` 82×55 → 103×69 → 2026-10-12 세로 100×134 + 꼬리 8) */
+
+/* 찍은 자리 (사진 자세히 보기) — 번호 없이 점 + 옅은 원 두 겹, 그 위에 방 이름 말풍선.
+   Figma 「위치 표시 시안 — 번호 없이」 A(2026-10-17): 바깥 56 · 14%, 안쪽 34 · 24%, 점 12 + 흰 테 2.5.
+   뜰 때 원이 점에서 두 번 퍼져 나가 작은 모형에서도 눈이 먼저 간다 */
+.spot {
+  width: 56px;
+  height: 56px;
+}
+
+/* 원마다 비치는 정도는 배경색으로 — 부모 opacity 로 주면 안쪽 원까지 같이 옅어진다 */
+.spotRing,
+.spotRing::before,
+.spotRing::after {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.spotRing {
+  inset: 0;
+  background: color-mix(in srgb, var(--brand-primary) 14%, transparent);
+}
+
+/* 안쪽 원 — 바깥 원 위에 한 겹 더 (Figma 와 같이 겹쳐 그린다) */
+.spotRing::after {
+  content: '';
+  inset: 11px;
+  background: color-mix(in srgb, var(--brand-primary) 24%, transparent);
+}
+
+/* 퍼지는 원 — 점 크기에서 바깥 원까지 커지며 사라진다 */
+.spotRing::before {
+  content: '';
+  inset: 0;
+  background: var(--brand-primary);
+  opacity: 0;
+  animation: spot-pulse 1.4s var(--motion-ease-enter) 0.35s 2;
+}
+
+.spotCore {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  box-shadow: 0 0 0 2.5px #fff, 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* 방 이름 말풍선 — 꼬리가 점을 가리킨다. 3D 이름표와 같은 흰 칩 */
+.spotBubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + 14px);
+  translate: -50% 0;
+  padding: 4px 9px;
+  border-radius: var(--radius-9999);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  font-size: var(--font-size-12);
+  line-height: 14px;
+  font-weight: var(--font-weight-semibold);
+  color: #2b2b2b;
+  white-space: nowrap;
+}
+
+.spotBubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 0;
+  border: 5px solid transparent;
+  border-top-color: #fff;
+  border-bottom-width: 0;
+}
+
+@keyframes spot-pulse {
+  from {
+    opacity: 0.55;
+    scale: 0.2;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+/* 숨겨 둔 위치 모형(사진 자세히 보기에서 접힌 동안) — 퍼지는 원을 멈춰 두면 다시 펼칠 때 처음부터 돈다 */
+[data-loc-hidden] .spotRing::before {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotRing::before {
+    animation: none;
+  }
+}
 
 /* 누를 수 없는 자리 표시 — 주황 점 + 흰 테두리 */
 .dot {

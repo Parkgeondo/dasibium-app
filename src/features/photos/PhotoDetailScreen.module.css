@@ -123,6 +123,10 @@
   align-items: center;
   gap: 6px;
   width: 100%;
+  /* 높이를 고른 칸(72)에 못 박는다 — 사진을 넘길 때 앞 칸이 줄고 새 칸이 커지는 중간엔 둘 다 72 보다 작아
+     줄 높이가 잠깐 줄었다 늘어, 반투명 검정 하단 블록과 그 위 위치 모형·버튼이 위아래로 출렁였다(2026-10-17) */
+  height: 72px;
+  flex: none;
   /* 어느 칸이든 가운데 올 수 있게 양끝을 (반폭 - 포커스 칸 반) 만큼 비운다 — 72/2 = 36 */
   padding: 0 calc(50% - 36px);
   overflow-x: auto;
@@ -164,90 +168,305 @@
 
 /* 위치 카드 — 하단 블록 바로 위에 떠 있는 작은 도면.
    하단 블록의 자식이라 CTA 유무로 블록이 커져도 알아서 따라 올라간다. */
-.locationCard {
+/* 모형을 담는 상자 — 평소엔 모형 크기 그대로 · 자르지 않음. 접고 펼치는 동안엔 빈 판과 같은 크기 · 모서리 · 튐으로
+   줄었다 커지며 밖을 잘라 낸다(clip-fold = morph-fold 에서 투명도만 뺀 것) */
+.modelClip {
   position: absolute;
-  /* 화면 가운데 — '위치 보기' 알약과 같은 축 */
+  /* 화면 가운데 — 평면도 버튼 · 빈 판과 같은 축, 같은 바닥선 */
   left: 50%;
   translate: -50% 0;
   bottom: 100%;
   margin-bottom: 20px;
   width: 240px;
   height: 195px;
+  /* 쌓는 순서는 애펙과 같게 — 모형(8) > 빈 판(6) */
+  z-index: 8;
+  pointer-events: none;
+}
+
+.clipFold {
+  overflow: hidden;
+  animation: clip-fold 514ms linear forwards;
+}
+
+.clipUnfold {
+  overflow: hidden;
+  animation: clip-unfold 514ms linear forwards;
+}
+
+.locationCard {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin-left: -120px;
+  width: 240px;
+  height: 195px;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 6;
+  pointer-events: auto;
   /* 카드 없이 3D 모형만 사진 위에 떠 있다 — 모형 모양 그대로 그림자를 드리워 떠 보이게 */
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
-  transform-origin: 50% 90%;
-  animation: model-float-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-
-/* 최소화 — 한 번에 뚝 사라지지 않고 가운데로 작아지며 옅어진다 */
-.locationClosing {
-  animation: model-float-out 0.18s ease-in forwards;
-  pointer-events: none;
-}
-
-/* 모형이 접혀 들어온 직후 칩 — 한 번 톡 튀고 주황 테두리가 번진다 */
-.roomToggleArrive {
-  animation: chip-arrive 0.6s ease-out;
-}
-
-@keyframes chip-arrive {
-  0% {
-    scale: 0.7;
-    box-shadow: 0 0 0 0 var(--brand-primary);
-  }
-  45% {
-    scale: 1.12;
-    box-shadow: 0 0 0 3px var(--brand-primary);
-  }
-  100% {
-    scale: 1;
-    box-shadow: 0 0 0 10px transparent;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .roomToggleArrive {
-    animation: none;
-  }
-}
-
-/* 들어올 때 잠깐 띄운 모형이 「위치 보기」 칩 자리로 빨려 들어간다 — 다시 열 곳이 저기라는 걸 보여 준다 */
-.locationTuck {
   transform-origin: 50% 100%;
-  animation: model-tuck 0.42s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  /* 처음 뜰 땐 돌거나 튀지 않고 옅게 나타난다 (2026-10-17 — 돌면서 나타나던 등장을 뺐다) */
+  animation: model-appear var(--motion-slow) var(--motion-ease-enter);
+}
+
+/* ── 접기 · 펼치기 — 사용자가 애펙으로 만든 접기(「위치모형_접기펼치기_v1」 2.00–2.33s, 2026-10-17)를 그대로 옮겼다 ──
+   애펙의 이징은 바로 읽을 수 없어서, 표현식(valueAtTime · toComp)으로 애펙이 실제로 계산한 값을
+   1/60–1/30초마다 뽑아 키프레임으로 옮겼다 — 키 사이는 직선이지만 촘촘해서 애펙 곡선과 같은 움직임이 된다.
+   2배 comp 값을 1배로. 위치는 모두 바닥 가운데 기준(같은 바닥선)이라 transform-origin 만 맞춘다.
+     모형   0–167 30px 들리며 96% → 167–300 반 크기로 줄며 120px 아래로 떨어지고 사라짐(빠르게 떨어져 살짝 감속)
+     빈 판  0–183 나타남(직선) · 90–300 버튼 크기로 줄어듦(앞쪽이 빠르다) · 183–333 15px 눌렸다 −1.4px 튀고 섬
+            (애펙은 10.5px — 튀는 게 더 보이게 1.4배로, 2026-10-17 요청)
+     버튼   167–333 4–15배 크기로 아래쪽에서 떠올라 제자리로 줄며 나타남 — 애펙에서 빈 판에 붙어 있어 판의 크기 · 튐을 함께 받는다
+            (화면에 보이는 크기와 바닥 위치를 toComp 로 잰 값)
+   펼치기는 접기를 거꾸로 — 애펙의 3s 이후와 같다.
+   길이는 애펙(333ms)의 1.54배인 514ms(10% → 다시 40% 늘림, 2026-10-17 요청). 위 ms 는 애펙 기준.
+   끝으로 갈수록 점점 느려지게(2026-10-17 요청) — 키프레임 자리를 ease-out(1−(1−t)²)으로 뒤로 밀었다.
+   펼치기를 reverse 로 돌리면 느린 끝이 앞으로 오므로, 펼치기는 같은 값을 거꾸로 놓고 따로 밀어 둔 *-unfold 키프레임을 쓴다.
+   가운데 맞춤(translate: -50% 0)과 세로 이동을 같은 translate 속성에 담는다 — transform 에 두면 scale 에 같이 늘어난다 */
+.modelOut {
+  transform-origin: 50% 100%;
+  animation: model-fold 514ms linear forwards;
   pointer-events: none;
 }
 
-@keyframes model-tuck {
-  to {
-    opacity: 0;
-    scale: 0.12;
-    translate: -50% 24px;
-  }
+.modelIn {
+  transform-origin: 50% 100%;
+  animation: model-unfold 514ms linear both;
 }
 
-@keyframes model-float-out {
-  to {
-    opacity: 0;
-    scale: 0.6;
-  }
+/* 접힌 동안 — 3D 는 살려 둔 채 보이지 않게만. visibility 는 쓰지 않는다(마커가 매 프레임 visible 로 덮어쓴다) */
+.modelHidden {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
 }
 
-@keyframes model-float-in {
+/* 다시 펼친 뒤 — 처음 등장 애니메이션이 또 돌지 않게 */
+.modelSettled {
+  animation: none;
+}
+
+/* 빈 판 — 버튼과 같은 하늘색 · 흰 테두리. 모서리는 애펙처럼 크기를 따라 늘었다 준다(가로 / 세로) */
+.morph {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-bottom: 20px;
+  translate: -50% 0;
+  z-index: 6;
+  box-sizing: border-box;
+  border: 1px solid var(--text-quaternary);
+  background: #d4dfe8;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.morphCollapse {
+  animation: morph-fold 514ms linear forwards;
+}
+
+.morphExpand {
+  animation: morph-unfold 514ms linear forwards;
+}
+
+/* 빈 판 속 평면도 그림 — 버튼 안쪽(66×43, 테두리 뺀 자리)과 같은 틀을 판 바닥 가운데에 두고 키운다 */
+.morphPlan {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 66px;
+  height: 43px;
+  /* 버튼처럼 그림 아래쪽이 틀 밖으로 나가면 잘라 낸다 */
+  overflow: hidden;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+}
+
+.morphCollapse .morphPlan {
+  animation: plan-fold 514ms linear forwards;
+}
+
+.morphExpand .morphPlan {
+  animation: plan-unfold 514ms linear forwards;
+}
+
+.morphPlan > span,
+.morphPlan > img {
+  position: absolute;
+}
+
+@keyframes model-appear {
   from {
     opacity: 0;
-    scale: 0.6;
   }
+}
+
+@keyframes model-fold {
+  0.00% { opacity: 1.000; translate: 0 0.0px; scale: 1.000; }
+  2.54% { opacity: 1.000; translate: 0 -0.9px; scale: 0.989; }
+  5.13% { opacity: 1.000; translate: 0 -3.0px; scale: 0.978; }
+  7.80% { opacity: 1.000; translate: 0 -6.4px; scale: 0.969; }
+  10.56% { opacity: 1.000; translate: 0 -10.4px; scale: 0.963; }
+  13.39% { opacity: 1.000; translate: 0 -14.8px; scale: 0.960; }
+  16.33% { opacity: 1.000; translate: 0 -19.1px; scale: 0.952; }
+  19.38% { opacity: 1.000; translate: 0 -23.1px; scale: 0.910; }
+  22.53% { opacity: 1.000; translate: 0 -26.5px; scale: 0.841; }
+  25.84% { opacity: 1.000; translate: 0 -28.6px; scale: 0.755; }
+  29.30% { opacity: 1.000; translate: 0 -29.5px; scale: 0.665; }
+  32.91% { opacity: 0.620; translate: 0 8.2px; scale: 0.583; }
+  36.75% { opacity: 0.324; translate: 0 46.1px; scale: 0.524; }
+  40.85% { opacity: 0.190; translate: 0 65.4px; scale: 0.500; }
+  45.22% { opacity: 0.102; translate: 0 77.0px; scale: 0.500; }
+  50.00% { opacity: 0.050; translate: 0 84.2px; scale: 0.500; }
+  55.29% { opacity: 0.020; translate: 0 88.5px; scale: 0.500; }
+  61.26% { opacity: 0.007; translate: 0 90.8px; scale: 0.500; }
+  68.38% { opacity: 0.000; translate: 0 91.5px; scale: 0.500; }
+  100.00% { opacity: 0.000; translate: 0 91.5px; scale: 0.500; }
+}
+@keyframes model-unfold {
+  0.00% { opacity: 0.000; translate: 0 91.5px; scale: 0.500; }
+  5.13% { opacity: 0.000; translate: 0 91.5px; scale: 0.500; }
+  7.81% { opacity: 0.007; translate: 0 90.8px; scale: 0.500; }
+  10.55% { opacity: 0.020; translate: 0 88.5px; scale: 0.500; }
+  13.40% { opacity: 0.050; translate: 0 84.2px; scale: 0.500; }
+  16.34% { opacity: 0.102; translate: 0 77.0px; scale: 0.500; }
+  19.37% { opacity: 0.190; translate: 0 65.4px; scale: 0.500; }
+  22.54% { opacity: 0.324; translate: 0 46.1px; scale: 0.524; }
+  25.84% { opacity: 0.620; translate: 0 8.2px; scale: 0.583; }
+  29.28% { opacity: 1.000; translate: 0 -29.5px; scale: 0.665; }
+  32.92% { opacity: 1.000; translate: 0 -28.6px; scale: 0.755; }
+  36.76% { opacity: 1.000; translate: 0 -26.5px; scale: 0.841; }
+  40.83% { opacity: 1.000; translate: 0 -23.1px; scale: 0.910; }
+  45.23% { opacity: 1.000; translate: 0 -19.1px; scale: 0.952; }
+  50.01% { opacity: 1.000; translate: 0 -14.8px; scale: 0.960; }
+  55.27% { opacity: 1.000; translate: 0 -10.4px; scale: 0.963; }
+  61.27% { opacity: 1.000; translate: 0 -6.4px; scale: 0.969; }
+  68.39% { opacity: 1.000; translate: 0 -3.0px; scale: 0.978; }
+  77.62% { opacity: 1.000; translate: 0 -0.9px; scale: 0.989; }
+  100.00% { opacity: 1.000; translate: 0 0.0px; scale: 1.000; }
+}
+@keyframes morph-fold {
+  0.00% { opacity: 0.000; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  5.13% { opacity: 0.182; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  10.56% { opacity: 0.364; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  13.39% { opacity: 0.454; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  16.33% { opacity: 0.546; width: 239.6px; height: 194.7px; border-radius: 28.2px / 34.6px; translate: -50% 0.0px; }
+  19.38% { opacity: 0.637; width: 236.8px; height: 192.2px; border-radius: 27.9px / 34.2px; translate: -50% 0.0px; }
+  22.53% { opacity: 0.727; width: 230.0px; height: 186.3px; border-radius: 27.1px / 33.1px; translate: -50% 0.0px; }
+  25.84% { opacity: 0.818; width: 216.0px; height: 174.1px; border-radius: 25.4px / 31.0px; translate: -50% 0.0px; }
+  29.30% { opacity: 0.909; width: 187.6px; height: 149.3px; border-radius: 22.1px / 26.5px; translate: -50% 0.0px; }
+  32.91% { opacity: 1.000; width: 143.3px; height: 110.6px; border-radius: 16.9px / 19.7px; translate: -50% 0.0px; }
+  36.75% { opacity: 1.000; width: 111.0px; height: 82.5px; border-radius: 13.1px / 14.7px; translate: -50% 3.8px; }
+  40.85% { opacity: 1.000; width: 92.5px; height: 66.4px; border-radius: 10.9px / 11.8px; translate: -50% 10.9px; }
+  45.22% { opacity: 1.000; width: 81.5px; height: 56.8px; border-radius: 9.6px / 10.1px; translate: -50% 14.7px; }
+  50.00% { opacity: 1.000; width: 74.7px; height: 50.9px; border-radius: 8.8px / 9.0px; translate: -50% 10.5px; }
+  55.29% { opacity: 1.000; width: 70.7px; height: 47.3px; border-radius: 8.3px / 8.4px; translate: -50% 2.8px; }
+  61.26% { opacity: 1.000; width: 68.6px; height: 45.5px; border-radius: 8.1px / 8.1px; translate: -50% -1.4px; }
+  68.38% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -1.1px; }
+  77.66% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -0.3px; }
+  100.00% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% 0.0px; }
+}
+@keyframes morph-unfold {
+  0.00% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% 0.0px; }
+  2.53% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -0.3px; }
+  5.13% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -1.1px; }
+  7.81% { opacity: 1.000; width: 68.6px; height: 45.5px; border-radius: 8.1px / 8.1px; translate: -50% -1.4px; }
+  10.55% { opacity: 1.000; width: 70.7px; height: 47.3px; border-radius: 8.3px / 8.4px; translate: -50% 2.8px; }
+  13.40% { opacity: 1.000; width: 74.7px; height: 50.9px; border-radius: 8.8px / 9.0px; translate: -50% 10.5px; }
+  16.34% { opacity: 1.000; width: 81.5px; height: 56.8px; border-radius: 9.6px / 10.1px; translate: -50% 14.7px; }
+  19.37% { opacity: 1.000; width: 92.5px; height: 66.4px; border-radius: 10.9px / 11.8px; translate: -50% 10.9px; }
+  22.54% { opacity: 1.000; width: 111.0px; height: 82.5px; border-radius: 13.1px / 14.7px; translate: -50% 3.8px; }
+  25.84% { opacity: 1.000; width: 143.3px; height: 110.6px; border-radius: 16.9px / 19.7px; translate: -50% 0.0px; }
+  29.28% { opacity: 0.909; width: 187.6px; height: 149.3px; border-radius: 22.1px / 26.5px; translate: -50% 0.0px; }
+  32.92% { opacity: 0.818; width: 216.0px; height: 174.1px; border-radius: 25.4px / 31.0px; translate: -50% 0.0px; }
+  36.76% { opacity: 0.727; width: 230.0px; height: 186.3px; border-radius: 27.1px / 33.1px; translate: -50% 0.0px; }
+  40.83% { opacity: 0.637; width: 236.8px; height: 192.2px; border-radius: 27.9px / 34.2px; translate: -50% 0.0px; }
+  45.23% { opacity: 0.546; width: 239.6px; height: 194.7px; border-radius: 28.2px / 34.6px; translate: -50% 0.0px; }
+  50.01% { opacity: 0.454; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  55.27% { opacity: 0.364; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  68.39% { opacity: 0.182; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  100.00% { opacity: 0.000; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+}
+
+/* 모형 상자 — 빈 판과 같은 크기 · 모서리 · 튐 (투명도만 없음) */
+@keyframes clip-fold {
+  0.00% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  5.13% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  10.56% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  13.39% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  16.33% { width: 239.6px; height: 194.7px; border-radius: 28.2px / 34.6px; translate: -50% 0.0px; }
+  19.38% { width: 236.8px; height: 192.2px; border-radius: 27.9px / 34.2px; translate: -50% 0.0px; }
+  22.53% { width: 230.0px; height: 186.3px; border-radius: 27.1px / 33.1px; translate: -50% 0.0px; }
+  25.84% { width: 216.0px; height: 174.1px; border-radius: 25.4px / 31.0px; translate: -50% 0.0px; }
+  29.30% { width: 187.6px; height: 149.3px; border-radius: 22.1px / 26.5px; translate: -50% 0.0px; }
+  32.91% { width: 143.3px; height: 110.6px; border-radius: 16.9px / 19.7px; translate: -50% 0.0px; }
+  36.75% { width: 111.0px; height: 82.5px; border-radius: 13.1px / 14.7px; translate: -50% 3.8px; }
+  40.85% { width: 92.5px; height: 66.4px; border-radius: 10.9px / 11.8px; translate: -50% 10.9px; }
+  45.22% { width: 81.5px; height: 56.8px; border-radius: 9.6px / 10.1px; translate: -50% 14.7px; }
+  50.00% { width: 74.7px; height: 50.9px; border-radius: 8.8px / 9.0px; translate: -50% 10.5px; }
+  55.29% { width: 70.7px; height: 47.3px; border-radius: 8.3px / 8.4px; translate: -50% 2.8px; }
+  61.26% { width: 68.6px; height: 45.5px; border-radius: 8.1px / 8.1px; translate: -50% -1.4px; }
+  68.38% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -1.1px; }
+  77.66% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -0.3px; }
+  100.00% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% 0.0px; }
+}
+@keyframes clip-unfold {
+  0.00% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% 0.0px; }
+  2.53% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -0.3px; }
+  5.13% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -1.1px; }
+  7.81% { width: 68.6px; height: 45.5px; border-radius: 8.1px / 8.1px; translate: -50% -1.4px; }
+  10.55% { width: 70.7px; height: 47.3px; border-radius: 8.3px / 8.4px; translate: -50% 2.8px; }
+  13.40% { width: 74.7px; height: 50.9px; border-radius: 8.8px / 9.0px; translate: -50% 10.5px; }
+  16.34% { width: 81.5px; height: 56.8px; border-radius: 9.6px / 10.1px; translate: -50% 14.7px; }
+  19.37% { width: 92.5px; height: 66.4px; border-radius: 10.9px / 11.8px; translate: -50% 10.9px; }
+  22.54% { width: 111.0px; height: 82.5px; border-radius: 13.1px / 14.7px; translate: -50% 3.8px; }
+  25.84% { width: 143.3px; height: 110.6px; border-radius: 16.9px / 19.7px; translate: -50% 0.0px; }
+  29.28% { width: 187.6px; height: 149.3px; border-radius: 22.1px / 26.5px; translate: -50% 0.0px; }
+  32.92% { width: 216.0px; height: 174.1px; border-radius: 25.4px / 31.0px; translate: -50% 0.0px; }
+  36.76% { width: 230.0px; height: 186.3px; border-radius: 27.1px / 33.1px; translate: -50% 0.0px; }
+  40.83% { width: 236.8px; height: 192.2px; border-radius: 27.9px / 34.2px; translate: -50% 0.0px; }
+  45.23% { width: 239.6px; height: 194.7px; border-radius: 28.2px / 34.6px; translate: -50% 0.0px; }
+  50.01% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  55.27% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  68.39% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+  100.00% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
+}
+@keyframes plan-fold {
+  0.00% { opacity: 0; translate: -50% 167.5px; scale: 15.5 17.52; }
+  29.30% { opacity: 0; translate: -50% 167.5px; scale: 15.5 17.52; }
+  32.91% { opacity: 0.380; translate: -50% 82.8px; scale: 8.59 9.47; }
+  36.75% { opacity: 0.631; translate: -50% 34.2px; scale: 4.41 4.73; }
+  40.85% { opacity: 0.770; translate: -50% 16.6px; scale: 2.76 2.88; }
+  45.22% { opacity: 0.867; translate: -50% 8.5px; scale: 1.94 1.98; }
+  50.00% { opacity: 0.920; translate: -50% 4.4px; scale: 1.48 1.5; }
+  55.29% { opacity: 0.961; translate: -50% 2px; scale: 1.23 1.23; }
+  61.26% { opacity: 0.983; translate: -50% 0.8px; scale: 1.08 1.08; }
+  68.38% { opacity: 0.996; translate: -50% 0.25px; scale: 1.02 1.02; }
+  77.66% { opacity: 0.999; translate: -50% 0.05px; scale: 1.005 1; }
+  100.00% { opacity: 1; translate: -50% 0; scale: 1; }
+}
+@keyframes plan-unfold {
+  0.00% { opacity: 1; translate: -50% 0; scale: 1; }
+  2.53% { opacity: 0.999; translate: -50% 0.05px; scale: 1.005 1; }
+  5.13% { opacity: 0.996; translate: -50% 0.25px; scale: 1.02 1.02; }
+  7.81% { opacity: 0.983; translate: -50% 0.8px; scale: 1.08 1.08; }
+  10.55% { opacity: 0.961; translate: -50% 2px; scale: 1.23 1.23; }
+  13.40% { opacity: 0.920; translate: -50% 4.4px; scale: 1.48 1.5; }
+  16.34% { opacity: 0.867; translate: -50% 8.5px; scale: 1.94 1.98; }
+  19.37% { opacity: 0.770; translate: -50% 16.6px; scale: 2.76 2.88; }
+  22.54% { opacity: 0.631; translate: -50% 34.2px; scale: 4.41 4.73; }
+  25.84% { opacity: 0.380; translate: -50% 82.8px; scale: 8.59 9.47; }
+  29.28% { opacity: 0; translate: -50% 167.5px; scale: 15.5 17.52; }
+  100.00% { opacity: 0; translate: -50% 167.5px; scale: 15.5 17.52; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .locationCard,
-  .locationTuck,
-  .locationClosing {
+  .modelIn,
+  .modelOut {
     animation: none;
   }
 }
@@ -258,19 +477,66 @@
   position: absolute;
   left: 50%;
   bottom: 100%;
-  margin-bottom: 14px;
+  /* Figma `2690:5010` — 하단 블록 위 20px, 가운데 */
+  margin-bottom: 20px;
   /* 가운데 맞춤은 transform 이 아니라 translate 속성으로 — 누름 반응(scale 속성)의 기준점이 요소 가운데에 오게 */
   translate: -50% 0;
   z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-9999);
-  background: rgba(0, 0, 0, 0.8);
-  color: var(--text-quaternary);
-  font-size: var(--font-size-12);
-  white-space: nowrap;
+  display: block;
+  width: 68px;
+  height: 45px;
+  padding: 0;
+  border: 1px solid var(--text-quaternary);
+  border-radius: var(--radius-8);
+  overflow: hidden;
+  /* 평면도 그림의 색은 Figma 값 그대로 — 토큰에 없는 지도 전용 톤 */
+  background: #d4dfe8;
+}
+
+.roomToggle > span,
+.roomToggle > img {
+  position: absolute;
+}
+
+.thumbFloor {
+  background: #b9cad8;
+}
+
+.thumbBase,
+.thumbWall {
+  background: var(--bg-quaternary);
+}
+
+.thumbRoom {
+  background: #89a7c0;
+}
+
+/* 찍은 자리 핀 — Figma 「핀 넘버 (소)」 20×24 자리(테두리 1px 를 뺀 안쪽 23 · 3).
+   물방울 에셋은 그림자 때문에 28×32 — 좌우 4px · 아래 8px 바깥으로 흘린다 */
+.thumbPin {
+  left: 23px;
+  top: 3px;
+  width: 20px;
+  height: 24px;
+}
+
+.thumbPin > img {
+  position: absolute;
+  max-width: none;
+}
+
+.thumbPinBody {
+  left: -4px;
+  top: 0;
+  width: 28px;
+  height: 32px;
+}
+
+.thumbPinDot {
+  left: 6px;
+  top: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 /* 최소화 — 떠 있는 모형의 오른쪽 위 모서리 가까이 (카드 배경이 없어 칸 모서리에 두면 모형과 떨어져 보인다) */

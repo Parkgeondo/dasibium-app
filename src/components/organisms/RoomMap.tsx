@@ -30,6 +30,8 @@ export interface RoomPin {
   thumb?: string;
   /** 번호 핀 대신 누를 수 없는 주황 점으로 (자리만 보여 줄 때) */
   dot?: boolean;
+  /** 번호 없이 찍은 자리만 — 점 + 퍼지는 원, 값이 있으면 그 글자(방 이름)를 말풍선으로 위에 단다 (사진 자세히 보기) */
+  spot?: string | true;
   /** 새로 추가된 사진 자리 (`freshPhotoRefs`) */
   fresh?: boolean;
 }
@@ -85,6 +87,10 @@ interface RoomMapProps {
    * null·없음이면 원래 높이로 돌아간다. 손잡이로 더 늘려 둔 높이는 줄이지 않는다
    */
   grow?: number | null;
+  /** 내려다보는 정도 — 카드 기본(0.8)보다 크면 더 위에서 본다 (`createRoomScene` elev) */
+  elev?: number;
+  /** 처음 뜰 때 돌면서 나타나는 등장 (기본 켬) */
+  intro?: boolean;
 }
 
 /* Figma 카드(345×195) 안에서 렌더 이미지(191×168)가 차지하던 자리.
@@ -139,6 +145,8 @@ export function RoomMap({
   rightInset,
   topDown = false,
   grow = null,
+  elev,
+  intro,
 }: RoomMapProps) {
   const baseHeight = typeof height === 'number' ? height : CARD_H;
   const [dragHeight, setDragHeight] = useState(baseHeight);
@@ -174,8 +182,8 @@ export function RoomMap({
 
   const markers: RoomMapMarker[] = pins.map((p) => ({
     key: `pin-${p.no}`,
-    kind: p.dot ? 'dot' : 'pin',
-    label: p.no,
+    kind: p.spot ? 'spot' : p.dot ? 'dot' : 'pin',
+    label: typeof p.spot === 'string' ? p.spot : p.no,
     ...toPlanFraction(p.x, p.y),
     h: p.h ?? DEFAULT_PIN_H,
     dim: p.dim,
@@ -249,6 +257,8 @@ export function RoomMap({
               onOpenPin={onOpenPin}
               rightInset={rightInset}
               topDown={topDown}
+              elev={elev}
+              intro={intro}
               focus={
                 focus
                   ? (() => {

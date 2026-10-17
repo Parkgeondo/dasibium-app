@@ -36,7 +36,7 @@ export type RoomToolsPin = RoomPin & { room?: string; label?: string };
 
 /** 방을 골랐을 때 늘릴 카드 높이 — 세로 썸네일(142)과 방 전체가 함께 들어오게 */
 const GROW_H = 340;
-/** 방 탭 맨 앞 「전체」 — 방에 다가가지 않고 집 전체 핀 · 사진을 본다 (보는 지도만, 2026-10-16) */
+/** 방 탭 맨 앞 「전체」 — 방에 다가가지 않고 집 전체 핀 · 사진을 본다 (2026-10-16 보는 지도, 2026-10-17 자리 고르는 지도도) */
 const ALL = '__all';
 
 /** 지도 위 방 하나 — 조립한 집이면 방 구획, 그려서 만든 한 칸 집이면 핀에 적힌 방 이름 */
@@ -149,7 +149,16 @@ export function RoomToolsMap({
   /* 보는 지도는 처음부터 사진이 가장 많은 방을 골라 둔다 — "방을 골라야 사진이 나온다"는 빈 상태가 없게.
      자리 고르는 단계는 직접 고르게 둔다(엉뚱한 방에 자리를 찍지 않게) */
   const [roomPick, setRoomPick] = useState<string | null>(
-    () => areaIdByName(initialRoom) ?? (!steps && selectedPin == null ? (listed[0]?.id ?? null) : null),
+    () =>
+      areaIdByName(initialRoom) ??
+      (steps
+        ? ALL
+        : selectedPin == null
+          ? /* 핀 있는 방이 하나도 없으면(퇴거 기록 처음) 빈 방 대신 「전체」 */
+            listed[0] && countIn(listed[0].id) > 0
+            ? listed[0].id
+            : ALL
+          : null),
   );
   const [pinPick, setPinPick] = useState<number | string | null>(null);
   /* 지금 펼쳐 둔 핀 — 고른 표시(pinPick)와 따로 둔다(바깥에서 고른 핀은 접혀도 고른 표시가 남는다).
@@ -169,7 +178,21 @@ export function RoomToolsMap({
       d: Math.abs(a.box.y1 - a.box.y0),
     };
   };
+  /* 집 전체 바닥 — 「전체」를 골랐을 때 「새로 표시하기」가 집 한가운데 근처에 핀을 떨어뜨린다 */
+  const house = toCardPercent(0, 0);
+  const houseEnd = toCardPercent(1, 1);
+  const houseCenter: RoomCenter = {
+    x: (house.x + houseEnd.x) / 2,
+    y: (house.y + houseEnd.y) / 2,
+    h: 0,
+    w: Math.abs(houseEnd.x - house.x),
+    d: Math.abs(houseEnd.y - house.y),
+  };
   const notify = (id: string | null, how: 'init' | 'user') => {
+    if (id === ALL) {
+      onRoomChange?.({ name: '', pins: pins.map((p) => p.no), center: houseCenter }, how);
+      return;
+    }
     const a = areas.find((x) => x.id === id);
     onRoomChange?.(a ? { name: a.name, pins: pinsIn(a.id).map((p) => p.no), center: centerOf(a) } : null, how);
   };
@@ -243,8 +266,8 @@ export function RoomToolsMap({
   const bar = listed.length > 0 ? (
     <RoomPinBar
       rooms={[
-        /* 자리 고르는 단계엔 「전체」가 없다 — 방을 하나 골라야 2단계로 간다 */
-        ...(steps ? [] : [{ id: ALL, name: '전체', count: pins.filter((p) => !p.dot).length }]),
+        /* 자리 고르는 단계도 「전체」부터 — 보는 지도와 같은 탭 줄(2026-10-17). 전체에선 2단계가 집의 핀 전부 */
+        { id: ALL, name: '전체', count: pins.filter((p) => !p.dot).length },
         ...listed.map((a) => ({ id: a.id, name: a.name, count: countIn(a.id) })),
       ]}
       value={roomPick}
@@ -270,6 +293,7 @@ export function RoomToolsMap({
         if (hit && !hit.thumb) onPinClick?.(no);
       }}
       foot={barFoot}
+      emptyText={roomPick === ALL ? '아직 핀이 없어요' : undefined}
     />
   ) : (
     empty && <p className={styles.empty}>{empty}</p>
@@ -293,13 +317,14 @@ export function RoomToolsMap({
         height={height}
         expandable={expandable}
         focus={picked?.box ?? null}
-        /* 보는 지도(손잡이가 달린 카드)는 방을 고르면 세로로 늘리고 그 방을 위에서 내려다본다 —
-           자리를 찍는 지도(높이 고정)는 벽 높이를 찍어야 해서 비스듬한 시점 그대로 */
-        topDown={!!expandable && !!picked}
+        /* 방을 고르면 그 방을 위에서 내려다본다 — 보는 지도도 자리를 찍는 시트 속 지도도 같게(2026-10-17 요청).
+           세로로 늘리는 건 보는 지도(손잡이가 달린 카드)만 — 아래 grow */
+        topDown={!!picked}
         /* 단계로 고르는 시트는 늘리지 않는다 — 늘리면 2단계(자리 고르기)가 시트 아래로 밀려 안 보인다.
+           시트 밖 단계 지도(이의 등록 — 높이를 안 정한 지도)는 보는 지도처럼 늘린다.
            「전체」도 늘린 높이 그대로 — 방 ↔ 전체를 오갈 때마다 카드가 줄었다 늘면 아래 탭 · 사진 줄이 145px 씩
            오르내리고, 그동안 3D 가 매 프레임 크기를 다시 맞추며 집 전체로 돌아가는 카메라가 툭툭 끊겼다 */
-        grow={expandable && !steps && (picked || roomPick === ALL) ? GROW_H : null}
+        grow={expandable && !(steps && height != null) && (picked || roomPick === ALL) ? GROW_H : null}
         highlight={picked?.box ?? null}
         labels={labels}
         caption={!picked && roomPick !== ALL && pins.length > 0 ? (steps ? '먼저 방을 골라 주세요' : '방을 누르면 핀이 보여요') : undefined}

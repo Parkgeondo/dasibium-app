@@ -874,6 +874,19 @@ const spotOf = (itemId: string, name: string): Spot =>
   SPOT_OF[itemId] ??
   (/방문|문 /.test(name) ? 'door' : /전등|조명/.test(name) ? 'ceiling' : /창|에어컨|실외기/.test(name) ? 'exterior' : /바닥|장판|마루/.test(name) ? 'floor' : 'wall');
 
+/**
+ * 기록에 아직 없는 항목의 자리(빠진 항목 추가 요청) — 그 방 한가운데. 전등 같은 천장 항목이면 천장 높이로.
+ * 카드 % 좌표 · 방 구획이 없는 집이면 null
+ */
+export function roomSpot(room: DrawnRoom | null | undefined, roomName: string, itemName: string) {
+  const pieces = (room?.rooms ?? []).filter((r) => r.kind !== 'stair');
+  const r = room && pieces.length ? pieceFor(pieces, roomName) : undefined;
+  if (!room || !r) return null;
+  const b = planBounds(room.plan);
+  const c = toCardPct(((r.x + r.w / 2) * GRID - b.x0) / b.w, ((r.y + r.h / 2) * GRID - b.y0) / b.h);
+  return { ...c, h: spotOf('', itemName) === 'ceiling' ? 0.95 : 0 };
+}
+
 function placeRecordPins(room: DrawnRoom, items: RecordItem[], damage: DamagePin[] = []) {
   const pieces = room.rooms ?? [];
   if (!pieces.length) return;

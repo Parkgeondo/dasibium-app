@@ -116,6 +116,9 @@
   --pin-open-scale-from: 0.4;
   --pin-settle-duration: var(--motion-slow);
   --pin-dim-duration: var(--motion-base);
+  /* 자리를 옮기면 아래 끝을 축으로 좌우로 살짝 흔들린다 */
+  --pin-wobble-duration: 480ms;
+  --pin-wobble-angle: 12deg;
 
   /* Room bar — 3D 지도 아래 방 탭 · 사진 줄. 주황 밑줄이 고른 탭으로 미끄러지고,
      사진 줄은 고른 탭 쪽에서 밀려 들어오며 사진이 한 칸씩 차례로 뜬다 */

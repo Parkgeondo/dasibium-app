@@ -89,6 +89,8 @@ export const motionGroups: MotionGroup[] = [
       { name: '--pin-open-scale-from', desc: '썸네일이 얼마나 작게 시작하는지' },
       { name: '--pin-settle-duration', from: '--motion-slow', desc: '썸네일을 접으면 핀이 다시 서는 시간' },
       { name: '--pin-dim-duration', from: '--motion-base', desc: '다른 핀을 고르면 나머지가 흐려지는 시간' },
+      { name: '--pin-wobble-duration', desc: '핀 자리를 옮기면 좌우로 흔들리는 시간' },
+      { name: '--pin-wobble-angle', desc: '흔들릴 때 기우는 각도 (아래 끝이 축)' },
       { name: '--roombar-ink-duration', from: '--motion-slow', desc: '방 탭 밑줄이 고른 탭으로 미끄러지는 시간' },
       { name: '--roombar-ink-ease', from: '--motion-ease-move', desc: '밑줄이 미끄러지는 곡선' },
       { name: '--roombar-panel-duration', from: '--motion-slow', desc: '방을 바꾸면 사진 줄이 밀려 들어오는 시간' },

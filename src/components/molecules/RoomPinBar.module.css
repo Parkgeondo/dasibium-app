@@ -39,6 +39,18 @@
   gap: var(--margin-8);
 }
 
+/* 사진 줄 바로 아래 「…에 찍은 사진 N장」은 사진에 붙여 보이게 — 줄 높이가 「자세히보기」 누름 영역(44)이라
+   글씨가 가운데에 앉아 사진과 30px 가까이 떠 보였다. 누름 영역은 그대로 두고 줄만 위로 당겨 글씨까지 8 남짓 */
+.tabPanel + .foot {
+  margin-top: -20px;
+  /* 당겨 올린 줄의 빈 곳이 사진 아래 끝 누름을 가로채지 않게 — 글씨 · 버튼만 누른다 */
+  pointer-events: none;
+}
+
+.tabPanel + .foot > * {
+  pointer-events: auto;
+}
+
 /* 단계 제목 — 번호 원 + 제목 */
 .stepHead {
   display: flex;
@@ -49,6 +61,11 @@
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
   color: var(--text-primary);
+}
+
+/* 단계 제목과 바로 아래 탭 줄은 한 묶음 — 줄 간격(14)보다 붙여 8 로 */
+.stepHead + .tabs {
+  margin-top: calc(var(--margin-8) - var(--margin-14));
 }
 
 .stepNo {
