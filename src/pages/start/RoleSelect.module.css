@@ -58,22 +58,15 @@
 }
 
 .label {
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: var(--radius-9999);
-  background: var(--bg-quaternary);
-  font-size: var(--font-size-12);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
-  color: var(--text-secondary);
-  transition:
-    background-color var(--reveal-duration) ease,
-    color var(--reveal-duration) ease;
+  color: var(--text-tertiary);
+  transition: color var(--reveal-duration) ease;
 }
 
 .on .label {
-  background: var(--brand-primary);
-  color: var(--button-text-on-brand);
+  color: var(--text-brand);
 }
 
 .cardTitle {
@@ -87,7 +80,7 @@
 .desc {
   margin-top: 4px;
   white-space: pre-line;
-  font-size: var(--font-size-13);
+  font-size: var(--font-size-14);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
 }
@@ -122,7 +115,7 @@
 
 .reset {
   padding: 8px;
-  font-size: var(--font-size-13);
+  font-size: var(--font-size-14);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
   text-decoration: underline;

@@ -83,7 +83,7 @@ export function BuildingCard({
       </span>
 
       {/* 고르는 중에는 "들어가기" 화살표를 감춘다 */}
-      {!selectMode && <AssetIcon name="more-dots" size={31} />}
+      {!selectMode && <AssetIcon name="chevron-row" size={31} />}
     </Pressable>
   );
 }

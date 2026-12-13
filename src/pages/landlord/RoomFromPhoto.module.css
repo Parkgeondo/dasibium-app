@@ -21,9 +21,8 @@
   left: 0;
   right: 0;
   top: 0;
-  height: 64px;
-  background: linear-gradient(to bottom, rgba(255, 113, 25, 0), rgba(255, 113, 25, 0.28));
-  border-bottom: 2px solid var(--brand-primary);
+  height: 0;
+  border-bottom: var(--stroke-2) solid var(--brand-primary);
   animation: scan 1.6s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -31,27 +30,27 @@
 /* 사진 높이를 모르므로 top 을 % 로 움직인다 */
 @keyframes scan {
   from {
-    top: -64px;
+    top: 0;
   }
   to {
-    top: calc(100% - 64px);
+    top: calc(100% - var(--stroke-2));
   }
 }
 
 .steps {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  left: var(--margin-12);
+  right: var(--margin-12);
+  bottom: var(--margin-12);
   margin: 0;
-  padding: 14px 16px;
+  padding: var(--margin-14) var(--margin-16);
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: var(--shadow-02);
+  gap: var(--margin-10);
+  border-radius: var(--card-radius);
+  border: var(--stroke-1) solid var(--card-border);
+  background: var(--bg-inverse);
 }
 
 .steps li {
@@ -72,8 +71,8 @@
   height: 20px;
   box-sizing: border-box;
   border-radius: 50%;
-  border: 1.5px solid var(--line-default, #d5dbe3);
-  color: #fff;
+  border: 1.5px solid var(--border-secondary);
+  color: var(--text-quaternary);
   transition: background 0.2s, border-color 0.2s;
 }
 

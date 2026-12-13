@@ -33,14 +33,10 @@
   width: 6px;
 }
 
-/* 원본 색 그대로 — 임대인 #F55E1D, 임차인 #43B4FF (CTA 의 브랜드색보다 한 톤 밝다) */
+/* 현재 장 표시 — 역할 색(임대인 오렌지 / 임차인 파랑)을 토큰으로 맞춘다 */
 .dotOn {
   width: 15px;
-  background: #f55e1d;
-}
-
-[data-role='tenant'] .dotOn {
-  background: #43b4ff;
+  background: var(--brand-primary);
 }
 
 .slide {

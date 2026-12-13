@@ -370,7 +370,7 @@
 }
 
 .progressName span {
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
@@ -387,7 +387,7 @@
 .noticeSub {
   display: block;
   margin-top: var(--margin-2);
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
@@ -424,10 +424,8 @@
 .startPlus {
   position: relative;
   flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
+  width: 32px;
+  height: 32px;
 }
 
 .startPlus::before,
@@ -437,9 +435,9 @@
   left: 50%;
   top: 50%;
   width: 20px;
-  height: 3px;
-  border-radius: 2px;
-  background: #fff;
+  height: 2.5px;
+  border-radius: var(--radius-9999);
+  background: var(--text-quaternary);
   transform: translate(-50%, -50%);
 }
 
@@ -493,14 +491,14 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
 }
 
 .replySub {
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
@@ -540,7 +538,7 @@
 }
 
 .scheduleWhen span {
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);

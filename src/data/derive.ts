@@ -62,7 +62,7 @@ export function contractLine(c: Contract): string | undefined {
     c.monthlyRent ? `월세 ${Math.round(c.monthlyRent / 10_000)}만원` : null,
     c.endDate ? `${c.endDate} 만료` : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(' · ') : undefined;
+  return parts.length ? parts.join(', ') : undefined;
 }
 
 /**

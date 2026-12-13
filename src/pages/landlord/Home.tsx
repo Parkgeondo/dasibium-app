@@ -94,7 +94,7 @@ export default function LandlordHome() {
           </>
         }
       >
-        <b>{households}가구</b> 중 <b>{tenants.length}가구</b> 임대 중 · 세입자 <b>{occupants}명</b>
+        <b>{households}가구</b> 중 <b>{tenants.length}가구</b> 임대 중, 세입자 <b>{occupants}명</b>
       </Greeting>
 
       {/* 위 카드 묶음 — 답이 필요해요(이의, 있을 때만) · 새 입주 기록. 둘 사이 12, 인사와 20 (2026-11-26 간격 정리)

@@ -105,10 +105,10 @@
 
 /* 원본 11.5px · #8a94a2 — 인용문(14 · text-tertiary)보다 한 단계 더 물러난 날짜 */
 .date {
-  font-size: 11.5px;
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-regular);
   line-height: normal;
-  color: #8a94a2;
+  color: var(--text-disable);
   font-variant-numeric: tabular-nums;
 }
 

@@ -119,7 +119,7 @@
   --icon-tertiary: #747683;
   --icon-disable: #bbbbc9;
   --icon-inverse: #ffffff;
-  --icon-brand: #e67e22;
+  --icon-brand: var(--brand-primary);
 
   /* Background Color */
   --bg-inverse: #ffffff;
@@ -137,7 +137,7 @@
   /* Label Color — 버튼·입력 상태색 */
   --label-focus: #ff7119;
   --label-border: #8b96a4;
-  --label-brand-default: #e67e22;
+  --label-brand-default: var(--brand-primary);
   --label-brand-hover: #ce711e;
   --label-brand-press: #b8651b;
   --label-brand-focus: #f3bf8a;
@@ -174,6 +174,11 @@
   --opacity-70: #111111b2;
   --opacity-80: #111111cc;
   --opacity-90: #111111e5;
+
+  /* Dark surface (네이비 정산 히어로 등 어두운 면 위 전용) */
+  --text-on-dark-muted: #828ead;
+  --border-on-dark: #3b4663;
+  --semantic-error-on-dark: #ff6b51;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
