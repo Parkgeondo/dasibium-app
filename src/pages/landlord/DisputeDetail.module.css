@@ -51,6 +51,12 @@
   white-space: nowrap;
 }
 
+/* 꺾쇠가 31×31 상자의 오른쪽(x 19~29)에 그려져 있다 — 상자 가운데로 돌리면
+   펼칠 때 왼쪽으로 17px 날아갔다 돌아온다. 꺾쇠 자기 중심을 축으로 돌린다 */
+.moreIcon {
+  transform-origin: 24px 15.5px;
+}
+
 .rows {
   display: flex;
   flex-direction: column;

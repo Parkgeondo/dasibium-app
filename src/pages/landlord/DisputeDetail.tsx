@@ -159,7 +159,7 @@ export default function DisputeDetail({ role = 'landlord' }: { role?: Role }) {
               <b>계약 기본 정보</b>
               <span className={styles.more}>
                 자세히보기
-                <AssetIcon name="chevron-card-down" size={31} rotate={open ? 180 : 0} />
+                <AssetIcon name="chevron-card-down" size={31} rotate={open ? 180 : 0} className={styles.moreIcon} />
               </span>
             </Pressable>
 
