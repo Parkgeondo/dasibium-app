@@ -22,6 +22,7 @@ export function useCaptureShortcut(target: RefObject<HTMLElement | null>) {
       let restore = () => {};
       try {
         if (full) restore = await expandForFullCapture(el);
+        await loadLazyImages(el);
         const { domToBlob, domToCanvas } = await import('modern-screenshot');
         const opts = {
           // 가로로 넘겨 둔 필름스트립·캐러셀, 내려 둔 본문이 처음 위치로 돌아가 찍히지 않게
@@ -61,6 +62,17 @@ export function useCaptureShortcut(target: RefObject<HTMLElement | null>) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [target]);
+}
+
+/**
+ * 화면 밖이라 아직 안 불러온 loading="lazy" 사진(가로로 넘기는 핀 바 등)을 지금 불러온다.
+ * 그대로 두면 modern-screenshot 이 그 사진이 뜨길 기본 30초(timeout)씩 기다려
+ * 사진 많은 화면(임차인 상태 확인)은 단축키를 눌러도 한참 반응이 없었다 — 31초 → 1초.
+ */
+async function loadLazyImages(root: HTMLElement) {
+  const pending = [...root.querySelectorAll('img')].filter((img) => !img.complete);
+  pending.forEach((img) => (img.loading = 'eager'));
+  await Promise.all(pending.map((img) => img.decode().catch(() => {})));
 }
 
 /**

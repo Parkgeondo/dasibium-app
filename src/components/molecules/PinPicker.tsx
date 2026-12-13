@@ -58,7 +58,9 @@ export function PinPicker({ pins, value, onChange, onNew, newOn, afterSrc }: Pin
             <span className={`${styles.thumbWrap} ${on ? styles.on : ''}`}>
               <img src={photoSrc(p.photo)} alt="" loading="lazy" />
               <span className={styles.pinBadge}>
-                <span>{p.no}</span>
+                {/* 핀 모양은 진짜 요소로 — 화면 캡처가 ::before 배경 SVG 를 빼먹는다 (RoomPinBar 와 같은 이유) */}
+                <span className={styles.pinShape} aria-hidden />
+                <span className={styles.pinNo}>{p.no}</span>
               </span>
               {/* 모든 후보에 깔아 두고 고른 것만 보인다 — 늘 그려 둬야 나타날 때도 사라질 때도 이어서 움직인다 */}
               {afterSrc && (

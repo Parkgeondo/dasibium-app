@@ -53,7 +53,9 @@ export default function CameraPage() {
                그 전에 입주 기록과 똑같이 동그라미로 강조할 곳을 찍는다. */
             addPhoto(exitShotKey(itemId), dataUrl);
             startDraft(dataUrl);
-            navigate(`/landlord/exit/${itemId}/mark?next=exit`, { replace: true });
+            /* 사진 자세히 보기의 「이 자리 파손 남기기」로 왔으면 그 자리(spot)를 판정 시트까지 넘긴다 */
+            const spot = search.get('spot');
+            navigate(`/landlord/exit/${itemId}/mark?next=exit${spot ? `&spot=${spot}` : ''}`, { replace: true });
           } else if (next === 'request') {
             /* 임차인이 "이 항목도 넣어 달라"며 보낼 사진 — 임대인 촬영과 같은 강조 표시 단계를 거친다 */
             const key = newRequestShotKey();

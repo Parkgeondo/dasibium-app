@@ -12,14 +12,25 @@ interface ReasonCardProps {
   /** 이 이의의 대화에 아직 안 본 메시지 수 — 있으면 제목 옆에 빨간 숫자 */
   unread?: number;
   onClick?: () => void;
+  /** 정산 지도의 파손 핀 번호 — 주면 사진 모서리에 같은 번호의 빨간 핀을 단다 */
+  pinNo?: number;
 }
 
 /** Figma `1610:3522` 정보 카드 — 차감 근거 · 이의 항목에서 함께 쓴다 */
-export function ReasonCard({ photo, title, amount, quote, date, unread = 0, onClick }: ReasonCardProps) {
+export function ReasonCard({ photo, title, amount, quote, date, unread = 0, onClick, pinNo }: ReasonCardProps) {
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag {...(onClick ? { type: 'button' as const, onClick } : {})} className={styles.card}>
-      <img src={photo} alt="" />
+      {pinNo != null ? (
+        <span className={styles.photoWrap}>
+          <img src={photo} alt="" />
+          <span className={styles.pin} aria-label={`지도 핀 ${pinNo}`}>
+            <span>{pinNo}</span>
+          </span>
+        </span>
+      ) : (
+        <img src={photo} alt="" />
+      )}
       <span className={styles.body}>
         <span className={styles.titleRow}>
           <b>

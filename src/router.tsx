@@ -46,8 +46,25 @@ import TenantChat from './pages/tenant/Chat';
 import TenantSign from './pages/tenant/Sign';
 import TenantMore from './pages/tenant/More';
 
+/* 시작 화면 — 역할 고르기 → 역할별 온보딩 */
+import { StartShell } from './pages/start/StartShell';
+import RoleSelect from './pages/start/RoleSelect';
+import Onboarding from './pages/start/Onboarding';
+
+/* 포트폴리오 빌드(VITE_PORTFOLIO=1)는 시작 화면부터, UT 사이트는 지금처럼 임대인 홈부터 */
+const HOME = import.meta.env.VITE_PORTFOLIO ? '/start' : '/landlord';
+
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/landlord" replace /> },
+  { path: '/', element: <Navigate to={HOME} replace /> },
+
+  {
+    path: '/start',
+    element: <StartShell />,
+    children: [
+      { index: true, element: <RoleSelect /> },
+      { path: ':role', element: <Onboarding /> },
+    ],
+  },
 
   {
     path: '/landlord',
@@ -120,5 +137,16 @@ export const router = createBrowserRouter([
     ],
   },
 
-  { path: '*', element: <Navigate to="/landlord" replace /> },
+  /* 모션 에디터 — 개발 서버에만 있다 (3D 카메라 움직임을 키프레임으로 고치는 도구) */
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/dev/motion-editor',
+          hydrateFallbackElement: <></>,
+          lazy: async () => ({ Component: (await import('./pages/dev/MotionEditor')).default }),
+        },
+      ]
+    : []),
+
+  { path: '*', element: <Navigate to={HOME} replace /> },
 ]);

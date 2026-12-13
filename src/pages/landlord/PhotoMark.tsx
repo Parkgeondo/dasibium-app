@@ -128,7 +128,10 @@ export default function PhotoMark() {
           onBack={() => {
             /* 고치러 왔으면 바꾼 표시를 버리고 시트로 돌아간다 */
             if (editKey) navigate(-1);
-            else if (forExit) navigate(`/landlord/exit/${itemId}/camera?next=exit`, { replace: true });
+            else if (forExit)
+              navigate(`/landlord/exit/${itemId}/camera?next=exit${search.get('spot') ? `&spot=${search.get('spot')}` : ''}`, {
+                replace: true,
+              });
             else if (forRequest)
               navigate('/tenant/items/new/camera?next=request', { replace: true });
             else if (forObjection && fromPhoto) navigate(-1);
@@ -177,7 +180,9 @@ export default function PhotoMark() {
                 exitShotKey(itemId),
                 activeNo != null ? marks.map((m) => (m.no === activeNo ? { ...m, memo } : m)) : marks,
               );
-              navigate(`/landlord/exit/${itemId}?shot=1`, { replace: true });
+              /* 사진 자세히 보기에서 왔으면 그 사진의 자리를 위치로 미리 넘긴다(이의와 같은 규칙) */
+              const spot = search.get('spot');
+              navigate(`/landlord/exit/${itemId}?shot=1${spot ? `&spot=${spot}` : ''}`, { replace: true });
               return;
             }
             navigate(`/landlord/records/${itemId}/category`, { replace: true });

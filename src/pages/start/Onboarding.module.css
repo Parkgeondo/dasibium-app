@@ -1,0 +1,101 @@
+/* Figma 온보딩 l1–l4 · r1–r4 (375×851)
+   상태바 → 장 표시(위 20) → 제목(위 42) → 그림 375×576 → Bottom CTA */
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* 장 표시 — 지금 장은 15×6 알약, 나머지는 6×6 점, 사이 4 */
+.dots {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 20px;
+}
+
+.dot,
+.dotOn {
+  height: 6px;
+  border-radius: var(--radius-9999);
+  background: var(--bg-primary);
+  transition:
+    width var(--reveal-duration) var(--reveal-ease),
+    background-color var(--reveal-duration) ease;
+}
+
+.dot {
+  width: 6px;
+}
+
+/* 원본 색 그대로 — 임대인 #F55E1D, 임차인 #43B4FF (CTA 의 브랜드색보다 한 톤 밝다) */
+.dotOn {
+  width: 15px;
+  background: #f55e1d;
+}
+
+[data-role='tenant'] .dotOn {
+  background: #43b4ff;
+}
+
+.slide {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: slide-in var(--reveal-duration) var(--reveal-ease) backwards;
+}
+
+.title {
+  flex: 0 0 auto;
+  margin: 42px 0 0;
+  padding: 0 var(--margin-default);
+  min-height: 56px;
+  white-space: pre-line;
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+/* 그림 칸 — 원본은 576 높이. 화면이 낮으면 잘리지 않게 줄여서 가운데 둔다 */
+.art {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.art img {
+  width: 100%;
+  max-width: 375px;
+  height: 100%;
+  max-height: 576px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* r1 — 그림 배경(위아래 흰색, 가운데 #F3F7FA)을 칸 전체에 깔아 줄어든 그림 옆이 끊겨 보이지 않게 */
+.wash {
+  background: linear-gradient(#fff 9%, #f3f7fa 27%, #f3f7fa 81%, #fff 99%);
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
+}

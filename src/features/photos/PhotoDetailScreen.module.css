@@ -184,14 +184,9 @@
   pointer-events: none;
 }
 
-.clipFold {
+/* 접고 펼치는 동안 — 크기 · 모서리 · 튐은 클립이 준다(features/photos/locFold.ts) */
+.clipFolding {
   overflow: hidden;
-  animation: clip-fold 514ms linear forwards;
-}
-
-.clipUnfold {
-  overflow: hidden;
-  animation: clip-unfold 514ms linear forwards;
 }
 
 .locationCard {
@@ -228,13 +223,13 @@
    가운데 맞춤(translate: -50% 0)과 세로 이동을 같은 translate 속성에 담는다 — transform 에 두면 scale 에 같이 늘어난다 */
 .modelOut {
   transform-origin: 50% 100%;
-  animation: model-fold 514ms linear forwards;
+  animation: none;
   pointer-events: none;
 }
 
 .modelIn {
   transform-origin: 50% 100%;
-  animation: model-unfold 514ms linear both;
+  animation: none;
 }
 
 /* 접힌 동안 — 3D 는 살려 둔 채 보이지 않게만. visibility 는 쓰지 않는다(마커가 매 프레임 visible 로 덮어쓴다) */
@@ -264,14 +259,6 @@
   pointer-events: none;
 }
 
-.morphCollapse {
-  animation: morph-fold 514ms linear forwards;
-}
-
-.morphExpand {
-  animation: morph-unfold 514ms linear forwards;
-}
-
 /* 빈 판 속 평면도 그림 — 버튼 안쪽(66×43, 테두리 뺀 자리)과 같은 틀을 판 바닥 가운데에 두고 키운다 */
 .morphPlan {
   position: absolute;
@@ -285,14 +272,6 @@
   transform-origin: 50% 100%;
 }
 
-.morphCollapse .morphPlan {
-  animation: plan-fold 514ms linear forwards;
-}
-
-.morphExpand .morphPlan {
-  animation: plan-unfold 514ms linear forwards;
-}
-
 .morphPlan > span,
 .morphPlan > img {
   position: absolute;
@@ -304,164 +283,7 @@
   }
 }
 
-@keyframes model-fold {
-  0.00% { opacity: 1.000; translate: 0 0.0px; scale: 1.000; }
-  2.54% { opacity: 1.000; translate: 0 -0.9px; scale: 0.989; }
-  5.13% { opacity: 1.000; translate: 0 -3.0px; scale: 0.978; }
-  7.80% { opacity: 1.000; translate: 0 -6.4px; scale: 0.969; }
-  10.56% { opacity: 1.000; translate: 0 -10.4px; scale: 0.963; }
-  13.39% { opacity: 1.000; translate: 0 -14.8px; scale: 0.960; }
-  16.33% { opacity: 1.000; translate: 0 -19.1px; scale: 0.952; }
-  19.38% { opacity: 1.000; translate: 0 -23.1px; scale: 0.910; }
-  22.53% { opacity: 1.000; translate: 0 -26.5px; scale: 0.841; }
-  25.84% { opacity: 1.000; translate: 0 -28.6px; scale: 0.755; }
-  29.30% { opacity: 1.000; translate: 0 -29.5px; scale: 0.665; }
-  32.91% { opacity: 0.620; translate: 0 8.2px; scale: 0.583; }
-  36.75% { opacity: 0.324; translate: 0 46.1px; scale: 0.524; }
-  40.85% { opacity: 0.190; translate: 0 65.4px; scale: 0.500; }
-  45.22% { opacity: 0.102; translate: 0 77.0px; scale: 0.500; }
-  50.00% { opacity: 0.050; translate: 0 84.2px; scale: 0.500; }
-  55.29% { opacity: 0.020; translate: 0 88.5px; scale: 0.500; }
-  61.26% { opacity: 0.007; translate: 0 90.8px; scale: 0.500; }
-  68.38% { opacity: 0.000; translate: 0 91.5px; scale: 0.500; }
-  100.00% { opacity: 0.000; translate: 0 91.5px; scale: 0.500; }
-}
-@keyframes model-unfold {
-  0.00% { opacity: 0.000; translate: 0 91.5px; scale: 0.500; }
-  5.13% { opacity: 0.000; translate: 0 91.5px; scale: 0.500; }
-  7.81% { opacity: 0.007; translate: 0 90.8px; scale: 0.500; }
-  10.55% { opacity: 0.020; translate: 0 88.5px; scale: 0.500; }
-  13.40% { opacity: 0.050; translate: 0 84.2px; scale: 0.500; }
-  16.34% { opacity: 0.102; translate: 0 77.0px; scale: 0.500; }
-  19.37% { opacity: 0.190; translate: 0 65.4px; scale: 0.500; }
-  22.54% { opacity: 0.324; translate: 0 46.1px; scale: 0.524; }
-  25.84% { opacity: 0.620; translate: 0 8.2px; scale: 0.583; }
-  29.28% { opacity: 1.000; translate: 0 -29.5px; scale: 0.665; }
-  32.92% { opacity: 1.000; translate: 0 -28.6px; scale: 0.755; }
-  36.76% { opacity: 1.000; translate: 0 -26.5px; scale: 0.841; }
-  40.83% { opacity: 1.000; translate: 0 -23.1px; scale: 0.910; }
-  45.23% { opacity: 1.000; translate: 0 -19.1px; scale: 0.952; }
-  50.01% { opacity: 1.000; translate: 0 -14.8px; scale: 0.960; }
-  55.27% { opacity: 1.000; translate: 0 -10.4px; scale: 0.963; }
-  61.27% { opacity: 1.000; translate: 0 -6.4px; scale: 0.969; }
-  68.39% { opacity: 1.000; translate: 0 -3.0px; scale: 0.978; }
-  77.62% { opacity: 1.000; translate: 0 -0.9px; scale: 0.989; }
-  100.00% { opacity: 1.000; translate: 0 0.0px; scale: 1.000; }
-}
-@keyframes morph-fold {
-  0.00% { opacity: 0.000; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  5.13% { opacity: 0.182; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  10.56% { opacity: 0.364; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  13.39% { opacity: 0.454; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  16.33% { opacity: 0.546; width: 239.6px; height: 194.7px; border-radius: 28.2px / 34.6px; translate: -50% 0.0px; }
-  19.38% { opacity: 0.637; width: 236.8px; height: 192.2px; border-radius: 27.9px / 34.2px; translate: -50% 0.0px; }
-  22.53% { opacity: 0.727; width: 230.0px; height: 186.3px; border-radius: 27.1px / 33.1px; translate: -50% 0.0px; }
-  25.84% { opacity: 0.818; width: 216.0px; height: 174.1px; border-radius: 25.4px / 31.0px; translate: -50% 0.0px; }
-  29.30% { opacity: 0.909; width: 187.6px; height: 149.3px; border-radius: 22.1px / 26.5px; translate: -50% 0.0px; }
-  32.91% { opacity: 1.000; width: 143.3px; height: 110.6px; border-radius: 16.9px / 19.7px; translate: -50% 0.0px; }
-  36.75% { opacity: 1.000; width: 111.0px; height: 82.5px; border-radius: 13.1px / 14.7px; translate: -50% 3.8px; }
-  40.85% { opacity: 1.000; width: 92.5px; height: 66.4px; border-radius: 10.9px / 11.8px; translate: -50% 10.9px; }
-  45.22% { opacity: 1.000; width: 81.5px; height: 56.8px; border-radius: 9.6px / 10.1px; translate: -50% 14.7px; }
-  50.00% { opacity: 1.000; width: 74.7px; height: 50.9px; border-radius: 8.8px / 9.0px; translate: -50% 10.5px; }
-  55.29% { opacity: 1.000; width: 70.7px; height: 47.3px; border-radius: 8.3px / 8.4px; translate: -50% 2.8px; }
-  61.26% { opacity: 1.000; width: 68.6px; height: 45.5px; border-radius: 8.1px / 8.1px; translate: -50% -1.4px; }
-  68.38% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -1.1px; }
-  77.66% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -0.3px; }
-  100.00% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% 0.0px; }
-}
-@keyframes morph-unfold {
-  0.00% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% 0.0px; }
-  2.53% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -0.3px; }
-  5.13% { opacity: 1.000; width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -1.1px; }
-  7.81% { opacity: 1.000; width: 68.6px; height: 45.5px; border-radius: 8.1px / 8.1px; translate: -50% -1.4px; }
-  10.55% { opacity: 1.000; width: 70.7px; height: 47.3px; border-radius: 8.3px / 8.4px; translate: -50% 2.8px; }
-  13.40% { opacity: 1.000; width: 74.7px; height: 50.9px; border-radius: 8.8px / 9.0px; translate: -50% 10.5px; }
-  16.34% { opacity: 1.000; width: 81.5px; height: 56.8px; border-radius: 9.6px / 10.1px; translate: -50% 14.7px; }
-  19.37% { opacity: 1.000; width: 92.5px; height: 66.4px; border-radius: 10.9px / 11.8px; translate: -50% 10.9px; }
-  22.54% { opacity: 1.000; width: 111.0px; height: 82.5px; border-radius: 13.1px / 14.7px; translate: -50% 3.8px; }
-  25.84% { opacity: 1.000; width: 143.3px; height: 110.6px; border-radius: 16.9px / 19.7px; translate: -50% 0.0px; }
-  29.28% { opacity: 0.909; width: 187.6px; height: 149.3px; border-radius: 22.1px / 26.5px; translate: -50% 0.0px; }
-  32.92% { opacity: 0.818; width: 216.0px; height: 174.1px; border-radius: 25.4px / 31.0px; translate: -50% 0.0px; }
-  36.76% { opacity: 0.727; width: 230.0px; height: 186.3px; border-radius: 27.1px / 33.1px; translate: -50% 0.0px; }
-  40.83% { opacity: 0.637; width: 236.8px; height: 192.2px; border-radius: 27.9px / 34.2px; translate: -50% 0.0px; }
-  45.23% { opacity: 0.546; width: 239.6px; height: 194.7px; border-radius: 28.2px / 34.6px; translate: -50% 0.0px; }
-  50.01% { opacity: 0.454; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  55.27% { opacity: 0.364; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  68.39% { opacity: 0.182; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  100.00% { opacity: 0.000; width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-}
 
-/* 모형 상자 — 빈 판과 같은 크기 · 모서리 · 튐 (투명도만 없음) */
-@keyframes clip-fold {
-  0.00% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  5.13% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  10.56% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  13.39% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  16.33% { width: 239.6px; height: 194.7px; border-radius: 28.2px / 34.6px; translate: -50% 0.0px; }
-  19.38% { width: 236.8px; height: 192.2px; border-radius: 27.9px / 34.2px; translate: -50% 0.0px; }
-  22.53% { width: 230.0px; height: 186.3px; border-radius: 27.1px / 33.1px; translate: -50% 0.0px; }
-  25.84% { width: 216.0px; height: 174.1px; border-radius: 25.4px / 31.0px; translate: -50% 0.0px; }
-  29.30% { width: 187.6px; height: 149.3px; border-radius: 22.1px / 26.5px; translate: -50% 0.0px; }
-  32.91% { width: 143.3px; height: 110.6px; border-radius: 16.9px / 19.7px; translate: -50% 0.0px; }
-  36.75% { width: 111.0px; height: 82.5px; border-radius: 13.1px / 14.7px; translate: -50% 3.8px; }
-  40.85% { width: 92.5px; height: 66.4px; border-radius: 10.9px / 11.8px; translate: -50% 10.9px; }
-  45.22% { width: 81.5px; height: 56.8px; border-radius: 9.6px / 10.1px; translate: -50% 14.7px; }
-  50.00% { width: 74.7px; height: 50.9px; border-radius: 8.8px / 9.0px; translate: -50% 10.5px; }
-  55.29% { width: 70.7px; height: 47.3px; border-radius: 8.3px / 8.4px; translate: -50% 2.8px; }
-  61.26% { width: 68.6px; height: 45.5px; border-radius: 8.1px / 8.1px; translate: -50% -1.4px; }
-  68.38% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -1.1px; }
-  77.66% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -0.3px; }
-  100.00% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% 0.0px; }
-}
-@keyframes clip-unfold {
-  0.00% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% 0.0px; }
-  2.53% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -0.3px; }
-  5.13% { width: 68.0px; height: 45.0px; border-radius: 8.0px / 8.0px; translate: -50% -1.1px; }
-  7.81% { width: 68.6px; height: 45.5px; border-radius: 8.1px / 8.1px; translate: -50% -1.4px; }
-  10.55% { width: 70.7px; height: 47.3px; border-radius: 8.3px / 8.4px; translate: -50% 2.8px; }
-  13.40% { width: 74.7px; height: 50.9px; border-radius: 8.8px / 9.0px; translate: -50% 10.5px; }
-  16.34% { width: 81.5px; height: 56.8px; border-radius: 9.6px / 10.1px; translate: -50% 14.7px; }
-  19.37% { width: 92.5px; height: 66.4px; border-radius: 10.9px / 11.8px; translate: -50% 10.9px; }
-  22.54% { width: 111.0px; height: 82.5px; border-radius: 13.1px / 14.7px; translate: -50% 3.8px; }
-  25.84% { width: 143.3px; height: 110.6px; border-radius: 16.9px / 19.7px; translate: -50% 0.0px; }
-  29.28% { width: 187.6px; height: 149.3px; border-radius: 22.1px / 26.5px; translate: -50% 0.0px; }
-  32.92% { width: 216.0px; height: 174.1px; border-radius: 25.4px / 31.0px; translate: -50% 0.0px; }
-  36.76% { width: 230.0px; height: 186.3px; border-radius: 27.1px / 33.1px; translate: -50% 0.0px; }
-  40.83% { width: 236.8px; height: 192.2px; border-radius: 27.9px / 34.2px; translate: -50% 0.0px; }
-  45.23% { width: 239.6px; height: 194.7px; border-radius: 28.2px / 34.6px; translate: -50% 0.0px; }
-  50.01% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  55.27% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  68.39% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-  100.00% { width: 240.0px; height: 195.0px; border-radius: 28.2px / 34.7px; translate: -50% 0.0px; }
-}
-@keyframes plan-fold {
-  0.00% { opacity: 0; translate: -50% 167.5px; scale: 15.5 17.52; }
-  29.30% { opacity: 0; translate: -50% 167.5px; scale: 15.5 17.52; }
-  32.91% { opacity: 0.380; translate: -50% 82.8px; scale: 8.59 9.47; }
-  36.75% { opacity: 0.631; translate: -50% 34.2px; scale: 4.41 4.73; }
-  40.85% { opacity: 0.770; translate: -50% 16.6px; scale: 2.76 2.88; }
-  45.22% { opacity: 0.867; translate: -50% 8.5px; scale: 1.94 1.98; }
-  50.00% { opacity: 0.920; translate: -50% 4.4px; scale: 1.48 1.5; }
-  55.29% { opacity: 0.961; translate: -50% 2px; scale: 1.23 1.23; }
-  61.26% { opacity: 0.983; translate: -50% 0.8px; scale: 1.08 1.08; }
-  68.38% { opacity: 0.996; translate: -50% 0.25px; scale: 1.02 1.02; }
-  77.66% { opacity: 0.999; translate: -50% 0.05px; scale: 1.005 1; }
-  100.00% { opacity: 1; translate: -50% 0; scale: 1; }
-}
-@keyframes plan-unfold {
-  0.00% { opacity: 1; translate: -50% 0; scale: 1; }
-  2.53% { opacity: 0.999; translate: -50% 0.05px; scale: 1.005 1; }
-  5.13% { opacity: 0.996; translate: -50% 0.25px; scale: 1.02 1.02; }
-  7.81% { opacity: 0.983; translate: -50% 0.8px; scale: 1.08 1.08; }
-  10.55% { opacity: 0.961; translate: -50% 2px; scale: 1.23 1.23; }
-  13.40% { opacity: 0.920; translate: -50% 4.4px; scale: 1.48 1.5; }
-  16.34% { opacity: 0.867; translate: -50% 8.5px; scale: 1.94 1.98; }
-  19.37% { opacity: 0.770; translate: -50% 16.6px; scale: 2.76 2.88; }
-  22.54% { opacity: 0.631; translate: -50% 34.2px; scale: 4.41 4.73; }
-  25.84% { opacity: 0.380; translate: -50% 82.8px; scale: 8.59 9.47; }
-  29.28% { opacity: 0; translate: -50% 167.5px; scale: 15.5 17.52; }
-  100.00% { opacity: 0; translate: -50% 167.5px; scale: 15.5 17.52; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .locationCard,

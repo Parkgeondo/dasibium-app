@@ -192,6 +192,8 @@ export default function TenantSign() {
         open={confirming}
         onClose={() => setConfirming(false)}
         title="입주 기록에 동의할까요?"
+        /* 마지막 동의 — 확인 시트(Figma `2208:3722`) 위에 OK 캐릭터(`2705:5028`) */
+        illustration="/images/ui/agree-ok.svg"
         /* 본문 대신 제목 바로 아래 설명으로 — 시트 gap(24) 대신 제목·설명 간격(4)으로 붙는다 */
         description={
           <>

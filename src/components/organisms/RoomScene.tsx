@@ -340,7 +340,9 @@ export default function RoomScene({
                펼쳐 둔 핀은 예외 — 위에서 내려다보면 벽에 붙은 핀이 벽 꼭대기에 걸려 가린 것으로 잡히곤 한다 */
             /* 찍은 자리 표시(spot — 사진 자세히 보기)는 벽에 가려도 흐리게 하지 않는다 — 이 화면은 그 자리 하나를 보여 주는 게 전부라
                벽 뒤라고 옅어지면 어디인지 안 보인다(2026-10-17 요청) */
-            const alwaysShown = g.indices.length === 1 && currentMarkers[g.indices[0]].kind === 'spot';
+            /* 파손 핀도 같다 — 퇴거 지도 · 정산에서 가장 중요한 자리라 벽 뒤(천장 전등 등)여도 또렷하게(2026-10-18) */
+            const alwaysShown =
+              g.indices.length === 1 && (currentMarkers[g.indices[0]].kind === 'spot' || !!currentMarkers[g.indices[0]].damage);
             el.style.opacity = occluded && !alwaysShown && g.key !== openKeyRef.current ? '0.28' : '';
           });
         },
@@ -552,7 +554,9 @@ export default function RoomScene({
         }
         const label = isCluster ? g.indices.length : first.label;
         const dim = !isCluster && first.dim;
-        const cls = [styles.marker, styles.marker3d, kind === 'count' ? styles.count : styles.pin, dim ? styles.dim : '']
+        /* 파손으로 판정한 자리는 빨간 핀 — 퇴거 기록 · 정산 지도 (2026-10-18) */
+        const damage = !isCluster && kind === 'pin' && first.damage;
+        const cls = [styles.marker, styles.marker3d, kind === 'count' ? styles.count : styles.pin, dim ? styles.dim : '', damage ? styles.pinDamage : '']
           .filter(Boolean)
           .join(' ');
         /* 핀은 Figma 스펙(16×20)보다 눈에 잘 띄게 살짝 키운 값 */
@@ -583,7 +587,7 @@ export default function RoomScene({
               ref={(el) => {
                 markerElRef.current[g.key] = el;
               }}
-              className={`${styles.marker} ${styles.marker3d} ${styles.openPin}`}
+              className={`${styles.marker} ${styles.marker3d} ${styles.openPin} ${damage ? styles.pinDamage : ''}`}
               onClick={() => onPinClick?.(first.label)}
               aria-label={`핀 ${first.label} 사진 보기`}
             >

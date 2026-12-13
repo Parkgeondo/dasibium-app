@@ -92,7 +92,7 @@ export default function TenantDetail() {
       status: !recorded
         ? '집 상태를 사진으로 남겨요'
         : s1 === 'active'
-          ? `사진 ${photoCount}장 · 확인 전까지\n흠을 더하거나 고칠 수 있어요`
+          ? '현재 방의 상태를 기록해요'
           : `사진 ${photoCount}장 · ${contract.moveInRecordedAt}`,
       action: { label: recorded ? '사진 추가하기' : '사진 찍기', onClick: goRecords },
       onOpen: goRecords,

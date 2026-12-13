@@ -7,6 +7,8 @@ import { RoomToolsMap } from '../../components/organisms/RoomToolsMap';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { TODAY, exitPhotos } from '../../data/mock';
 import { exitShotKey } from '../../data/photoKeys';
+import { photoPins } from '../../data/derive';
+import { usePhotoSrc } from '../../hooks/usePhotos';
 import { activeTenant, useAppStore } from '../../store/appStore';
 import styles from './ExitList.module.css';
 import { Stagger } from '../../components/molecules/Stagger';
@@ -29,6 +31,49 @@ export default function ExitList() {
     ...(capturedPhotos[exitShotKey(itemId)] ? [exitShotKey(itemId)] : []),
   ];
 
+  /* 지도 핀 — 입주 사진 자리(입주 기록 목록과 같은 번호) 위에 그 자리의 퇴거 판정을 얹고,
+     입주 사진 없이 새 자리에 남긴 파손은 그 뒤 번호로.
+     썸네일 → 사진 자세히 보기(다른 지도와 같은 규칙). 파손으로 판정한 자리는 입주 사진 대신 퇴실 때 찍은 파손 사진을 띄우고 연다 */
+  const photoSrc = usePhotoSrc();
+  const spots = photoPins(items);
+  const judgedAt = (ref: string) => pins.find((p) => p.beforePhoto === ref);
+  const mapPins = [
+    ...spots.map((sp) => {
+      const judged = judgedAt(sp.ref);
+      const damage = judged?.verdict === 'damaged';
+      const photo = damage && judged.afterPhoto ? judged.afterPhoto : sp.ref;
+      return {
+        no: sp.no,
+        itemId: sp.itemId,
+        photo,
+        x: sp.x,
+        y: sp.y,
+        h: sp.h,
+        room: sp.room,
+        label: sp.label,
+        thumb: photoSrc(photo),
+        damage,
+        dim: judged?.verdict === 'no-charge',
+      };
+    }),
+    ...pins
+      .filter((p) => !p.beforePhoto && p.verdict !== 'no-charge')
+      .map((p, i) => ({
+        no: spots.length + i + 1,
+        itemId: p.itemId,
+        photo: p.afterPhoto as string | undefined,
+        x: p.x,
+        y: p.y,
+        h: p.h,
+        room: p.room as string,
+        label: items.find((it) => it.id === p.itemId)?.name,
+        /* 입주 사진이 없는 자리라 퇴실 때 찍은 파손 사진을 띄운다 */
+        thumb: p.afterPhoto ? photoSrc(p.afterPhoto) : undefined,
+        damage: true,
+        dim: false,
+      })),
+  ];
+
   /* 정산은 세입자 전체를 놓고 하는 일이라 항목이 아니라 여기(목록)에서 연다.
      퇴실 사진이 한 장도 없으면 비교할 게 없어 잠가 둔다. */
   const hasExitPhoto = items.some((i) => exitPhotosOf(i.id).length > 0);
@@ -48,10 +93,16 @@ export default function ExitList() {
       {/* 원본은 "퇴실 사진 전"(`900:3459`)에만 3D 맵이 있다 — 다른 상태 기록 화면과 맞춰 항상 둔다 */}
       <div className={styles.screen}>
         {/* 입주 기록과 같은 방 도구 — 방을 고르면 그 방으로 다가가고 다른 방 핀은 흐리게 */}
-        {/* 파손 기록 번호 핀만 — 입주 사진 자리를 누를 수 없는 주황 점으로 깔던 건 뺐다(2026-10-17, 다른 지도와 같은 핀 한 가지).
-            방 탭은 집의 방 전부 — 파손이 하나도 없을 때도 방 줄이 보이게 */}
+        {/* 입주 사진 자리가 곧 다시 볼 자리 — 입주 기록 목록과 같은 번호 핀(누르면 썸네일 → 사진 자세히 보기).
+            파손으로 판정한 자리는 진홍 핀(사진은 퇴실 파손 사진), 청구 없음으로 넘긴 자리는 흐리게 — 지도가 "어디까지 봤는지" 점검표가 된다(2026-10-18).
+            입주 사진 없이 새 자리에 찍은 파손은 그 뒤 번호의 진홍 핀. 판정 화면은 아래 항목 카드로 연다. 방 탭은 집의 방 전부 */}
         <RoomToolsMap
-          pins={pins.map((p) => ({ no: p.no, x: p.x, y: p.y, h: p.h, room: p.room }))}
+          pins={mapPins.map(({ itemId: _itemId, photo: _photo, ...p }) => p)}
+          onPinClick={(no) => {
+            const hit = mapPins.find((p) => p.no === no);
+            /* from=exit — 사진 화면에서 곧장 「이 자리 파손 남기기」 · 「파손 기록 고치기」 */
+            if (hit?.photo) navigate(`/landlord/photos/${encodeURIComponent(hit.photo)}?item=${hit.itemId}&from=exit`);
+          }}
           roomSource="house"
           expandable
         />

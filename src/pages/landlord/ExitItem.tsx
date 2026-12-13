@@ -95,6 +95,12 @@ export default function ExitItem() {
   const [target, setTarget] = useState<number | null>(null);
   /* 고치는 중인 기존 판정의 핀 번호 */
   const [editing, setEditing] = useState<number | null>(null);
+  /* 사진 자세히 보기에서 미리 골라 온 자리 — 위치 단계 지도가 그 방 · 그 핀으로 열린다. 손으로 다른 자리를 고르면 푼다 */
+  const [presetPin, setPresetPin] = useState<number | undefined>(undefined);
+  /* 다른 자리를 고르거나(새로 표시하기 · 도면 누르기 포함) 시트를 닫으면 미리 골라 온 자리는 놓아 준다 */
+  useEffect(() => {
+    if (presetPin != null && target !== presetPin) setPresetPin(undefined);
+  }, [target, presetPin]);
   /* 도면을 눌러 직접 찍은 자리 */
   const [place, setPlace] = useState<{ x: number; y: number; h?: number } | null>(null);
   /* 고른 방 바닥 한가운데 — 「새로 표시하기」로 핀을 처음 놓는 자리 */
@@ -190,12 +196,17 @@ export default function ExitItem() {
     setChoice('damaged');
   }, [exitSheet, itemId]);
 
-  /* 촬영을 마치고 돌아오면 바로 파손 사유 시트를 연다 */
+  /* 촬영을 마치고 돌아오면 바로 파손 사유 시트를 연다.
+     사진 자세히 보기의 「이 자리 파손 남기기」로 왔으면 그 사진의 자리(spot)를 위치로 미리 골라 둔다(2026-10-18) */
   useEffect(() => {
     if (search.get('shot') !== '1') return;
+    const spot = Number(search.get('spot'));
+    const preset = Number.isFinite(spot) && spot > 0 ? spot : null;
     setChoice('damaged');
     setMode('new');
-    setTarget(null);
+    setEditing(null);
+    setPresetPin(preset ?? undefined);
+    setTarget(preset);
     setPlace(null);
     setReason('');
     setCost(PIN_UNIT_COST);
@@ -229,6 +240,19 @@ export default function ExitItem() {
     setStep('reason');
   };
 
+  /* 사진 자세히 보기의 「파손 기록 고치기」(?fix=핀 번호) — 그 판정 시트를 바로 연다 */
+  useEffect(() => {
+    const no = Number(search.get('fix'));
+    if (!no) return;
+    const pin = itemPins.find((p) => p.no === no);
+    if (pin) {
+      setChoice('damaged');
+      openPin(pin);
+    }
+    setSearch({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
   /* 촬영본을 핀 전용 키로 옮겨 둔다 — 다음 촬영이 덮어쓰지 않게 */
   const stashShot = () => {
     const key = `shot-${Date.now()}`;
@@ -246,7 +270,8 @@ export default function ExitItem() {
       setExitSheet({ screen: 'exit', itemId, step, mode, editing, target, place, reason, cost });
     }
     /* 시트에서 왔으면(from=sheet) 사진 화면에서 강조 표시를 지울 수 있다 — 지금 적는 중인 사진이다 */
-    navigate(`/landlord/photos/${encodeURIComponent(ref)}?item=${item.id}${step ? '&from=sheet' : ''}`);
+    /* 시트 밖(지도 · 사진 줄)에서 연 사진은 퇴거에서 왔다고 알려 — 그 화면에서 곧장 파손을 남길 수 있다 */
+    navigate(`/landlord/photos/${encodeURIComponent(ref)}?item=${item.id}${step ? '&from=sheet' : '&from=exit'}`);
   };
 
   /** 시트 사진의 '자세히 보기' — 촬영 직후의 표시 화면으로 가서 표시를 더하거나 고친다 */
@@ -333,13 +358,34 @@ export default function ExitItem() {
     >
       <div className={styles.screen}>
         {/* 이 항목의 사진 자리는 번호 핀(아래 사진 줄·파손 위치 표시와 같은 번호, 누르면 썸네일 → 사진),
-            입주 사진 없이 새 자리에 찍은 파손은 그 다음 번호로. 방 도구로 그 방에 다가가 본다(이 항목 핀이 있는 방만) */}
+            입주 사진 없이 새 자리에 찍은 파손은 그 다음 번호로. 방 도구로 그 방에 다가가 본다(이 항목 핀이 있는 방만).
+            파손으로 판정한 자리는 빨간 핀, 청구 없음으로 넘긴 자리는 흐리게 — 퇴거 기록 목록 지도와 같은 표시(2026-10-18) */}
         <RoomToolsMap
           pins={[
-            ...spots.map((sp) => ({ no: sp.no, x: sp.x, y: sp.y, h: sp.h, thumb: photoSrc(sp.ref), room: sp.room })),
+            ...spots.map((sp) => {
+              const judged = itemPins.find((p) => p.beforePhoto === sp.ref);
+              return {
+                no: sp.no,
+                x: sp.x,
+                y: sp.y,
+                h: sp.h,
+                thumb: photoSrc(sp.ref),
+                room: sp.room,
+                damage: judged?.verdict === 'damaged',
+                dim: judged?.verdict === 'no-charge',
+              };
+            }),
             ...itemPins
               .filter((p) => !p.beforePhoto)
-              .map((p, i) => ({ no: spots.length + i + 1, x: p.x, y: p.y, h: p.h, room: p.room })),
+              .map((p, i) => ({
+                no: spots.length + i + 1,
+                x: p.x,
+                y: p.y,
+                h: p.h,
+                room: p.room,
+                damage: p.verdict === 'damaged',
+                dim: p.verdict === 'no-charge',
+              })),
           ]}
           onPinClick={(no) => {
             const sp = spots.find((s) => s.no === no);
@@ -476,11 +522,10 @@ export default function ExitItem() {
             </>
           ) : (
             <>
-              {/* 입주 기록과 같은 방 · 핀 도구 — 이 항목의 방이 골라진 채로 그 방에 다가가 시작한다(그 방 핀만 보인다).
+              {/* 입주 기록과 같은 방 · 핀 도구 — 「전체」로 시작해 방부터 직접 고른다(이 항목 사진이 한 방에만 있으면 그 방이 골라져 있다).
                   도면의 다른 방을 찍으면 그 방이 따라 골라진다 */}
               <RoomToolsMap
                 roomSource="house"
-                initialRoom={item.room}
                 roomFollowsPin
                 steps
                 onRoomChange={(r, how) => {
@@ -491,8 +536,11 @@ export default function ExitItem() {
                   if (how === 'user') {
                     setTarget(null);
                     setPlace(null);
+                    setPresetPin(undefined);
                   }
                 }}
+                /* 사진 자세히 보기에서 골라 온 자리면 그 방 · 그 핀으로 연다 */
+                selectedPin={presetPin}
                 height={266}
                 pins={[
                   /* 이미 찍어 둔 사진들의 자리를 미리 올려 둔다 — 여기에 맞추면 된다 */

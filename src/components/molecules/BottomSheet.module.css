@@ -65,6 +65,58 @@
   flex: 0 0 auto;
 }
 
+/* 그래버 아래 가운데 일러스트 (Figma `2705:5028`, 원본 415×460).
+   원본 아트보드는 캐릭터 둘레에 흰 배경 여백이 넓다(캐릭터는 세로 93~362 / 460).
+   음수 margin 으로만 당기면 흰 배경이 시트 밖(스크림 위)으로 삐져나와 그래버를 가린다 —
+   틀로 캐릭터 부분만 잘라 보여 준다. 216 폭이면 캐릭터는 세로 48~188 */
+.illustration {
+  display: block;
+  width: 216px;
+  height: 144px;
+  align-self: center;
+  flex: 0 0 auto;
+  overflow: clip;
+  /* 보이는 간격: 그래버 → 캐릭터 16, 캐릭터 → 제목 20 */
+  margin: calc(var(--margin-16) - var(--sheet-gap)) 0 calc(var(--margin-20) - var(--sheet-gap));
+  pointer-events: none;
+  user-select: none;
+}
+
+.illustration img {
+  display: block;
+  width: 216px;
+  height: 240px;
+  margin-top: -46px;
+}
+
+/* data-motion="pop" 의 animation 단축 속성보다 앞서도록 속성 선택자를 겹친다 —
+   시트가 올라오는 동안엔 기다렸다가 끝물에 나타난다 */
+.illustration[data-motion] {
+  animation-delay: calc(var(--sheet-in-duration) * 0.6);
+}
+
+/* 일러스트가 가운데에 서는 시트는 제목·설명도 가운데로 맞춰 한 덩어리로 읽히게 한다 */
+.illustrated .titleGroup,
+.illustrated .header .title {
+  align-items: center;
+  text-align: center;
+}
+
+.illustrated .title,
+.illustrated .description {
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+.illustrated .description {
+  padding: 0 var(--margin-8);
+}
+
+/* 가운데 정렬 덩어리와 버튼 사이를 조금 더 띄운다 */
+.illustrated .footer {
+  margin-top: var(--margin-4);
+}
+
 .header {
   display: flex;
   align-items: center;

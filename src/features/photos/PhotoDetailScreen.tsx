@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AssetIcon } from '../../components/atoms/AssetIcon';
 import { Button } from '../../components/atoms/Button';
@@ -15,6 +15,9 @@ import { activeTenant, useAppStore } from '../../store/appStore';
 import type { Role } from '../../types/domain';
 import styles from './PhotoDetailScreen.module.css';
 import { Pressable } from '../../components/atoms/Pressable';
+import { getUiClip } from '../../motion/clips';
+import type { UiClip } from '../../motion/uiClip';
+import { runFold } from './locFold';
 
 /** 메모 말풍선 너비 — 화면 가장자리에서 조일 때 쓴다 (CSS .memoPop 과 같게) */
 const MEMO_W = 260;
@@ -112,6 +115,13 @@ export function PhotoDetailScreen({ role }: { role: Role }) {
   const fromSheet = search.get('from') === 'sheet';
   /* 시트에서 적는 중인 사진이라 표시를 고칠 수 있다 — 메모가 없는 표시도 눌러서 지울 수 있게 다 열어 둔다 */
   const editable = fromSheet;
+  /* 퇴거 기록(목록 지도 · 항목 화면)에서 연 사진 — 그 자리에 곧장 파손을 남기거나 남긴 판정을 고친다(2026-10-18).
+     이미 판정한 자리(입주 사진 자리 · 퇴실 파손 사진)면 고치기, 아니면 새로 남기기 */
+  const fromExit = role === 'landlord' && search.get('from') === 'exit';
+  const damagePins = useAppStore((s) => activeTenant(s).pins);
+  const judgedHere = fromExit
+    ? damagePins.find((p) => p.verdict === 'damaged' && (p.afterPhoto === current || (!!p.beforePhoto && p.beforePhoto === current)))
+    : undefined;
   const deleteMark = () => {
     /* 촬영 화면과 같은 규칙 — 번호는 1,2,3… 을 유지해 뒤엣것들이 당겨진다 */
     const rest = markers.filter((m) => m.no !== openNo).map((m, i) => ({ ...m, no: i + 1 }));
@@ -136,6 +146,50 @@ export function PhotoDetailScreen({ role }: { role: Role }) {
     setLocPhase(reduceMotion() ? 'closed' : 'collapsing');
   };
   const expandModel = () => setLocPhase(reduceMotion() ? 'open' : 'expanding');
+
+  /* 접기 · 펼치기 움직임 — 값은 클립(motion/clips/loc-fold · loc-unfold.json)에 있고 세 겹을 웹 애니메이션으로 함께 돌린다.
+     모션 에디터(/dev/motion-editor)가 이 화면을 띄워 놓고 고치는 중인 클립의 한 시점을 세워 볼 수 있다(개발 서버에서만) */
+  const [preview, setPreview] = useState<{ kind: 'fold' | 'unfold'; clip: UiClip; t: number } | null>(null);
+  const phase = preview ? (preview.kind === 'fold' ? 'collapsing' : 'expanding') : locPhase;
+  const clipRef = useRef<HTMLSpanElement>(null);
+  const modelRef = useRef<HTMLDivElement>(null);
+  const plateRef = useRef<HTMLSpanElement>(null);
+  const planRef = useRef<HTMLSpanElement>(null);
+  const foldAnims = useRef<Animation[]>([]);
+  const previewClip = preview?.clip;
+  useLayoutEffect(() => {
+    if (phase !== 'collapsing' && phase !== 'expanding') return;
+    const clip = previewClip ?? getUiClip(phase === 'collapsing' ? 'loc-fold' : 'loc-unfold');
+    const targets = { clip: clipRef.current, model: modelRef.current, plate: plateRef.current, plan: planRef.current };
+    const list = runFold(clip, targets, !!previewClip);
+    foldAnims.current = list;
+    let live = true;
+    if (!previewClip) {
+      const done = () => live && setLocPhase(phase === 'collapsing' ? 'closed' : 'open');
+      if (list.length) list[0].finished.then(done, () => {});
+      else done();
+    }
+    return () => {
+      live = false;
+      list.forEach((a) => a.cancel());
+      foldAnims.current = [];
+    };
+  }, [phase, previewClip]);
+  useLayoutEffect(() => {
+    if (!preview) return;
+    for (const a of foldAnims.current) a.currentTime = preview.t * preview.clip.duration;
+  }, [preview]);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as unknown as { __locFoldPreview?: (p: typeof preview) => void };
+    w.__locFoldPreview = (p) => {
+      setPeeking(false);
+      setPreview(p);
+    };
+    return () => {
+      delete w.__locFoldPreview;
+    };
+  }, []);
   useEffect(() => {
     if (!peeking) return;
     const t = window.setTimeout(() => {
@@ -175,6 +229,19 @@ export function PhotoDetailScreen({ role }: { role: Role }) {
     const q = new URLSearchParams({ next: 'objection', from: 'photo' });
     if (spot) q.set('spot', String(spot.no));
     navigate(`/tenant/items/${owner.id}/mark?${q}`);
+  };
+
+  /* 파손 남기기 — 근거는 지금 상태라 퇴실 사진은 새로 찍는다(이의와 달리 촬영이 한 단계 더).
+     찍고 표시한 뒤 돌아가면 이 사진의 자리가 위치로 미리 골라져 있다 */
+  const leaveDamage = () => {
+    const q = new URLSearchParams({ next: 'exit' });
+    if (spot) q.set('spot', String(spot.no));
+    navigate(`/landlord/exit/${owner.id}/camera?${q}`);
+  };
+  /* 이미 남긴 파손 — 그 판정을 고치는 시트를 연다 */
+  const fixDamage = () => {
+    if (!judgedHere) return;
+    navigate(`/landlord/exit/${judgedHere.itemId}?fix=${judgedHere.no}`);
   };
 
   return (
@@ -256,24 +323,24 @@ export function PhotoDetailScreen({ role }: { role: Role }) {
             판 속 평면도처럼 모형도 판 모양 안에서만 보인다. 펼쳐 둔 동안엔 자르지 않는다(닫기 버튼 · 그림자) */}
         {located && (
           <span
-            className={`${styles.modelClip} ${
-              locPhase === 'collapsing' ? styles.clipFold : locPhase === 'expanding' ? styles.clipUnfold : ''
-            }`}
+            ref={clipRef}
+            className={`${styles.modelClip} ${phase === 'collapsing' || phase === 'expanding' ? styles.clipFolding : ''}`}
           >
           <div
+            ref={modelRef}
             className={`${styles.locationCard} ${
-              locPhase === 'collapsing'
+              phase === 'collapsing'
                 ? styles.modelOut
-                : locPhase === 'expanding'
+                : phase === 'expanding'
                   ? styles.modelIn
-                  : locPhase === 'closed'
+                  : phase === 'closed'
                     ? styles.modelHidden
                     : folded
                       ? styles.modelSettled
                       : ''
             }`}
-            data-loc-hidden={locPhase === 'closed' ? '' : undefined}
-            aria-hidden={locPhase === 'closed' || undefined}
+            data-loc-hidden={phase === 'closed' ? '' : undefined}
+            aria-hidden={phase === 'closed' || undefined}
             onPointerDown={() => setPeeking(false)}
           >
             {/* 실제 3D 도면 — 카드 없이 모형만 사진 위에 떠 있고, 이 사진의 자리에 핀을 세운다 */}
@@ -309,23 +376,16 @@ export function PhotoDetailScreen({ role }: { role: Role }) {
         {/* 접히고 펼쳐지는 동안만 뜨는 빈 판 — 모형 크기 ↔ 버튼 크기.
             안에 평면도 그림을 넣고 판 밖은 잘라 낸다 — 애펙에서 「빈 판 2」를 매트로 써서 그림이 판 안에서만 보였다:
             판이 줄어드는 동안 크게 확대된 평면도가 판 안에서 줄어들며(카메라가 물러나듯) 버튼 그림이 된다 */}
-        {located && (locPhase === 'collapsing' || locPhase === 'expanding') && (
-          <span
-            className={`${styles.morph} ${locPhase === 'collapsing' ? styles.morphCollapse : styles.morphExpand}`}
-            onAnimationEnd={(e) => {
-              if (e.target !== e.currentTarget) return;
-              setLocPhase(locPhase === 'collapsing' ? 'closed' : 'open');
-            }}
-            aria-hidden
-          >
-            <span className={styles.morphPlan}>
+        {located && (phase === 'collapsing' || phase === 'expanding') && (
+          <span ref={plateRef} className={styles.morph} aria-hidden>
+            <span ref={planRef} className={styles.morphPlan}>
               <MapThumbDrawing />
             </span>
           </span>
         )}
 
         {/* 버튼은 접힌 동안만 — 접고 펼치는 동안엔 빈 판 속 그림이 버튼 노릇을 하고, 끝 모습이 버튼과 똑같아 바뀌는 게 안 보인다 */}
-        {located && locPhase === 'closed' && (
+        {located && phase === 'closed' && (
           <Pressable
             feedback="card"
             className={styles.roomToggle}
@@ -354,7 +414,10 @@ export function PhotoDetailScreen({ role }: { role: Role }) {
               className={`${styles.frame} ${k === current ? styles.frameOn : ''}`}
               data-on={k === current || undefined}
               data-press="card"
-              onClick={() => navigate(`${base}/photos/${encodeURIComponent(k)}`, { replace: true })}
+              /* 퇴거에서 왔으면 넘겨 봐도 파손 버튼이 남게 출처를 이어 준다 */
+              onClick={() =>
+                navigate(`${base}/photos/${encodeURIComponent(k)}${fromExit ? `?item=${owner.id}&from=exit` : ''}`, { replace: true })
+              }
             />
           ))}
         </div>
@@ -364,6 +427,14 @@ export function PhotoDetailScreen({ role }: { role: Role }) {
           <div className={styles.cta}>
             <Button fullWidth onClick={raiseObjection}>
               이의 등록하기
+            </Button>
+          </div>
+        )}
+
+        {fromExit && (
+          <div className={styles.cta}>
+            <Button fullWidth onClick={judgedHere ? fixDamage : leaveDamage}>
+              {judgedHere ? '파손 기록 고치기' : '이 자리 파손 남기기'}
             </Button>
           </div>
         )}

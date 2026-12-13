@@ -14,6 +14,8 @@ interface BottomSheetProps {
   title?: ReactNode;
   /** 제목 아래 회색 한 줄 (Figma `2116:3843`) */
   description?: ReactNode;
+  /** 그래버와 제목 사이 가운데 일러스트 — 마무리 확인처럼 감정을 실어 줄 시트에서만 (Figma `2705:5028`) */
+  illustration?: string;
   /** 보이는 제목이 없는 시트(탭으로 시작하는 시트 등)를 스크린리더가 부를 이름 */
   label?: string;
   children?: ReactNode;
@@ -49,6 +51,7 @@ export function BottomSheet({
   onClose,
   title,
   description,
+  illustration,
   label,
   children,
   footer,
@@ -114,7 +117,7 @@ export function BottomSheet({
         <Dialog.Content
           ref={sheetRef}
           data-motion="sheet"
-          className={`${styles.sheet} ${tall ? styles.tall : ''} ${variant === 'info' ? styles.info : ''}`}
+          className={`${styles.sheet} ${tall ? styles.tall : ''} ${variant === 'info' ? styles.info : ''} ${illustration ? styles.illustrated : ''}`}
           /* 설명이 있으면 Radix 가 알아서 연결한다. 없을 때만 연결을 끊어 경고를 막는다 */
           {...(description ? {} : { 'aria-describedby': undefined })}
           /* 열리자마자 첫 입력칸에 포커스가 가면 모바일 키보드가 튀어나온다 — 시트 자체에 둔다 */
@@ -133,6 +136,12 @@ export function BottomSheet({
           }}
         >
           <span className={styles.grabber} />
+          {/* 시트가 거의 다 올라온 뒤 살짝 커지며 나타난다 */}
+          {illustration && (
+            <span className={styles.illustration} data-motion="pop">
+              <img src={illustration} alt="" />
+            </span>
+          )}
           {title ? (
             <div className={styles.header}>
               {onBack && (

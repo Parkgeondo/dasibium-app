@@ -1,0 +1,10 @@
+{
+  "id": "room-intro",
+  "label": "3D 등장",
+  "duration": 900,
+  "path": "linear",
+  "keys": [
+    { "t": 0, "k": 0, "yaw": 31.5, "pitch": 0, "dist": 1.45, "ease": [0.3333, 1, 0.6667, 1] },
+    { "t": 1, "k": 1, "yaw": 0, "pitch": 0, "dist": 1 }
+  ]
+}

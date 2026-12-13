@@ -20,6 +20,7 @@ import { PinRow } from '../../components/organisms/PinRow';
 import { RoomToolsMap, pieceAtCard, randomSpotIn, type RoomCenter } from '../../components/organisms/RoomToolsMap';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { freshPhotoRefs, photoPins, shortItemName } from '../../data/derive';
+import { NewDot } from '../../components/atoms/NewDot';
 import { useShareFocus } from '../../hooks/useShareFocus';
 import { objectionShotKey } from '../../data/photoKeys';
 import { TODAY } from '../../data/mock';
@@ -120,8 +121,6 @@ export default function TenantItemDetail() {
   const [roomCenter, setRoomCenter] = useState<RoomCenter | null>(null);
   /* 자리 고르기 1단계에서 고른 방의 핀 번호들 — 2단계 후보를 그 방 것만 보여 준다. null = 아직 방을 안 고름 */
   const [roomPinNos, setRoomPinNos] = useState<(number | string)[] | null>(null);
-  /* 지금 고른 방 이름 — 벽에 찍은 자리를 옆방이 아니라 이 방으로 보게 (pieceAtCard prefer) */
-  const [roomName, setRoomName] = useState<string | null>(null);
   const [reason, setReason] = useState('');
 
   const editingObjection =
@@ -176,6 +175,13 @@ export default function TenantItemDetail() {
     }
     commit();
   };
+
+  /* 바뀐 사진이 5장 뒤로 밀려 가려지지 않게 앞으로 */
+  const ordered = changedRefs.size
+    ? [...item.photos.filter((p) => changedRefs.has(p.ref)), ...item.photos.filter((p) => !changedRefs.has(p.ref))]
+    : item.photos;
+  const shown = ordered.slice(0, 5);
+  const rest = item.photos.length - shown.length;
 
   /* 촬영→강조→이 화면은 히스토리 한 칸으로 접는다 — 안 그러면 이의를 등록하고 뒤로 가도 이 화면이 한 번 더 나온다 */
   const goCamera = () => navigate(`/tenant/items/${item.id}/camera?next=objection`, { replace: true });
@@ -275,7 +281,7 @@ export default function TenantItemDetail() {
     const at = targetSpot ?? place ?? { x: 50, y: 45 };
     const before = targetSpot ? targetSpot.ref : '';
     /* 어느 방 쪽인지 — 고른 사진 자리면 그 사진의 방, 도면을 눌렀으면 누른 자리의 방, 아니면 항목의 방 */
-    const objRoom = (targetSpot?.room ?? (place ? pieceAtCard(houseRoom, place, roomName)?.name : undefined) ?? item.room) as RoomName;
+    const objRoom = (targetSpot?.room ?? (place ? pieceAtCard(houseRoom, place)?.name : undefined) ?? item.room) as RoomName;
     const existing = editingObjection ?? atTarget;
 
     /* 등록·수정 모두 여기서 끝난다 — 하단 CTA 를 없앤 뒤로 이 시트가 유일한 마무리 지점이다 */
@@ -353,25 +359,50 @@ export default function TenantItemDetail() {
           /* 핀 → 썸네일 → 누르면 그 사진 자세히보기 */
           onPinClick={(no) => {
             const spot = spots.find((p) => p.no === no);
-            if (spot) openPhoto(spot.ref);
+            if (spot) navigate(`/tenant/photos/${encodeURIComponent(spot.ref)}?item=${item.id}`);
           }}
           expandable
-          /* 사진 블록은 지도 아래 방 · 사진 줄과 합쳤다(임대인 퇴거 항목과 같게) — 같은 사진이 두 번 나왔다.
-             찍은 날 · 자세히 보기만 그 줄 아래에 */
-          barFoot={
-            <>
-              <span className={styles.caption}>
-                {item.shotAt}에 찍은 사진 <em>{item.photos.length}장</em>
-              </span>
-              <DetailLink onClick={() => navigate(`/tenant/photos?item=${item.id}`)} />
-            </>
-          }
         />
 
         <div className={styles.body}>
           <Field label="항목 이름">
             {(id) => <Input id={id} defaultValue={item.name} readOnly />}
           </Field>
+
+          <div className={styles.photoField}>
+            <div className={styles.photoHead}>
+              <span className={styles.photoTitle}>
+                사진 <em>{item.photos.length}장</em>
+              </span>
+              <DetailLink onClick={() => navigate(`/tenant/photos?item=${item.id}`)} />
+            </div>
+
+            <div className={styles.thumbs}>
+              {shown.map((p, i) => {
+                const isLast = i === shown.length - 1 && rest > 0;
+                return (
+                  <Pressable
+                    feedback="card"
+                    key={`${p.ref}-${i}`}
+                    className={[
+                      styles.thumb,
+                      isLast && styles.thumbMore,
+                      changedRefs.has(p.ref) && styles.changed,
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    data-rest={isLast ? `+${rest}` : undefined}
+                    onClick={() => openPhoto(p.ref)}
+                  >
+                    <img src={photoSrc(p.ref)} alt="" loading="lazy" />
+                    {!focus && fresh.has(p.ref) && <NewDot className={styles.thumbNew} />}
+                  </Pressable>
+                );
+              })}
+            </div>
+
+            <p className={styles.caption}>{item.shotAt}에 찍은 사진</p>
+          </div>
 
           {/* 임차인은 기준 문구를 고칠 수 없다 — 편집·초기화 버튼 없음 */}
           <StandardNoteBlock onLhClick={() => setLhOpen(true)} highlight={!!focus?.standardChanged}>
@@ -500,7 +531,6 @@ export default function TenantItemDetail() {
                 steps
                 onRoomChange={(r, how) => {
                   setRoomPinNos(r ? r.pins : null);
-                  setRoomName(r?.name || null);
                   setRoomCenter(r?.center ?? null);
                   /* 방을 바꾸면 고른 자리를 푼다 — 고른 방과 자리가 늘 같은 방. 도면을 찍어 방이 바뀐 거면 이어서 onPick 이 새 자리를 놓는다 */
                   if (how === 'user') {
@@ -524,7 +554,7 @@ export default function TenantItemDetail() {
                         x: place.x,
                         y: place.y,
                         h: place.h,
-                        room: pieceAtCard(houseRoom, place, roomName)?.name ?? item.room,
+                        room: pieceAtCard(houseRoom, place)?.name ?? item.room,
                       }]
                     : []),
                 ]}

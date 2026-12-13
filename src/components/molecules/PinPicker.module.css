@@ -195,8 +195,7 @@
   font-weight: var(--font-weight-extrabold);
 }
 
-.pinBadge::before {
-  content: '';
+.pinShape {
   position: absolute;
   left: -25%;
   right: -25%;
@@ -205,13 +204,13 @@
   background: url('/icons/pin-small.svg') no-repeat center / contain;
 }
 
-[data-role='tenant'] .pinBadge::before {
+[data-role='tenant'] .pinShape {
   background-image: url('/icons/pin-small-tenant.svg');
 }
 
 /* 원 가운데에 숫자 가운데를 맞춘다 — 원 중심은 에셋(24×28) y=8.125 → 높이의 40.625%.
    text-box 로 줄 상자를 숫자 높이에 맞게 깎아 글꼴과 상관없이 가운데에 온다 (RoomMap 핀과 같은 방식) */
-.pinBadge span {
+.pinNo {
   position: absolute;
   left: 50%;
   top: 40.625%;

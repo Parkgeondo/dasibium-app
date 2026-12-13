@@ -1,0 +1,10 @@
+{
+  "id": "room-topdown",
+  "label": "위에서 보기 전환",
+  "duration": 650,
+  "path": "linear",
+  "keys": [
+    { "t": 0, "k": 0, "yaw": 0, "pitch": 0, "dist": 1, "ease": [0.3333, 0, 0.6667, 1] },
+    { "t": 1, "k": 1, "yaw": 0, "pitch": 0, "dist": 1 }
+  ]
+}

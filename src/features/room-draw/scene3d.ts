@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Entrance, FloorPatch, Point, RoomPlan, StairRun } from '../../types/domain';
 import { GRID, dist, planBounds, pointInPolygon, polygonArea } from './geometry';
+import { poseAt, type Pose } from '../../motion/cameraPose';
+import { getClip, type ClipId } from '../../motion/clips';
 
 export const WALL_H = GRID * 3.8;
 const WALL_T = GRID * 0.55;
@@ -328,12 +330,10 @@ export interface RoomSceneOptions {
   elev?: number;
 }
 
-/** 등장 — 작고 돌아간 자리에서 시작해 돌면서 커지다 제자리에 선다.
-    회전은 이만큼(rad, 약 31°), 크기는 카메라를 이 배수만큼 물려서 낸다.
-    페이드는 CSS 쪽 `[data-motion='room-intro']` 이 맡는다 (styles/motion.css). */
-const INTRO_YAW = 0.55;
-const INTRO_DIST = 1.45;
-const INTRO_MS = 900;
+/* 등장 — 작고 돌아간 자리에서 시작해 돌면서 커지다 제자리에 선다.
+   얼마나 돌고 물러나 있는지·길이·속도 곡선은 카메라 클립 `room-intro` 에 있다
+   (motion/clips/room-intro.json — 모션 에디터 /dev/motion-editor 로 고친다).
+   페이드는 CSS 쪽 `[data-motion='room-intro']` 이 맡는다 (styles/motion.css). */
 
 /**
  * `fill` 은 도면이 화면을 채우는 정도다.
@@ -399,7 +399,26 @@ export interface RoomScene {
    * 위치 지정(UT 2026-10-10 이후) — 방을 고르면 그 방만 밝혀 두고 그 안을 누르게 한다
    */
   highlight: (box: { x0: number; y0: number; x1: number; y1: number; level?: number } | null, color?: string) => void;
+  /** 모션 에디터(/dev/motion-editor)용 — 카메라를 직접 놓고, 다가간 자세를 미리 받아 본다 */
+  motionRig: () => MotionRig;
   dispose: () => void;
+}
+
+/** 모션 에디터가 3D 화면을 바깥에서 다루는 손잡이 — 앱 화면은 쓰지 않는다 */
+export interface MotionRig {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  controls: OrbitControls;
+  /** 집 전체를 보는 제자리 자세 */
+  rest: () => Pose;
+  getPose: () => Pose;
+  /** 카메라를 이 자세에 바로 놓는다 (진행 중이던 이동은 멈춘다) */
+  setPose: (p: Pose) => void;
+  /** 구역으로 다가간 자세를 움직임 없이 바로 잡고 돌려준다. null 이면 제자리 */
+  focusInstant: (box: { x0: number; y0: number; x1: number; y1: number } | null, topDown?: boolean) => Pose;
+  /** 이 카메라로 대신 그린다. null 이면 원래 카메라 */
+  setRenderCamera: (cam: THREE.Camera | null) => void;
+  invalidate: () => void;
 }
 
 /**
@@ -975,7 +994,7 @@ export function createRoomScene(
   controls.update();
 
   /* 처음 뜰 때 살짝 돌면서 나타난다. 제자리 각도를 먼저 기억해 두고,
-     거기서 INTRO_YAW 만큼 돌아간 자리에서 출발해 되돌아온다.
+     거기서 클립(room-intro)의 첫 키프레임만큼 돌아간 자리에서 출발해 되돌아온다.
      도는 동안에는 조작을 막아 둔다 — 손가락 회전과 겹치면 튀기 때문. */
   const reduceMotion =
     typeof window !== 'undefined' &&
@@ -984,8 +1003,8 @@ export function createRoomScene(
   /* 제자리 — 화면 크기에 맞춰 잰 거리다. 카드가 커지고 작아지면 resize 가 다시 잰다. */
   const restOffset = camera.position.clone().sub(target);
   const restDir = restOffset.clone().normalize();
-  const introOffset = new THREE.Vector3();
-  const introAxis = new THREE.Vector3(0, 1, 0);
+  const restPose: Pose = { T: target, P: new THREE.Vector3() };
+  const introPose: Pose = { T: new THREE.Vector3(), P: new THREE.Vector3() };
   const wasEnabled = controls.enabled;
   const intro = Boolean(opts.intro) && !reduceMotion;
   /* 시계는 첫 프레임에 맞춘다 — 탭이 숨어 있어 rAF 가 안 돌던 동안은 흐르지 않아야
@@ -993,19 +1012,16 @@ export function createRoomScene(
   let introStart: number | null = null;
   let introDone = !intro;
 
-  const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-  /** 등장이 얼마나 진행됐나. 0 = 막 나타난 순간, 1 = 제자리 */
+  /** 등장이 얼마나 진행됐나(시간). 0 = 막 나타난 순간, 1 = 제자리 — 속도 곡선은 클립이 건다 */
   const introK = () =>
-    introStart === null ? 0 : easeOutCubic(Math.min(1, (performance.now() - introStart) / INTRO_MS));
+    introStart === null ? 0 : Math.min(1, (performance.now() - introStart) / getClip('room-intro').duration);
 
   /* 제자리를 기준으로 k 만큼 되돌린 자리에 카메라를 놓는다.
      거리는 항상 제자리 거리에서 곱해 내므로, 도는 동안에도 화면에 꽉 차는 정도가 어긋나지 않는다. */
   const placeIntro = (k: number) => {
-    introOffset
-      .copy(restOffset)
-      .applyAxisAngle(introAxis, INTRO_YAW * (1 - k))
-      .multiplyScalar(1 + (INTRO_DIST - 1) * (1 - k));
-    camera.position.copy(target).add(introOffset);
+    restPose.P.copy(target).add(restOffset);
+    poseAt(getClip('room-intro'), k, restPose, restPose, introPose);
+    camera.position.copy(introPose.P);
     camera.lookAt(target);
   };
 
@@ -1262,8 +1278,22 @@ export function createRoomScene(
   };
 
   /* 한 구역으로 다가가기 — 보던 방향은 그대로, 바라보는 점과 거리만 옮긴다 */
-  const FOCUS_MS = 650;
-  let focusAnim: { t0: number; fromT: THREE.Vector3; toT: THREE.Vector3; fromP: THREE.Vector3; toP: THREE.Vector3 } | null = null;
+  /* 길이·속도 곡선·지나가는 길은 카메라 클립에 있다 — 보는 방향이 그대로면 `room-focus`,
+     방향이 바뀌면(비스듬히 ↔ 위에서) `room-topdown` (motion/clips/*.json) */
+  const focusMs = () => getClip('room-focus').duration;
+  let focusAnim: {
+    t0: number;
+    fromT: THREE.Vector3;
+    toT: THREE.Vector3;
+    fromP: THREE.Vector3;
+    toP: THREE.Vector3;
+    clip?: ClipId;
+  } | null = null;
+  /* 보는 방향이 이만큼(rad, 약 20°) 넘게 달라지면 "방향이 바뀌는" 전환으로 친다 */
+  const TURN_MIN = 0.35;
+  const focusFrom: Pose = { T: new THREE.Vector3(), P: new THREE.Vector3() };
+  const focusTo: Pose = { T: new THREE.Vector3(), P: new THREE.Vector3() };
+  const focusPose: Pose = { T: new THREE.Vector3(), P: new THREE.Vector3() };
   const baseMinDistance = controls.minDistance;
   /* 등장 회전 중에 들어온 확대 요청 — 회전이 끝나면 이어서 한다(둘이 동시에 카메라를 잡으면 끊겨 보인다) */
   let pendingFocus: { x0: number; y0: number; x1: number; y1: number } | null | undefined;
@@ -1493,9 +1523,20 @@ export function createRoomScene(
   };
   const animateFocus = () => {
     if (!focusAnim) return;
-    const k = smooth((performance.now() - focusAnim.t0) / FOCUS_MS);
-    controls.target.lerpVectors(focusAnim.fromT, focusAnim.toT, k);
-    camera.position.lerpVectors(focusAnim.fromP, focusAnim.toP, k);
+    focusFrom.T.copy(focusAnim.fromT);
+    focusFrom.P.copy(focusAnim.fromP);
+    focusTo.T.copy(focusAnim.toT);
+    focusTo.P.copy(focusAnim.toP);
+    if (!focusAnim.clip) {
+      const a = focusFrom.P.clone().sub(focusFrom.T);
+      const b = focusTo.P.clone().sub(focusTo.T);
+      focusAnim.clip = a.angleTo(b) > TURN_MIN ? 'room-topdown' : 'room-focus';
+    }
+    const clip = getClip(focusAnim.clip);
+    const k = Math.min(1, (performance.now() - focusAnim.t0) / clip.duration);
+    poseAt(clip, k, focusFrom, focusTo, focusPose);
+    controls.target.copy(focusPose.T);
+    camera.position.copy(focusPose.P);
     camera.lookAt(controls.target);
     dirty = true;
     if (k >= 1) {
@@ -1742,7 +1783,7 @@ export function createRoomScene(
     dirty = true;
     /* 이미 덮여 있거나 덮이는 중이면 — 걷지 않고 구멍만 새 방으로 옮긴다 */
     if (hlWant && hlShown && (hlNow > 0 || hlAnim) && !(hlAnim && hlAnim.to === 0)) {
-      const from = hlMorph ? lerpBox(hlMorph.from, hlMorph.to, smooth((performance.now() - hlMorph.t0) / FOCUS_MS)) : hlShown;
+      const from = hlMorph ? lerpBox(hlMorph.from, hlMorph.to, smooth((performance.now() - hlMorph.t0) / focusMs())) : hlShown;
       hlMorph = { t0: performance.now(), from, to: hlWant };
       hlShown = hlWant;
       hlPending = false;
@@ -1755,7 +1796,7 @@ export function createRoomScene(
   const animateHighlight = () => {
     /* 걷힌 상태에서 기다리던 방이 있으면 — 카메라가 거의 다 왔을 때 조여 들기 시작 */
     if (hlPending && !hlAnim && hlNow === 0 && introDone) {
-      const camK = focusAnim ? (performance.now() - focusAnim.t0) / FOCUS_MS : 1;
+      const camK = focusAnim ? (performance.now() - focusAnim.t0) / getClip(focusAnim.clip ?? 'room-focus').duration : 1;
       if (camK >= HL_AFTER && hlWant) {
         hlPending = false;
         hlShown = hlWant;
@@ -1781,7 +1822,7 @@ export function createRoomScene(
     }
     let hole = hlShown;
     if (hlMorph) {
-      const raw = reduceMotion ? 1 : (performance.now() - hlMorph.t0) / FOCUS_MS;
+      const raw = reduceMotion ? 1 : (performance.now() - hlMorph.t0) / focusMs();
       hole = lerpBox(hlMorph.from, hlMorph.to, smooth(raw));
       if (raw >= 1) hlMorph = null;
     }
@@ -1807,10 +1848,12 @@ export function createRoomScene(
     }
   };
 
+  /* 모션 에디터의 "바깥에서 보기" — 클립이 움직이는 카메라는 그대로 두고 다른 카메라로 그린다 */
+  let renderCam: THREE.Camera | null = null;
   let drawnOnce = false;
   const draw = () => {
     dirty = false;
-    renderer.render(scene, camera);
+    renderer.render(scene, renderCam ?? camera);
     projectAnchors();
     if (!drawnOnce) {
       drawnOnce = true;
@@ -1895,6 +1938,35 @@ export function createRoomScene(
     setAnchors(next) {
       anchors = next;
       draw();
+    },
+    motionRig() {
+      const now = (): Pose => ({ T: controls.target.clone(), P: camera.position.clone() });
+      return {
+        scene,
+        camera,
+        controls,
+        rest: () => ({ T: target.clone(), P: target.clone().add(restOffset) }),
+        getPose: now,
+        setPose(p) {
+          focusAnim = null;
+          controls.target.copy(p.T);
+          camera.position.copy(p.P);
+          camera.lookAt(p.T);
+          dirty = true;
+        },
+        focusInstant(box, topDown = false) {
+          focusAnim = null;
+          focusOn(box, true, topDown);
+          return now();
+        },
+        setRenderCamera(cam) {
+          renderCam = cam;
+          dirty = true;
+        },
+        invalidate() {
+          dirty = true;
+        },
+      };
     },
     dispose() {
       cancelAnimationFrame(raf);

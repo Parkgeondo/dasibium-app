@@ -1,0 +1,130 @@
+/* 시작 화면 — 역할 고르기. 머리 위치는 온보딩 제목(상태바 아래 68)과 맞춘다 */
+
+.head {
+  padding-top: 68px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.sub {
+  margin: 4px 0 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/* 카드마다 제 역할 색(data-role)을 가진다 — 고르면 테두리와 라벨이 그 색으로 */
+.card {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  padding: 0 0 0 var(--card-padding);
+  overflow: hidden;
+  text-align: left;
+  border: var(--stroke-1) solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  transition:
+    border-color var(--reveal-duration) ease,
+    box-shadow var(--reveal-duration) ease;
+}
+
+.card.on {
+  border-color: var(--brand-primary);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--card-padding) 0;
+}
+
+.label {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--radius-9999);
+  background: var(--bg-quaternary);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
+  transition:
+    background-color var(--reveal-duration) ease,
+    color var(--reveal-duration) ease;
+}
+
+.on .label {
+  background: var(--brand-primary);
+  color: var(--button-text-on-brand);
+}
+
+.cardTitle {
+  margin-top: 8px;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  color: var(--text-primary);
+}
+
+.desc {
+  margin-top: 4px;
+  white-space: pre-line;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+}
+
+/* 역할 카드 캐릭터 — 오렌지 네모가 임대인, 파란 세모가 임차인. 정면을 보는 카드 전용 그림 (Figma `3720:2839`, `3720:2852`) */
+.thumb {
+  flex: 0 0 96px;
+  align-self: center;
+  height: 96px;
+  margin: var(--card-padding);
+  margin-left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: var(--radius-12);
+  background: var(--bg-quaternary);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.resetRow {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 0;
+}
+
+.reset {
+  padding: 8px;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

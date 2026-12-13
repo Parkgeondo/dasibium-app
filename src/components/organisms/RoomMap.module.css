@@ -535,6 +535,18 @@ button.openPin {
   z-index: 3;
 }
 
+/* 파손으로 판정한 자리 — 역할 색 대신 진홍 핀 (퇴거 기록 · 정산, 2026-10-18).
+   임대인 주황(#FF7119)과 섞이지 않게 오류 빨강(#E32200)보다 붉은 쪽으로 돌린 #C8102E — 에셋 pin-small-damage.svg 와 같은 값.
+   역할별 핀 규칙([data-role='tenant'] .pin .glyph)보다 뒤에, 같은 세기 이상으로 덮는다 */
+.pin.pinDamage .glyph,
+[data-role] .pin.pinDamage .glyph {
+  background-image: url('/icons/pin-small-damage.svg');
+}
+
+button.openPin.pinDamage {
+  background: #c8102e;
+}
+
 .openLabel {
   position: relative;
   white-space: nowrap;

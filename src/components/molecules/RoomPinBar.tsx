@@ -18,6 +18,8 @@ export interface BarPin {
   thumb?: string;
   /** 새로 들어온 사진 자리 */
   fresh?: boolean;
+  /** 퇴거 때 파손으로 판정한 자리 — 번호 핀을 빨간색으로 (지도 핀과 같게) */
+  damage?: boolean;
   /** 무엇을 찍었는지(항목 이름) — 화면엔 안 쓰고 읽어 주는 라벨에만 */
   label?: string;
 }
@@ -213,8 +215,10 @@ function PhotoPin({ pin, i, on, onPin }: { pin: BarPin; i: number; on: boolean; 
       onClick={() => onPin?.(on ? null : pin.no)}
     >
       {pin.thumb && <img src={pin.thumb} alt="" loading="lazy" />}
-      <span className={styles.badge}>
-        <span>{pin.no}</span>
+      <span className={`${styles.badge} ${pin.damage ? styles.badgeDamage : ''}`}>
+        {/* 핀 모양은 ::before 가 아니라 진짜 요소로 — 화면 캡처(modern-screenshot)가 가상 요소의 배경 SVG 를 빼먹는다 */}
+        <span className={styles.badgePin} aria-hidden />
+        <span className={styles.badgeNo}>{pin.no}</span>
       </span>
       {pin.fresh && <NewDot className={styles.fresh} />}
     </Pressable>

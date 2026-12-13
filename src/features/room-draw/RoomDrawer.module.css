@@ -11,16 +11,19 @@
   text-align: left;
 }
 
+/* 제목 · 설명은 첫 단계(구조 고르기, RoomAssemble .head)와 같은 크기로 — 단계를 넘겨도 글씨가 줄어 보이지 않게 */
 .guide b {
   display: block;
-  font-size: var(--font-size-16);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  letter-spacing: -0.2px;
   color: var(--text-primary);
 }
 
 .guide span {
   display: block;
-  margin-top: 4px;
+  margin-top: 6px;
   font-size: var(--font-size-14);
   color: var(--text-tertiary);
 }

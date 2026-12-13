@@ -103,6 +103,12 @@
 
 /* <p> 기본 여백(위아래 16)이 .reasons 의 gap 16 에 더해져 카드와 32 나 벌어졌었다.
    위는 회색 띠와 떨어지게 16 을 남기고, 아래는 0 — 카드까지는 gap 16 만 남는다 */
+/* 차감 자리 지도 — 차감 근거 제목 아래, 카드들과 같은 좌우 여백 */
+.map {
+  width: 100%;
+  padding: 0 var(--margin-default);
+}
+
 .reasonsTitle {
   width: 100%;
   margin: var(--margin-16) 0 0;

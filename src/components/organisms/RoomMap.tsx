@@ -34,6 +34,8 @@ export interface RoomPin {
   spot?: string | true;
   /** 새로 추가된 사진 자리 (`freshPhotoRefs`) */
   fresh?: boolean;
+  /** 퇴거 때 파손으로 판정한 자리 — 빨간 핀 (퇴거 기록 · 정산, 2026-10-18) */
+  damage?: boolean;
 }
 
 /** 카드 % 로 잡은 한 구역 — 이리로 다가가 본다 */
@@ -189,6 +191,7 @@ export function RoomMap({
     dim: p.dim,
     thumb: p.thumb,
     fresh: p.fresh,
+    damage: p.damage,
   }));
   /* 방 이름표는 핀 뒤에 붙인다 — 핀 번호(인덱스)가 흔들리지 않게 */
   labels.forEach((l, i) =>

@@ -18,4 +18,6 @@ export interface RoomMapMarker {
   thumb?: string;
   /** 새로 추가된 사진 자리 — 점은 링, 핀은 모서리 점 */
   fresh?: boolean;
+  /** 퇴거 때 파손으로 판정한 자리 — 핀을 빨간색으로 */
+  damage?: boolean;
 }

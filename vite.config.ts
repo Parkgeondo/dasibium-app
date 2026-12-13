@@ -1,6 +1,52 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { codeInspectorPlugin } from 'code-inspector-plugin'
-import { defineConfig } from 'vite'
+import { defineConfig, normalizePath, type Plugin } from 'vite'
+
+const CLIP_DIR = resolve(dirname(fileURLToPath(import.meta.url)), 'src/motion/clips')
+
+/*
+ * 모션 에디터(/dev/motion-editor)의 「저장」 — 고친 카메라 클립을 src/motion/clips/<id>.json 에 쓴다.
+ * 개발 서버에만 있다. 파일이 바뀌어도 화면을 새로 고치지 않게 이 폴더는 감시에서 빼고(server.watch),
+ * 대신 저장할 때 그 모듈만 무효로 해서 다음에 여는 화면이 새 값을 받게 한다.
+ */
+function motionClipSave(): Plugin {
+  return {
+    name: 'motion-clip-save',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__motion/save', (req, res) => {
+        const reply = (code: number, body: object) => {
+          res.statusCode = code
+          res.setHeader('content-type', 'application/json')
+          res.end(JSON.stringify(body))
+        }
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' })
+        let raw = ''
+        req.on('data', (c) => (raw += c))
+        req.on('end', () => {
+          try {
+            const clip = JSON.parse(raw)
+            if (typeof clip?.id !== 'string' || !/^[a-z0-9-]+$/.test(clip.id) || !(Array.isArray(clip.keys) || Array.isArray(clip.layers))) {
+              return reply(400, { error: 'bad clip' })
+            }
+            const file = resolve(CLIP_DIR, `${clip.id}.json`)
+            mkdirSync(CLIP_DIR, { recursive: true })
+            writeFileSync(file, `${JSON.stringify(clip, null, 2)}\n`, 'utf8')
+            for (const m of server.moduleGraph.getModulesByFile(normalizePath(file)) ?? []) {
+              server.moduleGraph.invalidateModule(m)
+            }
+            reply(200, { ok: true, file: `src/motion/clips/${clip.id}.json` })
+          } catch (e) {
+            reply(500, { error: String(e) })
+          }
+        })
+      })
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,6 +59,7 @@ export default defineConfig({
      */
     codeInspectorPlugin({ bundler: 'vite', hotKeys: false, autoToggle: true }),
     react(),
+    motionClipSave(),
   ],
   server: {
     /*
@@ -21,5 +68,6 @@ export default defineConfig({
      */
     port: 5174,
     strictPort: true,
+    watch: { ignored: [normalizePath(CLIP_DIR) + '/**'] },
   },
 })

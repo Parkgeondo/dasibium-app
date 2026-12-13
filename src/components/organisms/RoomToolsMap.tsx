@@ -160,19 +160,14 @@ export function RoomToolsMap({
     if (!pieces.length) return name;
     return (pieces.find((r) => r.name === name) ?? pieceFor(pieces, name))?.id ?? null;
   };
-  /* 보는 지도는 처음부터 사진이 가장 많은 방을 골라 둔다 — "방을 골라야 사진이 나온다"는 빈 상태가 없게.
-     자리 고르는 단계는 직접 고르게 둔다(엉뚱한 방에 자리를 찍지 않게) */
+  /* 모든 지도는 처음에 「전체」로 시작한다 — 핀이 있는 방이 딱 하나면 그 방을 골라 둔다(2026-10-18 요청).
+     예전엔 보는 지도는 사진이 가장 많은 방을, 위치 단계는 항목의 기본 방을 골라 뒀는데, 사진이 여러 방에 걸친
+     항목(전등: 거실·침실)에서 UT 과제의 오답(거실)이 미리 골라져 있었다 */
+  const roomsWithPins = listedAll.filter((a) => countIn(a.id) > 0);
   const [roomPick, setRoomPick] = useState<string | null>(
     () =>
       areaIdByName(initialRoom) ??
-      (steps
-        ? ALL
-        : selectedPin == null
-          ? /* 핀 있는 방이 하나도 없으면(퇴거 기록 처음) 빈 방 대신 「전체」 */
-            listed[0] && countIn(listed[0].id) > 0
-            ? listed[0].id
-            : ALL
-          : null),
+      (selectedPin != null ? null : roomsWithPins.length === 1 ? roomsWithPins[0].id : ALL),
   );
   const [pinPick, setPinPick] = useState<number | string | null>(null);
   /* 지금 펼쳐 둔 핀 — 고른 표시(pinPick)와 따로 둔다(바깥에서 고른 핀은 접혀도 고른 표시가 남는다).
@@ -231,11 +226,16 @@ export function RoomToolsMap({
     setPinOpen(null);
   };
 
-  /* 바깥에서 핀을 고르면(이의 등록) 그 핀의 방으로 */
+  /* 바깥에서 핀을 고르면(이의 등록 · 사진에서 곧장 파손 남기기) 그 핀의 방으로.
+     화면이 옮긴 것이라 'init' 으로 알린다 — 'user' 로 알리면 화면이 "방을 바꿨다"며 미리 골라 둔 자리를 풀어 버린다(2026-10-18) */
   useEffect(() => {
     if (selectedPin === undefined) return;
     const hit = selectedPin == null ? undefined : pins.find((p) => p.no === selectedPin);
-    if (hit) setRoom(areaIdOf(hit));
+    if (hit) {
+      const id = areaIdOf(hit);
+      setRoomPick(id);
+      if (id !== roomPick) notify(id, 'init');
+    }
     setPinPick(selectedPin);
     setPinOpen(selectedPin);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -291,7 +291,7 @@ export function RoomToolsMap({
       pins={
         steps
           ? undefined
-          : roomPins.filter((p) => !p.dot).map((p) => ({ no: p.no, thumb: p.thumb, fresh: p.fresh, label: p.label }))
+          : roomPins.filter((p) => !p.dot).map((p) => ({ no: p.no, thumb: p.thumb, fresh: p.fresh, damage: p.damage, label: p.label }))
       }
       pinValue={pinPick}
       onPin={(no) => {

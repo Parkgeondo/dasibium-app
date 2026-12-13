@@ -6,6 +6,8 @@ import { BottomSheet } from '../../components/molecules/BottomSheet';
 import { EmptyState } from '../../components/molecules/EmptyState';
 import { NavBar } from '../../components/molecules/NavBar';
 import { ReasonCard } from '../../components/molecules/ReasonCard';
+import { RoomMap } from '../../components/organisms/RoomMap';
+import { houseLabels } from '../../components/organisms/houseLabels';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { TODAY } from '../../data/mock';
 import { usePhotoSrc } from '../../hooks/usePhotos';
@@ -56,6 +58,10 @@ export default function Settle({ role = 'landlord' }: { role?: 'landlord' | 'ten
   const resend = !!sent && !sentSame;
 
   const rooms = [...new Set(charged.map((p) => p.room))] as RoomName[];
+  /* 지도 핀 번호 — 아래 차감 근거와 같은 순서(방 → 그 방의 파손)로 1, 2, 3… */
+  const ordered = rooms.flatMap((room) => charged.filter((p) => p.room === room));
+  const pinNoOf = new Map(ordered.map((p, i) => [p.no, i + 1]));
+  const house = useAppStore((s) => activeTenant(s).room);
   const [openRoom, setOpenRoom] = useState<RoomName | null>(rooms[0] ?? null);
   const [sharing, setSharing] = useState(false);
   /* UT 결과의 화면 재생 — ?ut-sheet=「임차인에게 정산 결과를 보낼까요?」이면 확인 창을 열어 둔다 */
@@ -134,6 +140,24 @@ export default function Settle({ role = 'landlord' }: { role?: 'landlord' | 'ten
       <div className={styles.reasons}>
         <p className={styles.reasonsTitle}>차감 근거</p>
 
+        {/* 파손이 집 어디인지 — 차감한 자리만 빨간 번호 핀(아래 카드 사진의 번호와 같다). 핀을 누르면 퇴실 때 찍은 사진.
+            임차인도 같은 화면이라, 입주 때 위치를 보던 지도로 차감 자리를 확인한다(2026-10-18) */}
+        {ordered.length > 0 && (
+          <div className={styles.map}>
+            <RoomMap
+              labels={houseLabels(house)}
+              pins={ordered.map((p) => ({
+                no: pinNoOf.get(p.no) ?? p.no,
+                x: p.x,
+                y: p.y,
+                h: p.h,
+                thumb: photoSrc(p.afterPhoto),
+                damage: true,
+              }))}
+            />
+          </div>
+        )}
+
         {rooms.length === 0 && (
           <EmptyState
             compact
@@ -170,6 +194,7 @@ export default function Settle({ role = 'landlord' }: { role?: 'landlord' | 'ten
                   {roomPins.map((p) => (
                     <ReasonCard
                       key={p.no}
+                      pinNo={pinNoOf.get(p.no)}
                       photo={photoSrc(p.afterPhoto)}
                       title={itemName(p.itemId)}
                       amount={formatWon(p.cost)}

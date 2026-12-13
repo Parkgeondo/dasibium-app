@@ -26,6 +26,42 @@
   flex: 0 0 auto;
 }
 
+/* 정산 지도 핀 번호 — 사진 왼쪽 위에 빨간 번호 핀(지도 · 사진 줄의 파손 핀과 같은 모양) */
+.photoWrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.pin {
+  position: absolute;
+  left: -5px;
+  top: -6px;
+  width: 18px;
+  height: 22px;
+  color: var(--text-quaternary);
+  font-size: 11px;
+  font-weight: var(--font-weight-extrabold);
+}
+
+.pin::before {
+  content: '';
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 0;
+  bottom: -40%;
+  background: url('/icons/pin-small-damage.svg') no-repeat center / contain;
+}
+
+.pin span {
+  position: absolute;
+  left: 50%;
+  top: 43.625%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
 .body {
   display: flex;
   flex-direction: column;
