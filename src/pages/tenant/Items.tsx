@@ -29,6 +29,7 @@ export default function TenantItems() {
   /* 새로 공유됨 — 임대인이 가장 최근 공유에서 처음 보낸 항목의 사진 */
   const tenant = useAppStore((s) => activeTenant(s));
   const fresh = freshPhotoRefs(tenant, 'tenant');
+  const locked = tenant.confirm.stage === 'done';
 
   const rooms = ROOM_ORDER.filter((r) => items.some((i) => i.room === r));
 
@@ -40,8 +41,8 @@ export default function TenantItems() {
       footer={
         /* 최종 확인(서명) 화면으로 가는 유일한 진입점 — 항목을 다 훑은 뒤 여기서 넘어간다 */
         <CtaBar tabs={{ role: 'tenant', active: 'record' }}>
-          <Button fullWidth onClick={() => navigate('/tenant/sign')}>
-            최종 확인하기
+          <Button fullWidth disabled={locked} onClick={() => navigate('/tenant/sign')}>
+            {locked ? '최종 확인을 마쳤어요' : '최종 확인하기'}
           </Button>
         </CtaBar>
       }

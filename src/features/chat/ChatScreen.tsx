@@ -395,7 +395,7 @@ function SettleCard({
       </div>
       <div className={styles.settleBody}>
         <Text variant="T4_B" as="b">
-          퇴거 정산이 끝났어요
+          퇴거 정산 내역이 도착했어요
         </Text>
         <dl className={styles.settleRows}>
           {rows.map((r) => (

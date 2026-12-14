@@ -97,7 +97,7 @@ export default function TenantHome() {
           {replied && (
             <DashboardRow>
               {/* 임대인 홈의 이의 알림(Figma `2231:3647`)과 같은 모양 — 틴트 박스 없이 짙은 말풍선만 */}
-              <NoticeRow icon="notice-chat" unread={chatUnread} onClick={() => navigate('/tenant/chat')}>
+              <NoticeRow icon="notice-chat" unread={chatUnread} onClick={() => navigate('/tenant/chat/thread')}>
                 {reshared ? '임대인이 답변하고 입주 기록을 다시 공유했어요' : '임대인이 이의 신청에 답변을 남겼어요'}
               </NoticeRow>
             </DashboardRow>

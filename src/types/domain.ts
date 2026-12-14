@@ -215,6 +215,8 @@ export interface Tenant extends TenantSummary {
    * 같은 내용은 다시 못 보내고, 판정을 고쳐 내용이 바뀌면 다시 보낼 수 있다. 안 보냈으면 없음
    */
   settleSent?: { at: string; sig: string };
+  /** 임차인이 정산 내역을 확인한 날 */
+  settleConfirmed?: string;
   /** 임대인이 앱에서 직접 찍어 추가했고 아직 공유하지 않은 사진 — 임대인 화면의 "방금 추가" 표시. 공유하면 비운다 */
   freshPhotos?: string[];
   /** 이 집에만 있는 항목(베란다 창고처럼) — 기본 카테고리 목록 뒤에 붙는다 */

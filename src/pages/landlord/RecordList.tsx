@@ -14,6 +14,7 @@ import { usePhotoSrc } from '../../hooks/usePhotos';
 import { lhStandardFor } from '../../data/mock';
 import { useToast } from '../../hooks/useToast';
 import { activeTenant, useAppStore } from '../../store/appStore';
+import { shortUnit } from '../../utils/format';
 import styles from './RecordList.module.css';
 import { Stagger } from '../../components/molecules/Stagger';
 
@@ -21,6 +22,7 @@ import { Stagger } from '../../components/molecules/Stagger';
 export default function RecordList() {
   const navigate = useNavigate();
   const items = useAppStore((s) => activeTenant(s).items);
+  const contract = useAppStore((s) => activeTenant(s).contract);
   /* 임차인이 확인을 마친 뒤엔 보기만 — 항목 추가·촬영 입구를 모두 닫는다 */
   const locked = useAppStore((s) => recordLocked(activeTenant(s)));
   const photoSrc = usePhotoSrc();
@@ -73,7 +75,7 @@ export default function RecordList() {
   return (
     <ScreenLayout
       gutter={false}
-      header={<NavBar title="상태 기록" />}
+      header={<NavBar title={`상태 기록 (${shortUnit(contract.unit)})`} />}
       floating={locked ? undefined : <AddFab variant="record" onCreateItem={() => setAdding(true)} />}
       footer={<HomeBar />}
     >

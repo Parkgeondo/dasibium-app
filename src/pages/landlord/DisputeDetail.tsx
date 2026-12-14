@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AssetIcon } from '../../components/atoms/AssetIcon';
+import { Button } from '../../components/atoms/Button';
 import { InfoRow } from '../../components/atoms/Primitives';
 import { TabBar } from '../../components/molecules/BottomBar';
 import { NavBar } from '../../components/molecules/NavBar';
@@ -183,13 +184,18 @@ export default function DisputeDetail({ role = 'landlord' }: { role?: Role }) {
           </div>
         </div>
 
-        {/* 요약 한 줄 — 무엇에 대한 이의인지 먼저 */}
+        {/* 요약 한 줄 — 무엇에 대한 이의인지 먼저. 임차인은 이의가 없어도 대화방 진입 가능 */}
         <div className={styles.summary}>
           <b>
             {isAdd
               ? `항목 추가 요청 1건${itemRows.length ? ` · 이의 ${itemRows.length}건` : ''}`
               : `이의 ${allRows.length}건`}
           </b>
+          {role === 'tenant' && (
+            <Button size="sm" design="lineGray" onClick={openThread}>
+              임대인과 대화하기
+            </Button>
+          )}
         </div>
 
         {/* 방마다 흰 카드 한 장, 안은 구분선으로만 행을 나눈다 — 대화로 건 이의는 대화방, 항목에 건 이의는 그 항목 화면으로 */}

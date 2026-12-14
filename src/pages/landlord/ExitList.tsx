@@ -12,6 +12,7 @@ import { usePhotoSrc } from '../../hooks/usePhotos';
 import { activeTenant, useAppStore } from '../../store/appStore';
 import styles from './ExitList.module.css';
 import { Stagger } from '../../components/molecules/Stagger';
+import { shortUnit } from '../../utils/format';
 
 /** Figma `900:3444` 06 퇴거 비교 - 항목 목록 (퇴실 사진 후) */
 export default function ExitList() {
@@ -81,12 +82,19 @@ export default function ExitList() {
   return (
     <ScreenLayout
       gutter={false}
-      header={<NavBar title="퇴거 기록" />}
+      header={<NavBar title={`퇴거 기록 (${shortUnit(contract.unit)})`} />}
       footer={
         <CtaBar>
-          <Button fullWidth disabled={!hasExitPhoto} onClick={() => navigate('/landlord/settle')}>
-            정산 시작
-          </Button>
+          <div className={styles.ctaStack}>
+            {!hasExitPhoto && (
+              <p className={styles.ctaNote} role="status">
+                퇴실 사진을 1장 이상 찍은 뒤 정산을 시작할 수 있어요
+              </p>
+            )}
+            <Button fullWidth disabled={!hasExitPhoto} onClick={() => navigate('/landlord/settle')}>
+              정산 시작
+            </Button>
+          </div>
         </CtaBar>
       }
     >

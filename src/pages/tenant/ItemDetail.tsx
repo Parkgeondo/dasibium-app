@@ -6,6 +6,7 @@ import { Field, InlineError, Input } from '../../components/atoms/Field';
 import { MarkList, MarkOverlay } from '../../components/molecules/MarkList';
 import { Divider } from '../../components/atoms/Primitives';
 import { BottomSheet } from '../../components/molecules/BottomSheet';
+import { ConfirmDialog } from '../../components/molecules/ConfirmDialog';
 import { DashedAddCard } from '../../components/molecules/BuildingCard';
 import { DetailLink } from '../../components/molecules/DetailLink';
 import { NavBar } from '../../components/molecules/NavBar';
@@ -50,10 +51,18 @@ const TABS: Array<{ id: SheetStep; label: string }> = [
  * 이의 처리 진행 이력. 첫 단계 날짜는 처음 이의를 등록한 날이다.
  * 임대인 쪽 처리 단계는 아직 데이터가 없어 "확인 중"에 머문다.
  */
-const historyOf = (filedAt: string): StepItem[] => [
+const historyOf = (filedAt: string, replied: boolean, locked: boolean): StepItem[] => [
   { title: '이의 전달 완료', caption: filedAt, state: 'done' },
-  { title: '임대인 확인 중', caption: '임대인이 검토하고 있어요', state: 'current' },
-  { title: '상태 확인 완료', caption: '합의가 끝나면 기록이 확정돼요', state: 'wait' },
+  {
+    title: replied ? '임대인 답변 완료' : '임대인 확인 중',
+    caption: replied ? '임대인이 답변을 남겼어요' : '임대인이 검토하고 있어요',
+    state: replied ? 'done' : 'current',
+  },
+  {
+    title: '상태 확인 완료',
+    caption: locked ? '최종 확인을 마쳐 기록이 확정됐어요' : '합의가 끝나면 기록이 확정돼요',
+    state: locked ? 'done' : replied ? 'current' : 'wait',
+  },
 ];
 
 /**
@@ -70,6 +79,9 @@ export default function TenantItemDetail() {
   const toast = useToast((s) => s.show);
   const items = useAppStore((s) => activeTenant(s).items);
   const objections = useAppStore((s) => activeTenant(s).objections);
+  const locked = useAppStore((s) => activeTenant(s).confirm.stage === 'done');
+  const replied = useAppStore((s) => s.landlordReplied);
+  const [pendingRemove, setPendingRemove] = useState<number | null>(null);
   const shotSrc = useAppStore((s) => s.capturedPhotos[objectionShotKey(itemId)]);
   const addObjection = useAppStore((s) => s.addObjection);
   const tenantId = useAppStore((s) => activeTenant(s).id);
@@ -330,7 +342,7 @@ export default function TenantItemDetail() {
          이의를 하나라도 걸었으면 아래에 "다 작성했어요"가 나타나 항목 목록으로 돌아가 다음 항목을 연다 */
       header={<NavBar title={shortItemName(item.name)} />}
       footer={
-        itemObjections.length > 0 ? (
+        itemObjections.length > 0 && !locked ? (
           <CtaBar>
             {/* 들어올 때부터 있던 버튼은 그대로, 보는 도중 처음 생기면 떠오르며 나타난다 */}
             <div className={styles.doneCta} data-motion={hadDone.current ? undefined : 'cta-reveal'}>
@@ -417,7 +429,13 @@ export default function TenantItemDetail() {
                 { value: 'raised', label: '이의 있음', tone: 'warning' },
               ]}
               value={verdict}
-              onChange={setVerdict}
+              onChange={(v) => {
+                if (locked) {
+                  toast('최종 확인을 마쳐 수정할 수 없어요');
+                  return;
+                }
+                setVerdict(v);
+              }}
             />
 
             {/* 이의 있음을 고르면 사진부터 찍는다 — 임대인 파손 판정과 같은 흐름 */}
@@ -431,16 +449,18 @@ export default function TenantItemDetail() {
                         pin={o}
                         labels={['입주', '이의']}
                         right={o.filedAt}
-                        onClick={() => openObjection(o)}
-                        onRemove={() => removeObjection(o.no)}
+                        onClick={() => !locked && openObjection(o)}
+                        onRemove={locked ? undefined : () => setPendingRemove(o.no)}
                       />
                     ))}
                   </div>
                 )}
 
-                <div data-motion="reveal">
-                  <DashedAddCard icon="add-image" label="이의 사진 찍기" onClick={goCamera} />
-                </div>
+                {!locked && (
+                  <div data-motion="reveal">
+                    <DashedAddCard icon="add-image" label="이의 사진 찍기" onClick={goCamera} />
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -455,7 +475,7 @@ export default function TenantItemDetail() {
               처리 진행 이력
             </h2>
             <div className={styles.history} data-motion="reveal">
-              <Stepper steps={historyOf(itemObjections[0].filedAt)} />
+              <Stepper steps={historyOf(itemObjections[0].filedAt, replied, locked)} />
             </div>
           </>
         )}
@@ -599,6 +619,17 @@ export default function TenantItemDetail() {
       </BottomSheet>
 
       <LhStandardSheet open={lhOpen} onClose={() => setLhOpen(false)} />
+      <ConfirmDialog
+        open={pendingRemove !== null}
+        title="이의를 삭제할까요?"
+        description="삭제한 이의 내용은 다시 되돌릴 수 없어요."
+        confirmLabel="삭제"
+        onCancel={() => setPendingRemove(null)}
+        onConfirm={() => {
+          if (pendingRemove !== null) removeObjection(pendingRemove);
+          setPendingRemove(null);
+        }}
+      />
     </ScreenLayout>
   );
 }

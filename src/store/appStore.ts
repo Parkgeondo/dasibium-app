@@ -139,6 +139,8 @@ interface AppState {
   shareRecord: () => void;
   /** 현재 세입자에게 퇴거 정산을 보냈다고 남긴다 — sig 는 보낸 내용(`settleSig`) */
   markSettleSent: (at: string, sig: string) => void;
+  /** 임차인이 현재 정산 내역을 확인했다고 남긴다 */
+  markSettleConfirmed: (at: string) => void;
   /** 퇴실 사진을 찍어 파손 핀을 새로 만든다. 붙은 핀 번호를 돌려준다. */
   addPin: (pin: Omit<DamagePin, 'no'>) => number;
   /** 핀 한 개를 고친다 — 판정·사유·복구 가격·퇴실 사진·도면 위 자리 */
@@ -325,7 +327,9 @@ export const useAppStore = create<AppState>()(
           ),
         })),
 
-      markSettleSent: (at, sig) => set((s) => patchCurrent(s, () => ({ settleSent: { at, sig } }))),
+      markSettleSent: (at, sig) => set((s) => patchCurrent(s, () => ({ settleSent: { at, sig }, settleConfirmed: undefined }))),
+
+      markSettleConfirmed: (at) => set((s) => patchCurrent(s, () => ({ settleConfirmed: at }))),
 
       shareRecord: () =>
         set((s) =>

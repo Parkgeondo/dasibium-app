@@ -5,6 +5,7 @@ import { Field, InlineError, Input } from '../../components/atoms/Field';
 import { MarkList, MarkOverlay } from '../../components/molecules/MarkList';
 import { SegmentedRadio } from '../../components/molecules/SegmentedRadio';
 import { BottomSheet } from '../../components/molecules/BottomSheet';
+import { ConfirmDialog } from '../../components/molecules/ConfirmDialog';
 import { CtaBar, HomeBar } from '../../components/molecules/BottomBar';
 import { DashedAddCard } from '../../components/molecules/BuildingCard';
 import { DetailLink } from '../../components/molecules/DetailLink';
@@ -83,6 +84,7 @@ export default function ExitItem() {
   const judgedBefore = useRef<DamagePin[] | null>(null);
 
   const [step, setStep] = useState<SheetStep | null>(null);
+  const [pendingRemove, setPendingRemove] = useState<number | null>(null);
   /** 방금 찍은 사진을 판정하는 중인지, 이미 있는 핀을 고치는 중인지 */
   const [mode, setMode] = useState<'new' | 'edit'>('new');
   /* UT 결과의 화면 재생 — ?ut-sheet=「파손 판정 · 탭」이면 그 탭으로 시트를 열어 둔다 */
@@ -436,7 +438,7 @@ export default function ExitItem() {
                         pin={p}
                         judged={p.verdict === 'damaged'}
                         onClick={() => openPin(p)}
-                        onRemove={() => removePin(p.no)}
+                        onRemove={() => setPendingRemove(p.no)}
                       />
                     ))}
                   </div>
@@ -604,6 +606,17 @@ export default function ExitItem() {
       </BottomSheet>
 
       <LhStandardSheet open={lhOpen} onClose={() => setLhOpen(false)} />
+      <ConfirmDialog
+        open={pendingRemove !== null}
+        title="파손 기록을 삭제할까요?"
+        description="삭제한 파손 기록과 복구 금액은 다시 되돌릴 수 없어요."
+        confirmLabel="삭제"
+        onCancel={() => setPendingRemove(null)}
+        onConfirm={() => {
+          if (pendingRemove !== null) removePin(pendingRemove);
+          setPendingRemove(null);
+        }}
+      />
     </ScreenLayout>
   );
 }

@@ -13,3 +13,18 @@
   padding: 0 var(--margin-default);
 }
 
+.ctaStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--margin-8);
+  width: 100%;
+}
+
+.ctaNote {
+  margin: 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  color: var(--text-tertiary);
+  text-align: center;
+}
+

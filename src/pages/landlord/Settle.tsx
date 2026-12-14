@@ -13,7 +13,7 @@ import { TODAY } from '../../data/mock';
 import { usePhotoSrc } from '../../hooks/usePhotos';
 import { useToast } from '../../hooks/useToast';
 import { useReplaySheet } from '../../hooks/useReplaySheet';
-import { activeTenant, depositReturn, totalRestoreCost, useAppStore } from '../../store/appStore';
+import { activeTenant, depositReturn, pendingPinCount, totalRestoreCost, useAppStore } from '../../store/appStore';
 import type { DamagePin } from '../../types/domain';
 import { formatNumber, formatWon } from '../../utils/format';
 import type { RoomName } from '../../types/domain';
@@ -41,15 +41,18 @@ export default function Settle({ role = 'landlord' }: { role?: 'landlord' | 'ten
   const contract = useAppStore((s) => activeTenant(s).contract);
   const pins = useAppStore((s) => activeTenant(s).pins);
   const sent = useAppStore((s) => activeTenant(s).settleSent);
+  const settleConfirmed = useAppStore((s) => activeTenant(s).settleConfirmed);
   const markSettleSent = useAppStore((s) => s.markSettleSent);
+  const markSettleConfirmed = useAppStore((s) => s.markSettleConfirmed);
   const items = useAppStore((s) => activeTenant(s).items);
   const photoSrc = usePhotoSrc();
   const itemName = (id: string) => items.find((i) => i.id === id)?.name ?? '기타';
 
-  /* 정산 화면은 판정 여부와 무관하게 전체 핀을 차감 근거로 보여준다 */
-  const charged = pins.filter((p) => p.verdict !== 'no-charge');
-  const deduction = charged.reduce((n, p) => n + p.cost, 0) || totalRestoreCost(pins);
-  const returned = contract.deposit - deduction || depositReturn(contract, pins);
+  /* 파손으로 확정된 핀만 차감 근거로 계산한다 (pending 핀 제외, 0원 왜곡 방지) */
+  const charged = pins.filter((p) => p.verdict === 'damaged');
+  const pendingCount = pendingPinCount(pins);
+  const deduction = totalRestoreCost(pins);
+  const returned = depositReturn(contract, pins);
 
   /* 같은 정산을 여러 번 보내지 않게 — UT(2026-10-10)에서 공유하기를 3~6번씩 눌러 대화방에 정산 카드가 쌓였다.
      판정을 고쳐 내용이 바뀌었으면 "바뀐 내용 다시 보내기"로 다시 보낼 수 있다 */
@@ -74,23 +77,35 @@ export default function Settle({ role = 'landlord' }: { role?: 'landlord' | 'ten
       footer={
         tenantView ? (
           <CtaBar>
-            {/* 궁금한 차감은 대화로 묻고, 괜찮으면 확인만 남긴다 */}
+            {/* 궁금한 차감은 대화로 묻고, 괜찮으면 확인 상태를 저장한다 */}
             <Button design="lineGray" onClick={() => navigate('/tenant/chat/thread')}>
               문의하기
             </Button>
             <Button
+              disabled={!!settleConfirmed}
               onClick={() => {
-                toast('정산 내용을 확인했어요');
+                markSettleConfirmed(TODAY);
+                toast('정산 내역을 확인했어요');
                 setTimeout(() => navigate('/tenant/home'), 700);
               }}
             >
-              확인했어요
+              {settleConfirmed ? '확인 완료' : '확인했어요'}
             </Button>
           </CtaBar>
         ) : (
           <CtaBar>
             <div className={styles.ctaStack}>
-              {sent && (
+              {pendingCount > 0 && (
+                <p className={styles.sentNote} role="status">
+                  아직 판정하지 않은 항목 {pendingCount}건을 마친 뒤 공유할 수 있어요
+                </p>
+              )}
+              {pendingCount === 0 && settleConfirmed && (
+                <p className={styles.sentNote} role="status">
+                  임차인이 {settleConfirmed}에 정산 내역을 확인했어요
+                </p>
+              )}
+              {pendingCount === 0 && !settleConfirmed && sent && (
                 <p className={styles.sentNote} role="status">
                   {sentSame
                     ? `${sent.at}에 임차인에게 보냈어요`
@@ -98,7 +113,7 @@ export default function Settle({ role = 'landlord' }: { role?: 'landlord' | 'ten
                 </p>
               )}
               {/* 보내면 임차인에게 그대로 열리는 내용이라 금액을 한 번 되짚고 보낸다 */}
-              <Button fullWidth disabled={sentSame} onClick={() => setSharing(true)}>
+              <Button fullWidth disabled={sentSame || pendingCount > 0} onClick={() => setSharing(true)}>
                 {sentSame ? '보낸 정산이에요' : resend ? '바뀐 내용 다시 보내기' : '임차인에게 내용 공유하기'}
               </Button>
             </div>

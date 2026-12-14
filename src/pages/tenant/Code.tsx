@@ -91,7 +91,7 @@ export default function TenantCode() {
             )}
             <p className={styles.resend}>
               코드를 못 받았나요?
-              <Pressable feedback="dim" onClick={() => toast('코드를 다시 보냈습니다')}>
+              <Pressable feedback="dim" onClick={() => toast('테스트용 코드 ABC123을 입력해 주세요')}>
                 다시 요청
               </Pressable>
             </p>
