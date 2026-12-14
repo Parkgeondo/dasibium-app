@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { ReactNode } from 'react';
 import { AssetIcon, type AssetIconName } from '../atoms/AssetIcon';
 import { formatWon } from '../../utils/format';
@@ -56,6 +58,150 @@ export function DashboardRow({ children }: { children: ReactNode }) {
   return <div className={styles.row}>{children}</div>;
 }
 
+export interface ExpiryCardData {
+  key: string;
+  label: string;
+  unit: string;
+  name: string;
+  expiresAt: string;
+  onClick?: () => void;
+}
+
+export function ExpiryCard({
+  label,
+  unit,
+  name,
+  expiresAt,
+  onClick,
+  page,
+}: Omit<ExpiryCardData, 'key'> & {
+  /** 여러 장을 넘겨 볼 때 — 오른쪽 위 점으로 몇 번째인지 보여 준다 */
+  page?: { index: number; count: number };
+}) {
+  return (
+    /* Figma `1879:3448` — 라벨 줄(점 페이지 표시) · 4 · 이름+만료일 묶음 */
+    <Pressable feedback="card" className={styles.expiry} onClick={onClick}>
+      <span className={styles.expiryTop}>
+        <span className={styles.label}>{label}</span>
+        {page && page.count > 1 && (
+          <span className={styles.dots} aria-hidden="true">
+            {Array.from({ length: page.count }, (_, i) => (
+              <i key={i} className={i === page.index ? styles.dotOn : undefined} />
+            ))}
+          </span>
+        )}
+      </span>
+      <span className={styles.expiryBody}>
+        <span className={styles.name}>
+          {unit} {name}
+        </span>
+        <span className={styles.date}>{expiresAt} 만료</span>
+      </span>
+    </Pressable>
+  );
+}
+
+/** 이만큼 넘게 밀어야 다음 장으로 넘어간다 */
+const SWIPE_PX = 40;
+
+/**
+ * 계약 만료 카드 여러 건 — 카드(네이비 판·점)는 제자리에 두고 안의 글만 옆으로 넘긴다.
+ * 점이 카드 안에 있는 디자인(Figma `1879:3448`)이라 판째 밀면 점까지 같이 밀려 가서다.
+ * 손가락으로 밀거나 마우스로 끌어 넘기고, 넘기는 동안은 카드가 눌리지 않는다.
+ * 누르면 지금 보이는 건의 세입자로 간다.
+ */
+export function ExpiryCarousel({ cards }: { cards: ExpiryCardData[] }) {
+  const [index, setIndex] = useState(0);
+  const [dx, setDx] = useState(0);
+  const drag = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+
+  const count = cards.length;
+  const go = (i: number) => setIndex(Math.max(0, Math.min(count - 1, i)));
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const mx = e.clientX - d.x;
+    const my = e.clientY - d.y;
+    if (!d.moved && Math.abs(mx) < 8) return;
+    /* 세로로 움직이면 화면 스크롤에 양보한다 */
+    if (!d.moved && Math.abs(my) > Math.abs(mx)) {
+      drag.current = null;
+      return;
+    }
+    if (!d.moved) {
+      d.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    /* 양 끝에서는 덜 끌리게 해 더 없다는 걸 알려 준다 */
+    const atEdge = (index === 0 && mx > 0) || (index === count - 1 && mx < 0);
+    setDx(atEdge ? mx / 3 : mx);
+  };
+  const onPointerEnd = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved) return;
+    suppressClick.current = true;
+    if (dx <= -SWIPE_PX) go(index + 1);
+    else if (dx >= SWIPE_PX) go(index - 1);
+    setDx(0);
+  };
+
+  if (count === 0) return null;
+  const current = cards[index];
+
+  return (
+    <Pressable
+      feedback="card"
+      className={`${styles.expiry} ${styles.expiryCarousel}`}
+      onClick={() => current.onClick?.()}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+      onClickCapture={(e) => {
+        if (!suppressClick.current) return;
+        suppressClick.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      aria-roledescription="carousel"
+      aria-label={`계약 만료 ${count}건 중 ${index + 1}번째 — ${current.unit} ${current.name}`}
+    >
+      {/* 점은 판에 붙어 제자리 — 지금 몇 번째인지만 바뀐다 */}
+      {count > 1 && (
+        <span className={`${styles.dots} ${styles.dotsFixed}`} aria-hidden="true">
+          {cards.map((c, i) => (
+            <i key={c.key} className={i === index ? styles.dotOn : undefined} />
+          ))}
+        </span>
+      )}
+      <span className={styles.viewport}>
+        <span
+          className={`${styles.track} ${dx ? styles.dragging : ''}`}
+          style={{ transform: `translateX(calc(${-index} * (100% + var(--carousel-gap)) + ${dx}px))` }}
+        >
+          {cards.map((c, i) => (
+            <span key={c.key} className={styles.slide} aria-hidden={i !== index}>
+              <span className={styles.label}>{c.label}</span>
+              <span className={styles.expiryBody}>
+                <span className={styles.name}>
+                  {c.unit} {c.name}
+                </span>
+                <span className={styles.date}>{c.expiresAt} 만료</span>
+              </span>
+            </span>
+          ))}
+        </span>
+      </span>
+    </Pressable>
+  );
+}
+
 export function NoticeRow({
   icon,
   tinted = false,
@@ -94,27 +240,6 @@ export function NoticeRow({
         </p>
       </span>
       <AssetIcon name="chevron-right" size={16} rotate={-90} />
-    </Pressable>
-  );
-}
-
-/**
- * 홈의 주 행동 — 새 입주 기록 시작 (2026-11-25 첫 안, 11-26 사용자 선택으로 되돌림).
- * 브랜드색 큰 면 + 흰 + 원 · 제목 · 설명 · 셰브런. 홈에서 색을 쓰는 큰 면은 이것 하나.
- * (토스식 작은 알약 줄도 해 봤지만 첫 안이 낫다는 결정)
- */
-export function StartRecordCard({ title, sub, onClick }: {
-  title: ReactNode;
-  sub?: ReactNode;
-  onClick?: () => void;
-}) {
-  return (
-    <Pressable feedback="card" className={styles.start} onClick={onClick}>
-      <span className={styles.startPlus} aria-hidden />
-      <span className={styles.startText}>
-        <b>{title}</b>
-        {sub && <small>{sub}</small>}
-      </span>
     </Pressable>
   );
 }
@@ -220,58 +345,7 @@ export function StatTiles({ tiles }: { tiles: TileData[] }) {
   );
 }
 
-/**
- * 답이 필요한 일 — 임차인 이의처럼 상대가 기다리는 것 (2026-11-26).
- * 일정(퇴거)과 성격이 달라 맨 위에 따로 둔다. 버튼 없이 카드 전체를 누르면 대화로.
- */
-export function ReplyCard({ label, title, sub, unread = false, onClick }: {
-  label: string;
-  title: ReactNode;
-  /** 어느 집 이야기인지 — 퇴거 목록과 이어 보이게 */
-  sub?: ReactNode;
-  /** 아직 안 본 메시지가 있으면 라벨 옆 빨간 점 (대화 탭과 같은 표시) */
-  unread?: boolean;
-  onClick?: () => void;
-}) {
-  return (
-    <Pressable feedback="card" className={styles.reply} onClick={onClick}>
-      <span className={styles.replyBody}>
-        <span className={styles.replyLabel}>
-          {label}
-          {unread && <UnreadDot />}
-        </span>
-        <span className={styles.replyTitle}>{title}</span>
-        {sub && <span className={styles.replySub}>{sub}</span>}
-      </span>
-      <AssetIcon name="chevron-right" size={16} rotate={-90} />
-    </Pressable>
-  );
-}
-
-/** 일정 줄 — 날짜가 첫 칸(「오늘」/「12.14」 + D-day), 그 옆에 이름·호수. 색 없이 굵기로만 */
-export function ScheduleRow({ when, sub, name, unit, onClick }: {
-  when: string;
-  sub?: string;
-  name: string;
-  unit: string;
-  onClick?: () => void;
-}) {
-  return (
-    <Pressable feedback="dim" className={`${styles.progressRow} ${styles.schedule}`} onClick={onClick}>
-      <span className={styles.scheduleWhen}>
-        <b>{when}</b>
-        {sub && <span>{sub}</span>}
-      </span>
-      <span className={styles.progressName}>
-        <b>{name}</b>
-        <span>{unit}</span>
-      </span>
-      <AssetIcon name="chevron-row" size={31} />
-    </Pressable>
-  );
-}
-
-/** 흰 카드 하나 안에 행 여러 개, 사이는 얇은 구분선 (홈 「확인할 일」) */
+/** 진행 중인 기록 — 흰 카드 하나 안에 행 여러 개 */
 export function ProgressCard({ children }: { children: ReactNode }) {
   return <div className={styles.progress}>{children}</div>;
 }
@@ -296,6 +370,26 @@ export function ProgressRow({
       <span className={styles.progressTrailing}>
         {badge}
         <AssetIcon name="chevron-row" size={31} />
+      </span>
+    </Pressable>
+  );
+}
+
+/**
+ * 새 입주 기록 시작 — 홈의 주 행동. 브랜드색 큰 면, 흰 글자.
+ * (2026-12-14 홈을 10/23 배포판으로 되돌릴 때 이 버튼만 지금 것으로 남김)
+ */
+export function StartRecordCard({ title, sub, onClick }: {
+  title: ReactNode;
+  sub?: ReactNode;
+  onClick?: () => void;
+}) {
+  return (
+    <Pressable feedback="card" className={styles.start} onClick={onClick}>
+      <span className={styles.startPlus} aria-hidden />
+      <span className={styles.startText}>
+        <b>{title}</b>
+        {sub && <small>{sub}</small>}
       </span>
     </Pressable>
   );
