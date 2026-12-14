@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:landlord": "tsc -b && vite build --mode landlord --outDir dist/landlord",
+    "build:tenant": "tsc -b && vite build --mode tenant --outDir dist/tenant",
     "lint": "oxlint",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "check": "node scripts/check-routes.mjs",

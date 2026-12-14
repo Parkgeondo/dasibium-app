@@ -76,11 +76,13 @@ export function MoreScreen({ role }: { role: Role }) {
             chevron
             onClick={() => navigate('/landlord/dev/motion')}
           />
-          <ListRow
-            title={role === 'tenant' ? '임대인 앱으로 이동' : '임차인 앱으로 이동'}
-            chevron
-            onClick={() => navigate(role === 'tenant' ? '/landlord' : '/tenant/code')}
-          />
+          {!import.meta.env.VITE_APP_ROLE && (
+            <ListRow
+              title={role === 'tenant' ? '임대인 앱으로 이동' : '임차인 앱으로 이동'}
+              chevron
+              onClick={() => navigate(role === 'tenant' ? '/landlord' : '/tenant/code')}
+            />
+          )}
           <ListRow
             title="임차인 확인 상태 넘기기"
             sub={`${contract.tenantName} · 탭할 때마다 다음 단계로`}

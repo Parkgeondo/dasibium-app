@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { codeInspectorPlugin } from 'code-inspector-plugin'
-import { defineConfig, normalizePath, type Plugin } from 'vite'
+import { defineConfig, loadEnv, normalizePath, type Plugin } from 'vite'
 
 const CLIP_DIR = resolve(dirname(fileURLToPath(import.meta.url)), 'src/motion/clips')
 
@@ -48,8 +48,20 @@ function motionClipSave(): Plugin {
   }
 }
 
+function roleHtmlTitle(mode: string): Plugin {
+  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const title = env.VITE_APP_TITLE
+  return {
+    name: 'role-html-title',
+    transformIndexHtml(html) {
+      if (!title) return html
+      return html.replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     /*
      * 개발 서버에서 Shift+B 를 누른 뒤 요소를 클릭하면 에디터에서 그 JSX 줄이 열린다(2026-10-17, 예전엔 Alt+Shift 를 누른 채 클릭).
@@ -60,6 +72,7 @@ export default defineConfig({
     codeInspectorPlugin({ bundler: 'vite', hotKeys: false, autoToggle: true }),
     react(),
     motionClipSave(),
+    roleHtmlTitle(mode),
   ],
   server: {
     /*
@@ -70,4 +83,4 @@ export default defineConfig({
     strictPort: true,
     watch: { ignored: [normalizePath(CLIP_DIR) + '/**'] },
   },
-})
+}))
