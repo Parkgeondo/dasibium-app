@@ -25,6 +25,9 @@ export default function TenantHome() {
   const replied = useAppStore((s) => s.landlordReplied);
   /* 답변 뒤 기록까지 다시 공유했으면(UT 임차인 3번 과제) 알림 문구도 그쪽으로 */
   const reshared = useAppStore((s) => s.moveInFlow && s.landlordReshared);
+  /* 정산 공유/확인 상태 */
+  const settleSent = useAppStore((s) => activeTenant(s).settleSent);
+  const settleConfirmed = useAppStore((s) => activeTenant(s).settleConfirmed);
 
   return (
     <ScreenLayout
@@ -92,13 +95,22 @@ export default function TenantHome() {
       </div>
 
       {/* 확인이 필요한 항목 — 임대인이 한 일. 누르면 그 내용으로 바로 간다 */}
-      {replied && (
+      {(replied || settleSent) && (
         <DashboardGroup title="확인이 필요한 항목">
           {replied && (
             <DashboardRow>
               {/* 임대인 홈의 이의 알림(Figma `2231:3647`)과 같은 모양 — 틴트 박스 없이 짙은 말풍선만 */}
               <NoticeRow icon="notice-chat" unread={chatUnread} onClick={() => navigate('/tenant/chat/thread')}>
                 {reshared ? '임대인이 답변하고 입주 기록을 다시 공유했어요' : '임대인이 이의 신청에 답변을 남겼어요'}
+              </NoticeRow>
+            </DashboardRow>
+          )}
+          {settleSent && (
+            <DashboardRow>
+              <NoticeRow icon="notice-agree" unread={!settleConfirmed} onClick={() => navigate('/tenant/settle')}>
+                {settleConfirmed
+                  ? `퇴거 정산 내역을 확인했어요 (${settleConfirmed})`
+                  : '퇴거 정산 내역이 도착했어요'}
               </NoticeRow>
             </DashboardRow>
           )}

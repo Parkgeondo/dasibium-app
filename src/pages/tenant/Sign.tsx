@@ -37,6 +37,7 @@ export default function TenantSign() {
   const fresh = freshPhotoRefs(tenant, 'tenant');
   const setConfirmStage = useAppStore((s) => s.setConfirmStage);
   const photoSrc = usePhotoSrc();
+  const locked = tenant.confirm.stage === 'done';
 
   const [agreeState, setAgreeState] = useState(false);
   const [agreeStandard, setAgreeStandard] = useState(false);
@@ -78,8 +79,8 @@ export default function TenantSign() {
       footer={
         <CtaBar>
           {/* 되돌릴 수 없는 동의라 한 번 더 묻는다 */}
-          <Button fullWidth onClick={submit}>
-            동의하기
+          <Button fullWidth disabled={locked} onClick={submit}>
+            {locked ? '최종 확인을 마쳤어요' : '동의하기'}
           </Button>
         </CtaBar>
       }
@@ -174,10 +175,20 @@ export default function TenantSign() {
         </div>
 
         <div className={styles.agree} ref={agreeRef}>
-          <Checkbox checked={agreeState} onChange={setAgreeState} invalid={showError} describedBy="agree-error">
+          <Checkbox
+            checked={locked || agreeState}
+            onChange={(v) => !locked && setAgreeState(v)}
+            invalid={showError}
+            describedBy="agree-error"
+          >
             모든 항목의 입주 시점 상태에 동의합니다
           </Checkbox>
-          <Checkbox checked={agreeStandard} onChange={setAgreeStandard} invalid={showError} describedBy="agree-error">
+          <Checkbox
+            checked={locked || agreeStandard}
+            onChange={(v) => !locked && setAgreeStandard(v)}
+            invalid={showError}
+            describedBy="agree-error"
+          >
             확인한 항목의 원상복구 기준에 동의합니다
           </Checkbox>
           {showError && (

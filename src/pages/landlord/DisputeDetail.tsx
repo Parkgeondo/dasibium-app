@@ -4,6 +4,7 @@ import { AssetIcon } from '../../components/atoms/AssetIcon';
 import { Button } from '../../components/atoms/Button';
 import { InfoRow } from '../../components/atoms/Primitives';
 import { TabBar } from '../../components/molecules/BottomBar';
+import { EmptyState } from '../../components/molecules/EmptyState';
 import { NavBar } from '../../components/molecules/NavBar';
 import { UnreadDot } from '../../components/atoms/UnreadDot';
 import { RoomToolsMap } from '../../components/organisms/RoomToolsMap';
@@ -219,6 +220,17 @@ export default function DisputeDetail({ role = 'landlord' }: { role?: Role }) {
               </Pressable>
             </div>
           </section>
+        )}
+        {!isAdd && allRows.length === 0 && (
+          <EmptyState
+            compact
+            title="아직 등록된 이의가 없어요"
+            description={
+              role === 'tenant'
+                ? '궁금한 점이 있다면 위 버튼으로 임대인과 바로 대화할 수 있어요'
+                : '임차인이 이의를 등록하면 이곳에 표시돼요'
+            }
+          />
         )}
         {rooms.map((room) => {
           const roomRows = allRows.filter((r) => r.room === room);

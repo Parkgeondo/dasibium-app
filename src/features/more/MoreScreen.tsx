@@ -70,12 +70,14 @@ export function MoreScreen({ role }: { role: Role }) {
       {import.meta.env.DEV && (
       <Section title="개발용">
         <Card>
-          <ListRow
-            title="모션 가이드"
-            sub="움직임 설정값 보기 · 눌러서 확인"
-            chevron
-            onClick={() => navigate('/landlord/dev/motion')}
-          />
+          {import.meta.env.VITE_APP_ROLE !== 'tenant' && (
+            <ListRow
+              title="모션 가이드"
+              sub="움직임 설정값 보기 · 눌러서 확인"
+              chevron
+              onClick={() => navigate('/landlord/dev/motion')}
+            />
+          )}
           {!import.meta.env.VITE_APP_ROLE && (
             <ListRow
               title={role === 'tenant' ? '임대인 앱으로 이동' : '임차인 앱으로 이동'}

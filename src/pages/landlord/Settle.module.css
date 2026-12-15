@@ -2,7 +2,7 @@
 
 /* 히어로 — 네이비 카드 (Border Primary 색), radius 16. 좌우 Figma 12 → 앱 공통 16 (2026-10-09) */
 .heroWrap {
-  padding: 0 var(--margin-default) 24px;
+  padding: 0 var(--gutter) 24px;
 }
 
 .hero {
@@ -13,7 +13,7 @@
   width: 100%;
   padding: 16px;
   border-radius: var(--card-radius);
-  background: var(--border-primary);
+  background: var(--bg-hero-dark);
 }
 
 /* 네이비 위 라벨 — 원본 #828ead. 밝은 배경용 text-tertiary 는 여기선 너무 어둡다 */
@@ -106,13 +106,13 @@
 /* 차감 자리 지도 — 차감 근거 제목 아래, 카드들과 같은 좌우 여백 */
 .map {
   width: 100%;
-  padding: 0 var(--margin-default);
+  padding: 0 var(--gutter);
 }
 
 .reasonsTitle {
   width: 100%;
   margin: var(--margin-16) 0 0;
-  padding: 0 var(--margin-default);
+  padding: 0 var(--gutter);
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);

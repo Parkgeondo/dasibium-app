@@ -176,6 +176,7 @@
   --opacity-90: #111111e5;
 
   /* Dark surface (네이비 정산 히어로 등 어두운 면 위 전용) */
+  --bg-hero-dark: #1e273d;
   --text-on-dark-muted: #828ead;
   --border-on-dark: #3b4663;
   --semantic-error-on-dark: #ff6b51;

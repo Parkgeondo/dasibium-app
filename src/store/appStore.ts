@@ -137,8 +137,8 @@ interface AppState {
   setConfirmStage: (tenantId: string, stage: ConfirmStage) => void;
   /** 현재 세입자의 입주 기록을 임차인에게 공유한다 — 오늘 날짜와 지금 항목 모습을 남긴다 */
   shareRecord: () => void;
-  /** 현재 세입자에게 퇴거 정산을 보냈다고 남긴다 — sig 는 보낸 내용(`settleSig`) */
-  markSettleSent: (at: string, sig: string) => void;
+  /** 현재 세입자에게 퇴거 정산을 보냈다고 남긴다 — sig 는 보낸 내용(`settleSig`), snapshot 은 보낸 당시 금액·근거 */
+  markSettleSent: (at: string, sig: string, snapshot?: { deposit: number; charged: DamagePin[] }) => void;
   /** 임차인이 현재 정산 내역을 확인했다고 남긴다 */
   markSettleConfirmed: (at: string) => void;
   /** 퇴실 사진을 찍어 파손 핀을 새로 만든다. 붙은 핀 번호를 돌려준다. */
@@ -327,7 +327,13 @@ export const useAppStore = create<AppState>()(
           ),
         })),
 
-      markSettleSent: (at, sig) => set((s) => patchCurrent(s, () => ({ settleSent: { at, sig }, settleConfirmed: undefined }))),
+      markSettleSent: (at, sig, snapshot) =>
+        set((s) =>
+          patchCurrent(s, () => ({
+            settleSent: { at, sig, ...snapshot },
+            settleConfirmed: undefined,
+          })),
+        ),
 
       markSettleConfirmed: (at) => set((s) => patchCurrent(s, () => ({ settleConfirmed: at }))),
 
@@ -646,6 +652,6 @@ export const totalRestoreCost = (pins: DamagePin[]): number =>
 export const pendingPinCount = (pins: DamagePin[]): number =>
   pins.filter((p) => p.verdict === 'pending').length;
 
-/** 보증금 반환액 */
+/** 보증금 반환액 (음수 방지) */
 export const depositReturn = (contract: Contract, pins: DamagePin[]): number =>
-  contract.deposit - totalRestoreCost(pins);
+  Math.max(0, contract.deposit - totalRestoreCost(pins));

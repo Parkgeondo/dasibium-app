@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { Button } from '../../components/atoms/Button';
 import { Field, Input, Textarea } from '../../components/atoms/Field';
 import { CtaBar } from '../../components/molecules/BottomBar';
@@ -27,6 +27,7 @@ export default function TenantItemAdd() {
   const tenantId = useAppStore((s) => activeTenant(s).id);
   const contract = useAppStore((s) => activeTenant(s).contract);
   const pins = useAppStore((s) => activeTenant(s).pins);
+  const locked = useAppStore((s) => activeTenant(s).confirm.stage === 'done');
   const requestItem = useAppStore((s) => s.requestItem);
   /* 촬영을 마치고 돌아오면 이 접두사로 사진이 쌓여 있다 (여러 장 가능) */
   const captured = useAppStore((s) => s.capturedPhotos);
@@ -42,6 +43,12 @@ export default function TenantItemAdd() {
   const [tried, setTried] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const nameError = tried && !name.trim() ? '어떤 항목인지 이름을 입력해 주세요' : undefined;
+
+  useEffect(() => {
+    if (locked) toast('최종 확인을 마쳐 항목을 추가할 수 없어요');
+  }, [locked, toast]);
+
+  if (locked) return <Navigate to="/tenant/items" replace />;
 
   const goCamera = () => navigate('/tenant/items/new/camera?next=request');
 

@@ -214,7 +214,7 @@ export interface Tenant extends TenantSummary {
    * 임차인에게 마지막으로 보낸 퇴거 정산 — 언제 보냈는지와 그때 내용(sig).
    * 같은 내용은 다시 못 보내고, 판정을 고쳐 내용이 바뀌면 다시 보낼 수 있다. 안 보냈으면 없음
    */
-  settleSent?: { at: string; sig: string };
+  settleSent?: { at: string; sig: string; deposit?: number; charged?: DamagePin[] };
   /** 임차인이 정산 내역을 확인한 날 */
   settleConfirmed?: string;
   /** 임대인이 앱에서 직접 찍어 추가했고 아직 공유하지 않은 사진 — 임대인 화면의 "방금 추가" 표시. 공유하면 비운다 */

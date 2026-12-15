@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { Button } from '../../components/atoms/Button';
 import { CtaBar } from '../../components/molecules/BottomBar';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
@@ -15,6 +15,7 @@ const LENGTH = 6;
 export default function TenantCode() {
   const navigate = useNavigate();
   const toast = useToast((s) => s.show);
+  const tenantAuthorized = useAppStore((s) => s.tenantAuthorized);
   const setAuthorized = useAppStore((s) => s.setTenantAuthorized);
 
   const [code, setCode] = useState('');
@@ -25,6 +26,10 @@ export default function TenantCode() {
     const t = setTimeout(() => inputRef.current?.focus(), 300);
     return () => clearTimeout(t);
   }, []);
+
+  if (import.meta.env.VITE_APP_ROLE === 'tenant' && tenantAuthorized) {
+    return <Navigate to="/tenant/home" replace />;
+  }
 
   /* 버튼은 막지 않는다 — 덜 넣고 누르면 몇 자리를 채워야 하는지 알려 주고 입력칸으로 돌려보낸다 */
   const submit = () => {

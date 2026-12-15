@@ -79,7 +79,13 @@ export default function TenantDetail() {
   const s3: StageState = current === 3 ? 'active' : current === 0 ? 'next' : 'todo';
 
   /* 퇴거일까지 며칠인지는 위 계약 기간 말풍선이 알려 주므로 카드에선 할 일만 말한다 (Figma `2652:4987`) */
-  const exitStatus = exitStarted ? '이어서 파손을 기록하고\n정산해요' : '입주 사진과 비교하며\n파손을 기록해요';
+  const exitStatus = tenant.settleConfirmed
+    ? `${tenant.settleConfirmed} 정산 확인 완료`
+    : tenant.settleSent
+      ? `${tenant.settleSent.at} 정산 공유됨`
+      : exitStarted
+        ? '이어서 파손을 기록하고\n정산해요'
+        : '입주 사진과 비교하며\n파손을 기록해요';
   const exitOpens =
     leftDays == null ? '퇴거일이 정해지지 않았어요' : `${shiftDays(contract.endDate, -EXIT_SOON_DAYS)}부터 열려요`;
 

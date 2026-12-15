@@ -423,6 +423,11 @@ export default function TenantItemDetail() {
 
           <div className={styles.objectionPanel}>
             <span className={styles.panelTitle}>이의 여부</span>
+            {locked && (
+              <p className={styles.lockedBanner} role="status">
+                최종 확인을 마쳐 수정할 수 없는 기록이에요
+              </p>
+            )}
             <SegmentedRadio<Verdict>
               options={[
                 { value: 'none', label: '이의 없음' },
@@ -449,7 +454,11 @@ export default function TenantItemDetail() {
                         pin={o}
                         labels={['입주', '이의']}
                         right={o.filedAt}
-                        onClick={() => !locked && openObjection(o)}
+                        onClick={() =>
+                          locked
+                            ? toast('최종 확인을 마쳐 이의를 수정할 수 없어요')
+                            : openObjection(o)
+                        }
                         onRemove={locked ? undefined : () => setPendingRemove(o.no)}
                       />
                     ))}

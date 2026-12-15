@@ -42,6 +42,16 @@
   color: var(--text-primary);
 }
 
+.lockedBanner {
+  margin: 0;
+  padding: var(--margin-10) var(--margin-12);
+  border-radius: var(--radius-8);
+  background: var(--bg-inverse);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
+}
+
 .pinList {
   display: flex;
   flex-direction: column;

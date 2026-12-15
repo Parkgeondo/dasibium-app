@@ -74,13 +74,15 @@ export default function TenantItems() {
           )}
         </Stagger>
 
-        <div className={styles.missing}>
-          <b>항목이 누락되었나요?</b>
-          <p>임대인이 포함하지 않은 항목이 있다면 추가 요청을 보낼 수 있습니다.</p>
-          <Button design="dashed" size="lg" fullWidth onClick={() => navigate('/tenant/items/new')}>
-            + 항목추가
-          </Button>
-        </div>
+        {!locked && (
+          <div className={styles.missing}>
+            <b>항목이 누락되었나요?</b>
+            <p>임대인이 포함하지 않은 항목이 있다면 추가 요청을 보낼 수 있습니다.</p>
+            <Button design="dashed" size="lg" fullWidth onClick={() => navigate('/tenant/items/new')}>
+              + 항목추가
+            </Button>
+          </div>
+        )}
       </div>
     </ScreenLayout>
   );

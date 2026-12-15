@@ -92,7 +92,7 @@
 .pin .no {
   position: relative;
   color: var(--text-quaternary);
-  font-size: 10px;
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-extrabold);
   transform: translateY(-13%);
 }
@@ -112,10 +112,10 @@
   gap: 4px;
 }
 
-/* 원본은 9px · 줄높이 11 — 여기서 3px 이 커지면 행이 69 를 넘어 72 가 된다 */
+/* 최소 글자 12 규칙(결정 10)에 맞춘 라벨 */
 .shot span {
-  font-size: 9px;
-  line-height: 11px;
+  font-size: var(--font-size-12);
+  line-height: 1.2;
   font-weight: var(--font-weight-medium);
   color: var(--text-tertiary);
   white-space: nowrap;

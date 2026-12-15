@@ -108,7 +108,7 @@
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-regular);
   line-height: normal;
-  color: var(--text-disable);
+  color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }
 

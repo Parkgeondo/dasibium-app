@@ -1,5 +1,7 @@
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/atoms/Button';
+import { InlineError } from '../../components/atoms/Field';
 import { CtaBar } from '../../components/molecules/BottomBar';
 import { NavBar } from '../../components/molecules/NavBar';
 import { ItemCard, type PhotoBlockData } from '../../components/organisms/ItemCard';
@@ -78,6 +80,17 @@ export default function ExitList() {
   /* 정산은 세입자 전체를 놓고 하는 일이라 항목이 아니라 여기(목록)에서 연다.
      퇴실 사진이 한 장도 없으면 비교할 게 없어 잠가 둔다. */
   const hasExitPhoto = items.some((i) => exitPhotosOf(i.id).length > 0);
+  const [triedSettle, setTriedSettle] = useState(false);
+  const cardsRef = useRef<HTMLDivElement>(null);
+
+  const openSettle = () => {
+    if (!hasExitPhoto) {
+      setTriedSettle(true);
+      cardsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    navigate('/landlord/settle');
+  };
 
   return (
     <ScreenLayout
@@ -86,12 +99,12 @@ export default function ExitList() {
       footer={
         <CtaBar>
           <div className={styles.ctaStack}>
-            {!hasExitPhoto && (
-              <p className={styles.ctaNote} role="status">
+            {triedSettle && !hasExitPhoto && (
+              <InlineError>
                 퇴실 사진을 1장 이상 찍은 뒤 정산을 시작할 수 있어요
-              </p>
+              </InlineError>
             )}
-            <Button fullWidth disabled={!hasExitPhoto} onClick={() => navigate('/landlord/settle')}>
+            <Button fullWidth onClick={openSettle}>
               정산 시작
             </Button>
           </div>
@@ -115,7 +128,8 @@ export default function ExitList() {
           expandable
         />
 
-        <Stagger className={styles.cards}>
+        <div ref={cardsRef}>
+          <Stagger className={styles.cards}>
         {items.map((item) => {
           const exitRefs = exitPhotosOf(item.id);
           const exit = exitRefs.length ? exitRefs : undefined;
@@ -139,7 +153,8 @@ export default function ExitList() {
             />
           );
         })}
-        </Stagger>
+          </Stagger>
+        </div>
       </div>
     </ScreenLayout>
   );

@@ -515,8 +515,9 @@
   width: 100%;
   padding: 22px 20px;
   border-radius: var(--card-radius);
-  background: var(--brand-primary);
-  color: var(--text-quaternary);
+  border: var(--stroke-1) solid var(--brand-primary);
+  background: var(--brand-quaternary);
+  color: var(--text-primary);
   text-align: left;
 }
 
@@ -536,7 +537,7 @@
   width: 20px;
   height: 2.5px;
   border-radius: var(--radius-9999);
-  background: var(--text-quaternary);
+  background: var(--text-brand);
   transform: translate(-50%, -50%);
 }
 
@@ -562,5 +563,5 @@
 .startText small {
   font-size: var(--font-size-14);
   line-height: var(--line-height-title);
-  opacity: 0.85;
+  color: var(--text-secondary);
 }

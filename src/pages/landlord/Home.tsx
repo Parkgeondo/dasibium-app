@@ -104,7 +104,13 @@ export default function LandlordHome() {
         <StartRecordCard
           title="새 입주 기록 시작하기"
           sub="세입자 등록부터 방 사진까지"
-          onClick={() => navigate('/landlord/buildings/b1/tenants/new')}
+          onClick={() =>
+            navigate(
+              buildings.length > 1
+                ? '/landlord/buildings'
+                : `/landlord/buildings/${buildings[0]?.id ?? 'b1'}/tenants/new`,
+            )
+          }
         />
       </DashboardRow>
 
