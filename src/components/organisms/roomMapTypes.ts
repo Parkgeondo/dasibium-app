@@ -14,6 +14,8 @@ export interface RoomMapMarker {
   strong?: boolean;
   /** 이름표만 — 누르면 `onLabelClick` 으로 돌려줄 방 id */
   labelId?: string;
+  /** 이름표만 — 간추린 전체 보기에서 그 방의 번호 핀 개수 (0 이면 생략) */
+  count?: number;
   /** 핀에 붙은 사진. 있으면 핀을 한 번 누르면 이 사진 썸네일로 펼쳐진다 */
   thumb?: string;
   /** 새로 추가된 사진 자리 — 점은 링, 핀은 모서리 점 */

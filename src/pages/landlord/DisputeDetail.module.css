@@ -156,7 +156,7 @@
 }
 
 .rowHead b {
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
   color: var(--text-primary);

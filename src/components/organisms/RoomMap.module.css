@@ -148,8 +148,8 @@ button.marker3d {
   left: 50%;
   top: 40.625%;
   translate: -50% -50%;
-  font-size: 12px;
-  font-weight: var(--font-weight-extrabold);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
 }
@@ -487,6 +487,7 @@ button.openPin {
 /* 방 이름표 — 조립 화면 3D 의 이름표와 같은 알약.
    사진 room-chip 같은 다른 알약(h22)과 같은 비례로 — 납작하게 눌리지 않게 */
 .roomLabel {
+  gap: 4px;
   padding: 4px 9px;
   border-radius: var(--radius-9999);
   background: rgba(255, 255, 255, 0.92);
@@ -496,6 +497,17 @@ button.openPin {
   font-weight: var(--font-weight-semibold);
   color: #2b2b2b;
   white-space: nowrap;
+}
+
+/* 개수가 붙은 이름표 — --text-brand 숫자 대비(4.5:1 이상)를 위해 불투명 흰 배경 */
+.roomLabelWithCount:not(.roomLabelStrong) {
+  background: var(--bg-inverse);
+}
+
+/* 간추린 전체 보기에서 방 이름 옆에 붙는 번호 핀 개수 */
+.roomLabelCount {
+  color: var(--text-brand);
+  font-weight: var(--font-weight-bold);
 }
 
 /* 배경 없이 3D 모형만 — 사진 위에 떠 있는 미니 모형 */
@@ -511,7 +523,12 @@ button.openPin {
   /* 살짝 비치게 — 방 위쪽 끝으로 옮겨 가도 그 아래 벽 · 핀이 보이게 */
   background: color-mix(in srgb, var(--brand-primary) 82%, transparent);
   color: var(--text-quaternary);
+  font-weight: var(--font-weight-bold);
   z-index: 2;
+}
+
+.roomLabelStrong .roomLabelCount {
+  color: inherit;
 }
 
 /* 누를 수 있는 이름표 — 방을 고른다 (RoomToolsMap · 위치 지정) */
@@ -529,8 +546,8 @@ button.openPin {
   background: var(--brand-primary);
   box-shadow: 0 0 0 2px var(--bg-inverse), 0 1px 3px rgba(0, 0, 0, 0.3);
   color: var(--text-quaternary);
-  font-size: 12px;
-  font-weight: var(--font-weight-extrabold);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
   pointer-events: auto;
   z-index: 3;
 }

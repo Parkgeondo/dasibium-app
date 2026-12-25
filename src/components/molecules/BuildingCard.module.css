@@ -76,7 +76,7 @@
 }
 
 .name {
-  font-size: var(--font-size-18);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
   color: var(--text-primary);
@@ -139,8 +139,8 @@
    flex 아이템으로 따로 두면 박스 중앙끼리 맞춰져 바닥선이 우연히만 맞는다. */
 .legendText em {
   font-style: normal;
-  font-size: var(--font-size-15);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
   margin-left: 4px;
 }
 

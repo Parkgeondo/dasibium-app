@@ -59,9 +59,12 @@ src/
 **색상 모드** — `<div data-role="landlord|tenant">` 가 브랜드 계열 변수를 통째로 바꾼다.
 임대인 오렌지 `#ff7119` / 임차인(Prelude) 파랑 `#1479cc`.
 
-**대비 규칙(결정 8)** — 오렌지는 흰 배경에서 2.75:1 이라 **글자로는 쓰지 않는다**.
-채움(버튼·FAB·배지 배경)은 `--brand-primary`, 흰 배경 위 글자·링크·숫자 강조는 `--text-brand`(#cc4e00, 4.5:1).
+**대비 규칙(결정 8)** — 주황(`#ff7119`) 바탕 + 흰 글자는 브랜드 예외로 유지하고 굵기 700(Bold)으로 보완한다(진한 주황은 갈색으로 보여 채움에는 쓰지 않는다).
+흰 배경 위 글자·링크·숫자 강조는 `--text-brand`를 쓴다 — 임대인 `#cc4e00`, 임차인 `#126cb6`(옅은 파랑/회색 배경에서 4.5:1 이상).
+옅은 브랜드 바탕(`--brand-quaternary`) 위 글자(선택 칩·세그먼트 라디오 등)는 `--text-brand-on-tint`를 쓴다 — 임대인 `#b84600`(`#fbefe3` 위 4.74:1), 임차인 `var(--text-brand)`(`#126cb6`). 채움색으로는 쓰지 않는다.
+어두운 바탕(`--bg-dark`) 위 브랜드 글자(`PhotoDetailScreen` `.memoDelete`, `PhotoMark` `.composerDelete`)는 대비가 높은 `--brand-primary`를 유지한다.
 시맨틱 색도 같다 — 채움은 `--semantic-warning`, 글자는 `--semantic-warning-text`. 배지·`<Text color>` 는 이미 글자용을 쓴다.
+`--text-disable`은 비활성 버튼(`:disabled`)에만 쓴다 — 읽어야 하는 보조·대기·비선택 글자는 `--text-tertiary`(옅은 바탕이면 `--text-secondary`)를 쓴다.
 
 ## 3. 이 앱의 시각 규칙 — Figma 원본에서 읽어온 값
 
@@ -74,12 +77,12 @@ src/
 **카드** (`molecules/Card`) — radius 는 두 값뿐 (결정 2), 그림자 없음 (결정 7)
 - 대시보드·요약·세입자 카드: `--card-radius`(16) — 18 은 폐기
 - 목록/항목 카드(`variant="list"`, ItemCard, PinRow, building-status-card): `--card-sm-radius`(12), 보더 `--card-border`
-- 계약 만료 임박은 **브랜드 오렌지로 꽉 채운 카드** — 화면당 하나만
+- 계약 만료 임박 카드(`.expiry`)는 다른 카드와 같은 흰 바탕(`--card-bg`) + 진한 이름(`--text-primary`)·보조 날짜(`--text-secondary`). 임대인 홈의 「새 입주 기록 시작하기」(`.start`)만 브랜드 주황 채움(`--brand-primary`) + 흰 글자로 강조한다
 - 그림자는 `--shadow-float` 하나뿐이고 떠 있는 것(FAB·시트·토스트)에만 쓴다
 
 **원상 복구 기준** (`molecules/StandardNote`)
 - `--bg-quaternary` 틴트 박스, radius `--radius-8`, padding `12 8`
-- 타이틀은 `--border-tertiary` 배경의 **알약**, 12 Medium
+- 타이틀은 `--border-tertiary` 배경의 **알약**, 12 SemiBold
 - 본문 14 Regular **Primary**
 
 **상태 표시** (`atoms/Badge`) — 네 가지뿐 (결정 5). `StatusDot` 은 삭제했다
@@ -88,7 +91,7 @@ src/
 - 세입자 카드 D-day 알약은 **만료 30일 이내에만** 뜬다 (`derive.ddayLabel`)
 
 **입력 폼** (`atoms/Field`) — 한 종류 (결정 3). `variant` prop 은 무시된다
-- 라벨 14 Medium `--input-label`(Secondary) · gap 8 · 입력칸 `--input-height`(48) · radius 12 · 보더 `--input-border`(Border Secondary)
+- 라벨 14 SemiBold `--input-label`(Secondary) · gap 8 · 입력칸 `--input-height`(48) · radius 12 · 보더 `--input-border`(Border Secondary)
 - 입력 글자는 **16** — iOS 가 16 미만 입력칸을 포커스하면 화면을 확대하기 때문
 - 필수 누락은 CTA 를 비활성으로 막지 않는다. CTA 는 항상 눌리고, 누르면 `error` 가 그 필드 아래 뜨고 포커스가 간다
   (`Field` 가 `role="alert"` 와 `aria-describedby` 를 이어 준다)
@@ -96,12 +99,13 @@ src/
 
 **칩** (`atoms/Chip`) — 두 종류, 높이 44 (결정 4·9)
 - `kind="filter"` = Figma `Tab Button`: 목록을 거르는 단일 선택. 선택 = **브랜드 채움 + 흰 글자** (네이비 채움 폐기)
-- `kind="select"` = Figma `Selection Chip`: 값을 고르는 선택지. 기본 글자 Tertiary Bold, 선택 = 브랜드 틴트 + 브랜드 테두리 + `--text-brand`
+- `kind="select"` = Figma `Selection Chip`: 값을 고르는 선택지. 기본 글자 Tertiary Bold, 선택 = 브랜드 틴트 + 브랜드 테두리 + `--text-brand-on-tint`
 - 옛 `selection`·`brand` prop 은 `kind="select"` 로 읽힌다
 
 **버튼** (`atoms/Button`) — Figma `Component 3` 과 같은 축
 - `design` = brand / gray / lineGray / dashed / ghost. `size` = xl 52 / lg 48 / md 44 / sm 38 (`--button-height-*`). radius 12
-- 주 CTA(xl)의 글자는 **16 SemiBold(Title/T4_B)** — 오렌지 위 흰 글자(2.75:1)를 브랜드 예외로 두는 대신 크기로 보완한다 (결정 8)
+- 브랜드 채움 버튼(`.brand`)·필터 선택 칩(`.filterOn`)·추가 버튼(`.fabLabel`)의 흰 글자는 크기와 무관하게 **굵기 700(Bold)** 으로 보완한다 (결정 8)
+- 주 CTA(xl)는 글자 크기 **16**, 브랜드 채움이면 굵기 **700**
 - 눌림은 `--button-fill-brand-press`(Label Color/Brand/Press), 비활성은 `--button-fill-brand-disabled` + `--button-text-disabled`(#8b91a0)
 - 새로 만드는 동작("+ 항목추가")은 lineGray 의 **점선** 변형 `dashed`
 - **크기는 자리로 정한다 (2026-09-27 정리)** — 같은 역할인데 크기가 제각각이던 곳을 이 표로 맞췄다
@@ -123,18 +127,24 @@ src/
 카테고리 선택 · 위치 선택 · 새 항목/카테고리 만들기. 입력칸이 아닌 곳의 오류는 `InlineError`(atoms/Field) 한 줄.
 
 **확인 팝업** (`molecules/ConfirmDialog`, Figma `Dialog` `2357:4090`) — 되돌릴 수 없는 동작 바로 앞에서만.
-입력칸 없이 제목 18 + 설명 14 + 버튼 두 개. 열리면 포커스는 "취소"에 간다. 값은 `--dialog-*` 토큰.
+입력칸 없이 제목 16 + 설명 14 + 버튼 두 개. 열리면 포커스는 "취소"에 간다. 값은 `--dialog-*` 토큰.
 
 **탭 영역과 글자 크기**
 - 탭 가능한 것은 `--touch-target`(44) 이상. 보이는 건 작아도 히트 영역을 늘린다(시트 닫기 ✕, PinRow 삭제 ✕, DetailLink, 체크박스 행)
 - 본문 글자는 **12 이상** (결정 10). PinRow 라벨 9/10 → 12
+- 글자 단계는 크기 **5단계**·굵기 **3단계**만 쓴다(`src/styles/tokens.css`, `tokens.ts`, `Text.module.css`). 중첩 `b`/`strong` 의 900 굵기는 `global.css` 에서 `700` 으로 막는다.
+
+  | 구분 | 허용 값 |
+  |---|---|
+  | 크기 (`--font-size-*`) | `12` · `14` · `16` · `20` · `32` |
+  | 굵기 (`--font-weight-*`) | `400`(regular) · `600`(semibold) · `700`(bold) |
 - 뒤로가기(`NavBar`)는 라우터 초기 진입(`location.key === 'default'`)이면 역할 홈으로 보낸다 — 딥링크·새로고침 직후 대비
 - 목록이 비면 `molecules/EmptyState`(제목 + 설명 + 다음 행동 하나)를 보여준다. 채팅 목록·사진 기록에 붙어 있다
 
 **3D 맵** (`organisms/RoomMap`)
 - 345×195 그라디언트 카드(`#e6eff5 → #f4f7f9`, radius 12) 안에 191×168 렌더 이미지
-- 핀은 16×20 **오렌지 물방울**, 개수 배지는 25px **어두운 원**(#202024) — 둘은 다른 에셋이다
-- 핀 좌표는 `ROOM_COUNT_BADGE` 와 `damagePins` 의 x/y 에 원본 값 그대로 들어 있다
+- 핀은 16×20 **오렌지 물방울**이고, 방별 핀 개수는 방 이름표 옆 숫자로 표시한다(개수가 붙은 이름표는 불투명 `--bg-inverse` 바탕)
+- `RoomToolsMap` 전체 보기에서 `steps`가 아니고 방 구획(`pieces`)이 있으며 번호 핀(`!dot`)이 **6개를 넘으면** 간추린 보기로 전환한다. 도면에는 파손·점·선택 핀만 띄우고, 방 이름표 옆에 번호 핀 개수(`count` 별도 필드)를 함께 표시한다. 아래 사진 줄(`RoomPinBar`)과 탭 개수는 전체 그대로이고, 사진 줄에서 고르면 그 핀이 도면에 나타나 펼쳐진다.
 
 **타이틀 바** (`molecules/NavBar`)
 - 좌우 슬롯 44×44(비어 있어도 자리 유지), 타이틀은 가운데 절대 배치 16 SemiBold

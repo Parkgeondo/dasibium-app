@@ -104,12 +104,12 @@
 }
 
 .current .content b {
-  color: var(--brand-primary);
+  color: var(--text-brand);
 }
 
 .wait .content b {
   font-weight: var(--font-weight-regular);
-  color: var(--text-disable);
+  color: var(--text-tertiary);
 }
 
 .content span {
@@ -119,5 +119,5 @@
 }
 
 .wait .content span {
-  color: var(--text-disable);
+  color: var(--text-tertiary);
 }

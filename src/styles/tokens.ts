@@ -20,6 +20,8 @@ export const color = {
   textPlaceholder: '#b9bdc8',
   /** 흰 배경 위 글자용 브랜드 색 (4.5:1) — 채움엔 brandPrimary */
   textBrand: '#cc4e00',
+  /** 옅은 브랜드 바탕(brandQuaternary) 위 글자용 브랜드 색 — 채움엔 쓰지 않는다 */
+  textBrandOnTint: '#b84600',
 
   iconPrimary: '#313147',
   iconSecondary: '#4b4b58',
@@ -65,26 +67,27 @@ export const tenantBrand = {
   brandSecondary: '#71bbf8',
   brandTertiary: '#c9e3f9',
   brandQuaternary: '#ecf5fd',
-  textBrand: '#1479cc',
+  textBrand: '#126cb6',
+  textBrandOnTint: '#126cb6',
   iconBrand: '#1479cc',
   labelFocus: '#2185ff',
   labelBrandPress: '#1061a4',
 } as const;
 
-/** Figma 텍스트 스타일. key 는 Figma 스타일 이름 그대로. */
+/** Figma 텍스트 스타일. key 는 Figma 스타일 이름 그대로 (크기 12/14/16/20, 굵기 400/600/700 단계로 정리). */
 export const typography = {
-  T1_B: { fontSize: 24, fontWeight: 600, lineHeight: 1.4, letterSpacing: -0.24 },
+  T1_B: { fontSize: 20, fontWeight: 600, lineHeight: 1.4, letterSpacing: -0.2 },
   T2_B: { fontSize: 20, fontWeight: 700, lineHeight: 1.4, letterSpacing: -0.2 },
-  T3_B: { fontSize: 18, fontWeight: 600, lineHeight: 1.4, letterSpacing: 0 },
+  T3_B: { fontSize: 16, fontWeight: 600, lineHeight: 1.4, letterSpacing: 0 },
   T4_B: { fontSize: 16, fontWeight: 600, lineHeight: 1.4, letterSpacing: 0 },
-  T4_M: { fontSize: 16, fontWeight: 500, lineHeight: 1.4, letterSpacing: 0 },
-  B1_R: { fontSize: 15, fontWeight: 400, lineHeight: 1.45, letterSpacing: 0 },
-  B1_M: { fontSize: 15, fontWeight: 500, lineHeight: 1.45, letterSpacing: 0 },
+  T4_M: { fontSize: 16, fontWeight: 600, lineHeight: 1.4, letterSpacing: 0 },
+  B1_R: { fontSize: 14, fontWeight: 400, lineHeight: 1.45, letterSpacing: 0 },
+  B1_M: { fontSize: 14, fontWeight: 600, lineHeight: 1.45, letterSpacing: 0 },
   B2_R: { fontSize: 14, fontWeight: 400, lineHeight: 1.45, letterSpacing: 0 },
-  B2_M: { fontSize: 14, fontWeight: 500, lineHeight: 1.45, letterSpacing: 0 },
+  B2_M: { fontSize: 14, fontWeight: 600, lineHeight: 1.45, letterSpacing: 0 },
   B2_B: { fontSize: 14, fontWeight: 700, lineHeight: 1.45, letterSpacing: 0 },
   B3_R: { fontSize: 12, fontWeight: 400, lineHeight: 1.45, letterSpacing: 0 },
-  B3_M: { fontSize: 12, fontWeight: 500, lineHeight: 1.45, letterSpacing: 0 },
+  B3_M: { fontSize: 12, fontWeight: 600, lineHeight: 1.45, letterSpacing: 0 },
   B4_R: { fontSize: 12, fontWeight: 400, lineHeight: 1.45, letterSpacing: 0 },
 } as const;
 

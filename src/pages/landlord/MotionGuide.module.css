@@ -72,7 +72,7 @@
   justify-content: center;
   height: 100%;
   background: var(--brand-quaternary);
-  color: var(--text-brand);
+  color: var(--text-brand-on-tint);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -122,14 +122,14 @@
 
 .token code {
   font-family: ui-monospace, Consolas, monospace;
-  font-size: var(--font-size-13);
+  font-size: var(--font-size-12);
   color: var(--text-primary);
   word-break: break-all;
 }
 
 .value {
   flex: 0 0 auto;
-  font-size: var(--font-size-13);
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-semibold);
   color: var(--text-brand);
   text-align: right;
@@ -143,5 +143,5 @@
 }
 
 .from {
-  color: var(--text-disable);
+  color: var(--text-tertiary);
 }

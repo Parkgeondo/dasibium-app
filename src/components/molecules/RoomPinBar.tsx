@@ -209,6 +209,7 @@ function PhotoPin({ pin, i, on, onPin }: { pin: BarPin; i: number; on: boolean; 
       role="radio"
       aria-checked={on}
       aria-label={pin.label ? `${pin.no}번 핀 · ${pin.label}` : `${pin.no}번 핀`}
+      data-pin-thumb=""
       className={`${styles.thumb} ${on ? styles.thumbOn : ''} ${pin.thumb ? '' : styles.thumbEmpty}`}
       style={{ '--i': i } as CSSProperties}
       /* 고른 핀을 다시 누르면 풀린다 */

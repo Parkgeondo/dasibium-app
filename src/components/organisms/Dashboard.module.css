@@ -9,7 +9,7 @@
 
 .hero small {
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
   margin-bottom: -3px;
@@ -18,7 +18,7 @@
 }
 
 .hero b {
-  font-size: 32px;
+  font-size: var(--font-size-32);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-title);
   /* 큰 금액은 자간을 좁혀 한 덩어리로 읽히게 (-1px). 한 줄짜리 숫자라 고정폭 숫자는 쓰지 않는다 —
@@ -52,9 +52,10 @@
 
 .greeting h1 {
   margin: 0;
-  font-size: var(--font-size-24);
+  font-size: var(--font-size-20);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-title);
+  letter-spacing: -0.2px;
   color: var(--text-primary);
 }
 
@@ -72,14 +73,14 @@
 }
 
 .greetingCompact h1 strong {
-  font-weight: var(--font-weight-extrabold);
+  font-weight: var(--font-weight-bold);
   color: var(--text-primary);
 }
 
 .greeting p {
   margin: 0;
   font-size: var(--font-size-16);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--text-secondary);
 }
@@ -111,7 +112,7 @@
   padding: 0 var(--margin-default);
 }
 
-/* 계약 만료 임박 — 진한 네이비 카드 (역할 색과 무관하게 고정) */
+/* 계약 만료 임박 — 시작 버튼이 주황 채움을 쓰므로 다른 카드와 같은 흰 바탕으로 톤을 맞춘다 */
 .expiry {
   display: flex;
   flex-direction: column;
@@ -119,7 +120,7 @@
   width: 100%;
   padding: 16px 20px;
   border-radius: var(--card-radius);
-  background: var(--icon-primary);
+  background: var(--card-bg);
   text-align: left;
 }
 
@@ -130,7 +131,7 @@
   width: 100%;
 }
 
-/* 페이지 점 — 6px 셋, 간격 3 (Figma `Frame 2147235036` 24×6). 지금 장만 흰색 */
+/* 페이지 점 — 6px 셋, 간격 3 (Figma `Frame 2147235036` 24×6). 지금 장만 진한 색 */
 .dots {
   display: inline-flex;
   gap: 3px;
@@ -141,12 +142,12 @@
   width: 6px;
   height: 6px;
   border-radius: var(--radius-9999);
-  background: #111212;
+  background: var(--border-secondary);
   transition: background-color var(--state-duration) ease;
 }
 
 .dots .dotOn {
-  background: var(--system-white);
+  background: var(--text-primary);
 }
 
 /* 계약 만료 카드 넘기기 — 판은 그대로, 안의 글만 옆으로 (사이 20 = 판 좌우 여백) */
@@ -206,21 +207,16 @@
 .expiry .label,
 .expiry .date {
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
-  color: var(--text-tertiary);
-}
-
-/* 위 라벨만 한 톤 밝게 — 어두운 카드 위에서 읽히게 (Figma Text Color/Disable) */
-.expiry .label {
-  color: var(--text-disable);
+  color: var(--text-secondary);
 }
 
 .expiry .name {
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
-  color: var(--system-white);
+  color: var(--text-primary);
 }
 
 /* 알림 행 */
@@ -291,7 +287,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--font-size-18);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
   color: var(--text-primary);
@@ -326,7 +322,7 @@
 .collectionLine span {
   flex: 1;
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
 }
@@ -395,9 +391,9 @@
   white-space: nowrap;
 }
 
-/* "/ 22가구" — 전체 수는 Disable 색으로 한 단계 낮춘다 (Figma `2473:4493`) */
+/* "/ 22가구" — 전체 수는 Tertiary 색으로 한 단계 낮춘다 (흰 바탕 대비 4.5:1 이상 유지) */
 .tileTotal {
-  color: var(--text-disable);
+  color: var(--text-tertiary);
 }
 
 /* 보조 숫자 — 한 카드 안에 줄로, 구분선 하나 */
@@ -470,7 +466,7 @@
 
 .progressName span {
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
 }
@@ -505,9 +501,8 @@
   right: 1px;
 }
 
-/* 새 입주 기록 시작 — 홈의 주 행동. 브랜드색 큰 면, 흰 글자 (첫 안).
-   ⚠️ 흰 글자 대비 2.8:1 (큰 글자 기준 3:1 미달). 진한 --text-brand(#CC4E00, 4.5:1)로 바꿔 봤지만
-   갈색으로 보여 사용자가 밝은 오렌지로 되돌림 (2026-11-26) */
+/* 새 입주 기록 시작 — 홈의 주 행동. 밝은 주황(#ff7119) + 흰 글자는 브랜드 예외로 유지한다.
+   진한 주황(#cc4e00)으로 채우면 갈색으로 보여 쓰지 않고, 대신 제목 700 · 보조 문구 700 으로 가독성을 보완한다 */
 .start {
   display: flex;
   align-items: center;
@@ -516,8 +511,8 @@
   padding: 22px 20px;
   border-radius: var(--card-radius);
   border: var(--stroke-1) solid var(--brand-primary);
-  background: var(--brand-quaternary);
-  color: var(--text-primary);
+  background: var(--brand-primary);
+  color: var(--text-quaternary);
   text-align: left;
 }
 
@@ -537,7 +532,7 @@
   width: 20px;
   height: 2.5px;
   border-radius: var(--radius-9999);
-  background: var(--text-brand);
+  background: var(--text-quaternary);
   transform: translate(-50%, -50%);
 }
 
@@ -562,6 +557,7 @@
 
 .startText small {
   font-size: var(--font-size-14);
+  font-weight: var(--font-weight-bold);
   line-height: var(--line-height-title);
-  color: var(--text-secondary);
+  color: var(--text-quaternary);
 }

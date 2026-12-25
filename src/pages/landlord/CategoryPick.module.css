@@ -39,7 +39,7 @@
 
 .pickHintError {
   color: var(--semantic-error-text);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }
 
 .pickHintError .pickHintBody {

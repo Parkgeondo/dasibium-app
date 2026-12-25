@@ -103,7 +103,7 @@
   position: relative;
   color: var(--text-quaternary);
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
 }
 
@@ -430,7 +430,7 @@
 .memoPop p {
   margin: 0;
   color: var(--text-quaternary);
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-14);
   line-height: 1.45;
 }
 
@@ -451,7 +451,8 @@
   background: none;
   border: 0;
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
+  /* 어두운 바탕(--bg-dark) 위에서는 밝은 --brand-primary 가 대비가 더 높다 */
   color: var(--brand-primary);
 }
 

@@ -22,7 +22,7 @@
 .caption em {
   font-style: normal;
   font-weight: var(--font-weight-semibold);
-  color: var(--brand-primary);
+  color: var(--text-brand);
 }
 
 /* 이의 여부 `1695:3872` — 원상 복구 기준 카드와 같은 연회색 패널 */
@@ -90,11 +90,12 @@
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
-  color: var(--text-disable);
+  color: var(--text-tertiary);
   cursor: pointer;
 }
 
 .tabOn {
+  font-weight: var(--font-weight-bold);
   color: var(--text-primary);
 }
 

@@ -23,8 +23,8 @@
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  /* 18 — 목록 이름·카드 제목(16)과 한 단계 구분 */
-  font-size: var(--font-size-18);
+  /* 16 — 글자 단계 12/14/16/20/32 기준에 맞춤 */
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
   color: var(--text-primary);
@@ -37,7 +37,7 @@
   text-overflow: ellipsis;
 }
 
-/* 탭 첫 화면 제목 — 크기·굵기는 가운데 제목(18 SemiBold)과 같고 왼쪽 정렬만 다르다.
+/* 탭 첫 화면 제목 — 크기·굵기는 가운데 제목(16 SemiBold)과 같고 왼쪽 정렬만 다르다.
    비어 있는 왼쪽 버튼 자리 위에 8px 들여 얹는다 */
 .titleLarge {
   left: calc(var(--margin-16) + var(--margin-8));

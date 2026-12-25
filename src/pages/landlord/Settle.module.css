@@ -205,7 +205,7 @@
 }
 
 .sheetSummary b {
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -227,6 +227,6 @@
 .sentNote {
   margin: 0;
   color: var(--text-tertiary);
-  font-size: var(--font-size-13);
+  font-size: var(--font-size-14);
   text-align: center;
 }

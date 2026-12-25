@@ -98,7 +98,7 @@
 
 .choiceBody b {
   display: block;
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
 }

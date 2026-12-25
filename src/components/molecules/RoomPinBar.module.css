@@ -151,8 +151,8 @@
   width: 21px;
   height: 26px;
   color: var(--text-quaternary);
-  font-size: var(--font-size-13);
-  font-weight: var(--font-weight-extrabold);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
 }
 
 .badgePin {
@@ -223,9 +223,8 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  /* 17pt 는 토큰이 없다 — NavBar 제목과 같은 크기 */
-  font-size: 17px;
-  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
   line-height: 1.4;
   color: var(--text-tertiary);
   white-space: nowrap;
@@ -269,23 +268,16 @@
   cursor: default;
 }
 
-/* 안 고른 탭의 숫자는 자리만 잡고 안 보인다(시안에서 흰 글자) */
+/* 안 고른 탭 숫자도 읽기 대비를 유지한다 */
 .tabCount {
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
-  color: var(--text-brand);
   color: var(--text-tertiary);
-  opacity: 0.4;
-  /* translate: 0 3px; */
-  transition:
-    opacity var(--state-duration) ease,
-    translate var(--roombar-ink-duration) var(--roombar-ink-ease);
+  transition: color var(--state-duration) ease;
 }
 
 .tabOn .tabCount {
   color: var(--text-brand);
-  opacity: 1;
-  translate: none;
 }
 
 .tabPanel {

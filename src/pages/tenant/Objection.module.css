@@ -32,7 +32,7 @@
   background: rgba(0, 0, 0, 0.55);
   color: var(--text-quaternary);
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }
 
 .mapTitle {

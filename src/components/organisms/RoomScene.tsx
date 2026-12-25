@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { buildWallSegs, createRoomScene, viewFace, WALL_H } from '../../features/room-draw/scene3d';
 import type { RoomScene as Scene, SceneAnchor, WallSeg } from '../../features/room-draw/scene3d';
@@ -6,6 +6,8 @@ import { GRID, planBounds } from '../../features/room-draw/geometry';
 import { floorPatches } from '../../features/room-assemble/model';
 import { DEFAULT_ROOM } from '../../data/mock';
 import { activeTenant, useAppStore } from '../../store/appStore';
+import { resolveLabelOverlap } from './roomLabelLayout';
+import type { LabelBox } from './roomLabelLayout';
 import type { RoomMapMarker } from './roomMapTypes';
 import styles from './RoomMap.module.css';
 import { Pressable } from '../atoms/Pressable';
@@ -156,12 +158,14 @@ export default function RoomScene({
   const groupSigRef = useRef(groupSignature(groups));
   /* 사진 썸네일로 펼쳐진 핀 (한 번에 하나). 도면을 돌리기 시작하면 다시 핀으로 접힌다 */
   const [openKey, setOpenKey] = useState<string | null>(null);
-  /* 썸네일 말고 다른 곳을 누르면 다시 핀으로 접는다 (화면 어디든) */
+  /* 썸네일 말고 다른 곳을 누르면 다시 핀으로 접는다 (화면 어디든).
+     단, 사진 줄(RoomPinBar)의 사진 버튼은 그쪽 click 토글에 맡겨 먼저 닫히고 다시 펼쳐지는 버그를 막는다 */
   useEffect(() => {
     if (!openKey) return;
     const onDown = (e: PointerEvent) => {
       const el = markerElRef.current[openKey];
       if (el && e.target instanceof Node && el.contains(e.target)) return;
+      if (e.target instanceof Element && e.target.closest('[data-pin-thumb]')) return;
       setOpenKey(null);
     };
     document.addEventListener('pointerdown', onDown, true);
@@ -175,23 +179,59 @@ export default function RoomScene({
   markersRef.current = markers;
   const zoomPanRef = useRef(zoomPan);
   zoomPanRef.current = zoomPan;
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
+
+  /* 개수가 하나라도 표시된 보기에서 방 이름표(kind label, 고른 방 아님)의 크기를
+     글자·개수가 바뀔 때만 재서 기억한다 — 매 프레임 레이아웃을 읽지 않기 위함 */
+  const labelSizeRef = useRef<Map<string, { w: number; h: number }>>(new Map());
+  const sceneBoundsRef = useRef({ minY: 0, maxY: 195 });
+  const hasCountLabel = markers.some(
+    (m) => m.kind === 'label' && !m.strong && m.count != null && m.count > 0,
+  );
+  const labelSizeSig = hasCountLabel
+    ? markers
+        .filter((m) => m.kind === 'label' && !m.strong)
+        .map((m) => `${m.key}:${m.label}:${m.count != null && m.count > 0 ? m.count : ''}`)
+        .join('|')
+    : '';
+  useLayoutEffect(() => {
+    const next = new Map<string, { w: number; h: number }>();
+    if (labelSizeSig) {
+      for (const m of markersRef.current) {
+        if (m.kind !== 'label' || m.strong) continue;
+        const el = markerElRef.current[m.key];
+        if (!el) continue;
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        if (w > 0 && h > 0) next.set(m.key, { w, h });
+      }
+    }
+    labelSizeRef.current = next;
+  }, [labelSizeSig]);
 
   const room = drawn ?? DEFAULT_ROOM;
 
   /* 핀 구성 자체가 바뀌면(개수·위치) 뭉침도 낱개로 되돌려 다음 프레임에 새로 뭉치게 한다.
-     markers 는 렌더마다 새 배열이라 자리·종류로 만든 서명으로 본다 — 흐림만 바뀐 걸로 펼친 썸네일을 접지 않게 */
+     markers 는 렌더마다 새 배열이라 자리·종류로 만든 서명으로 본다 — 흐림만 바뀐 걸로 펼친 썸네일을 접지 않게.
+     주의: 이 효과(markerSig)가 아래 openPin 효과보다 반드시 먼저 선언돼야 한다.
+     간추린 보기에서 사진 줄의 숨은 핀을 고르면 같은 커밋에서 markers 와 openPin 이 함께 바뀌는데,
+     여기서 openKeyRef.current 와 openKey 를 먼저 비운 뒤 이어지는 openPin 효과가 새 핀을 다시 펼친다
+     (React 가 상태 갱신을 묶어 처리하므로 중간 null 상태는 보이지 않는다). */
+  const openKeyRef = useRef(openKey);
+  openKeyRef.current = openKey;
   const markerSig = markers.map((m) => `${m.key}:${m.kind}:${m.u.toFixed(4)}:${m.v.toFixed(4)}:${m.h ?? ''}`).join('|');
   useEffect(() => {
     const next = buildGroups(null, 0, markers);
     groupSigRef.current = groupSignature(next);
     setGroups(next);
+    /* 같은 커밋에서 뒤에 도는 openPin 효과가 낡은 openKeyRef 로 막히지 않도록 ref 도 함께 비운다 */
+    openKeyRef.current = null;
     setOpenKey(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [markerSig]);
 
   /* 오른쪽 핀 목록에서 고른 핀 → 그 핀을 펼친다 */
-  const openKeyRef = useRef(openKey);
-  openKeyRef.current = openKey;
   useEffect(() => {
     if (openPin === undefined) return;
     const key = openPin == null ? null : `pin-${openPin}`;
@@ -268,10 +308,19 @@ export default function RoomScene({
     const host = hostRef.current;
     if (!host) return;
 
-    const size = () => ({
-      w: host.clientWidth || 345,
-      h: host.clientHeight || 195,
-    });
+    const updateBounds = () => {
+      const ch = host.clientHeight || 195;
+      /* .withGrabber .scene 은 top: -16px 라 윗부분이 카드(.room overflow:hidden) 위로 잘린다 */
+      const clipTop = Math.max(0, -host.offsetTop);
+      sceneBoundsRef.current = { minY: clipTop, maxY: ch };
+    };
+    const size = () => {
+      updateBounds();
+      return {
+        w: host.clientWidth || 345,
+        h: host.clientHeight || 195,
+      };
+    };
     const { w, h } = size();
 
     /* 캔버스는 매번 새로 만든다 — dispose 때 WebGL 컨텍스트를 놓아 주는데,
@@ -309,6 +358,26 @@ export default function RoomScene({
             setGroups(nextGroups);
           }
 
+          /* 고른 방이 없고 개수가 하나라도 표시된 보기일 때만,
+             화면에 보이는(front) 모든 방 이름표(strong 제외)를 모아 투영 뒤 겹치면 세로로 벌린다 */
+          const visibleLabels: LabelBox[] = [];
+          const hasCountView =
+            !focusRef.current &&
+            currentMarkers.some((m) => m.kind === 'label' && !m.strong && m.count != null && m.count > 0);
+          if (hasCountView) {
+            for (const g of nextGroups) {
+              if (g.indices.length !== 1) continue;
+              const idx = g.indices[0];
+              const pt = points[idx];
+              const m = currentMarkers[idx];
+              if (!pt || !pt.front || !m || m.kind !== 'label' || m.strong) continue;
+              const measured = labelSizeRef.current.get(g.key);
+              if (!measured) continue;
+              visibleLabels.push({ key: g.key, x: pt.x, y: pt.y, w: measured.w, h: measured.h });
+            }
+          }
+          const labelDy = visibleLabels.length > 1 ? resolveLabelOverlap(visibleLabels, sceneBoundsRef.current) : null;
+
           nextGroups.forEach((g) => {
             const el = markerElRef.current[g.key];
             /* markers 가 막 늘어난 프레임엔 이 인덱스의 좌표가 아직 없을 수 있다 — 다음 프레임에 다시 맞춘다 */
@@ -317,13 +386,15 @@ export default function RoomScene({
             const ys = g.indices.map((i) => points[i].y);
             const x = xs.reduce((a, b) => a + b, 0) / xs.length;
             const y = ys.reduce((a, b) => a + b, 0) / ys.length;
+            const dy = labelDy?.[g.key] ?? 0;
+            const py = y + dy;
             /* 뭉치는 배지처럼 가운데 기준, 낱개 핀은 물방울 끝(아래)이 자리를 가리킨다.
                펼친 핀은 번호 동그라미의 가운데가 자리에 온다 */
             const open = g.key === openKeyRef.current;
             const isPin = g.indices.length === 1 && currentMarkers[g.indices[0]].kind === 'pin' && !open;
             /* 자리는 translate 속성으로 — 누름 피드백(scale)이 transform 에 곱해져 자리까지 줄이는 걸 피한다.
                앵커(가운데/물방울 끝)도 같은 속성 안에서 % 로 뺀다 */
-            el.style.translate = `calc(${x}px - 50%) calc(${y}px - ${isPin ? 100 : 50}%)`;
+            el.style.translate = `calc(${x}px - 50%) calc(${py}px - ${isPin ? 100 : 50}%)`;
             /* 펼친 썸네일이 위로 잘리면 아래로 펼친다(2026-10-13 요청) — 아래도 모자라면 위가 기본 */
             if (open) {
               const reach = OPEN_DOT / 2 + OPEN_GAP + THUMB_H;
@@ -341,8 +412,9 @@ export default function RoomScene({
             /* 찍은 자리 표시(spot — 사진 자세히 보기)는 벽에 가려도 흐리게 하지 않는다 — 이 화면은 그 자리 하나를 보여 주는 게 전부라
                벽 뒤라고 옅어지면 어디인지 안 보인다(2026-10-17 요청) */
             /* 파손 핀도 같다 — 퇴거 지도 · 정산에서 가장 중요한 자리라 벽 뒤(천장 전등 등)여도 또렷하게(2026-10-18) */
+            const m = g.indices.length === 1 ? currentMarkers[g.indices[0]] : undefined;
             const alwaysShown =
-              g.indices.length === 1 && (currentMarkers[g.indices[0]].kind === 'spot' || !!currentMarkers[g.indices[0]].damage);
+              !!m && (m.kind === 'spot' || !!m.damage || (m.kind === 'label' && m.count != null && m.count > 0));
             el.style.opacity = occluded && !alwaysShown && g.key !== openKeyRef.current ? '0.28' : '';
           });
         },
@@ -477,9 +549,15 @@ export default function RoomScene({
     sceneRef.current?.setLockView(!zoomPan);
   }, [zoomPan]);
 
+  /* 간추린 보기에서 숨은 핀을 고른 직후 한 프레임 동안 groups 와 markers 길이가 어긋나지 않게 맞춘다 */
+  const groupsAligned =
+    groups.reduce((n, g) => n + g.indices.length, 0) === markers.length &&
+    groups.every((g) => g.indices.every((i) => markers[i] != null) && (g.indices.length > 1 || markers[g.indices[0]]?.key === g.key));
+  const renderGroups = groupsAligned ? groups : buildGroups(null, 0, markers);
+
   return (
     <div ref={hostRef} className={styles.scene}>
-      {groups.map((g) => {
+      {renderGroups.map((g) => {
         const isCluster = g.indices.length > 1;
         const first = markers[g.indices[0]];
         if (!first) return null;
@@ -488,6 +566,15 @@ export default function RoomScene({
         const fresh = g.indices.some((i) => markers[i]?.fresh);
         /* 방 이름표 */
         if (!isCluster && kind === 'label') {
+          const hasCount = first.count != null && first.count > 0;
+          const content = (
+            <>
+              {first.label}
+              {hasCount && (
+                <span className={styles.roomLabelCount}>{first.count}</span>
+              )}
+            </>
+          );
           /* 누를 수 있는 이름표 — 방을 고른다 */
           if (onLabelClick && first.labelId) {
             const id = first.labelId;
@@ -498,11 +585,12 @@ export default function RoomScene({
                 ref={(el) => {
                   markerElRef.current[g.key] = el;
                 }}
-                className={`${styles.marker} ${styles.marker3d} ${styles.roomLabel} ${first.strong ? styles.roomLabelStrong : ''}`}
+                className={`${styles.marker} ${styles.marker3d} ${styles.roomLabel} ${hasCount ? styles.roomLabelWithCount : ''} ${first.strong ? styles.roomLabelStrong : ''}`}
                 onClick={() => onLabelClick(id)}
                 aria-pressed={!!first.strong}
+                aria-label={hasCount ? `${first.label}, 핀 ${first.count}개` : undefined}
               >
-                {first.label}
+                {content}
               </Pressable>
             );
           }
@@ -512,9 +600,9 @@ export default function RoomScene({
               ref={(el) => {
                 markerElRef.current[g.key] = el;
               }}
-              className={`${styles.marker} ${styles.marker3d} ${styles.roomLabel} ${first.strong ? styles.roomLabelStrong : ''}`}
+              className={`${styles.marker} ${styles.marker3d} ${styles.roomLabel} ${hasCount ? styles.roomLabelWithCount : ''} ${first.strong ? styles.roomLabelStrong : ''}`}
             >
-              {first.label}
+              {content}
             </span>
           );
         }

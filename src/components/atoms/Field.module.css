@@ -15,7 +15,7 @@
   gap: var(--margin-4);
   padding-left: var(--optical-text-inset);
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
   color: var(--input-label);
 }
@@ -34,7 +34,7 @@
   background: var(--bg-inverse);
   color: var(--input-text);
   font-size: var(--font-size-16);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   transition:
     border-color var(--field-focus-duration) ease,

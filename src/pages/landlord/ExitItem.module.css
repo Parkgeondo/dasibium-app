@@ -48,7 +48,7 @@
 .caption em {
   font-style: normal;
   font-weight: var(--font-weight-semibold);
-  color: var(--brand-primary);
+  color: var(--text-brand);
 }
 
 /* 파손 판정 시트의 탭 — Figma `2042:3696`. 밑줄·배경 없이 굵기와 색으로만 가른다 */
@@ -66,11 +66,12 @@
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
-  color: var(--text-disable);
+  color: var(--text-tertiary);
   cursor: pointer;
 }
 
 .tabOn {
+  font-weight: var(--font-weight-bold);
   color: var(--text-primary);
 }
 

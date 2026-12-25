@@ -22,5 +22,5 @@
 .caption em {
   font-style: normal;
   font-weight: var(--font-weight-semibold);
-  color: var(--brand-primary);
+  color: var(--text-brand);
 }

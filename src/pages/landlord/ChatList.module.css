@@ -46,7 +46,7 @@
 
 .info span {
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--text-tertiary);
   overflow: hidden;

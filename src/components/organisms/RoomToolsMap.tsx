@@ -52,6 +52,10 @@ export type RoomToolsPin = RoomPin & { room?: string; label?: string };
 const GROW_H = 340;
 /** 방 탭 맨 앞 「전체」 — 방에 다가가지 않고 집 전체 핀 · 사진을 본다 (2026-10-16 보는 지도, 2026-10-17 자리 고르는 지도도) */
 const ALL = '__all';
+/** 전체 보기에서 번호 핀이 이 개수를 넘으면 겹침을 막기 위해 간추린 보기로 전환한다 */
+const COMPACT_PIN_LIMIT = 6;
+/** 간추린 보기에서 2층 방 이름표 높이 — 높이 1 = 한 층. 1층 기본 높이(1.05)와 겹쳐 개수가 가려지지 않게 한 층만큼 높인다 */
+const UPPER_FLOOR_LABEL_H = 2.05;
 
 /** 지도 위 방 하나 — 조립한 집이면 방 구획, 그려서 만든 한 칸 집이면 핀에 적힌 방 이름 */
 interface Area {
@@ -126,11 +130,22 @@ export function RoomToolsMap({
     return { x0: p.x, y0: p.y, x1: q.x, y1: q.y };
   };
 
-  /* 핀이 어느 방인지 — 이름이 같은 방 → 핀이 놓인 방 → 방 종류로 짐작(침실 → 안방) 순서 */
+  const hasUpper = pieces.some((r) => r.floor === 1);
+  /* 핀이 어느 방인지 — 이름이 같은 방 → 핀이 놓인 방 → 방 종류로 짐작(침실 → 안방) 순서.
+     복층에서는 항목의 기본 방(p.room)과 실제 핀이 놓인 층이 다를 수 있어(예: 1층 거실 항목 핀을
+     2층에 찍거나 2층 침실 항목 핀을 1층에 찍은 경우), 이름 방의 층과 핀 높이 층(h > 1 이면 2층)이
+     다르면 이름 대신 pieceAtCard 가 찾은 방으로 센다(못 찾으면 이름으로 돌아간다). */
   const areaIdOf = (p: RoomToolsPin): string | null => {
     if (!pieces.length) return p.room ?? null;
     const named = p.room ? pieces.find((r) => r.name === p.room) : undefined;
-    return (named ?? pieceAtCard(room, p) ?? (p.room ? pieceFor(pieces, p.room) : undefined))?.id ?? null;
+    if (named) {
+      const pinUpper = (p.h ?? 0) > 1;
+      if (hasUpper && (named.floor === 1) !== pinUpper) {
+        return (pieceAtCard(room, p) ?? named).id;
+      }
+      return named.id;
+    }
+    return (pieceAtCard(room, p) ?? (p.room ? pieceFor(pieces, p.room) : undefined))?.id ?? null;
   };
 
   const pinRoomNames = [...new Set(pins.map((p) => p.room).filter((r): r is string => !!r))];
@@ -258,25 +273,38 @@ export function RoomToolsMap({
     if (id && id !== roomPick) chooseRoom(id);
   };
 
-  /* 고른 방의 핀만 — 방을 고르기 전엔 하나도 안 보인다. 핀을 골랐으면 나머지는 흐리게 */
+  /* 고른 방의 핀만 — 방을 고르기 전엔 하나도 안 보인다. 핀을 골랐으면 나머지는 흐리게.
+     전체 보기에서 방 구획이 있고 번호 핀이 기준을 넘으면 도면엔 파손·점·고른 핀만 남긴다(아래 사진 줄은 전부 유지) */
   const roomPins = roomPick === ALL ? pins : picked ? pinsIn(picked.id) : [];
-  const shownPins: RoomPin[] = roomPins.map(({ room: _room, label: _label, ...p }) =>
+  const numberPinCount = pins.filter((p) => !p.dot).length;
+  const compact = roomPick === ALL && !steps && pieces.length > 0 && numberPinCount > COMPACT_PIN_LIMIT;
+  const mapPins = compact
+    ? roomPins.filter((p) => p.damage || p.dot || (pinPick != null && p.no === pinPick))
+    : roomPins;
+  const shownPins: RoomPin[] = mapPins.map(({ room: _room, label: _label, ...p }) =>
     pinPick != null && !p.dot && p.no !== pinPick ? { ...p, dim: true } : p,
   );
 
-  const labels = areas.map((a) => ({
-    id: a.id,
-    text: a.name,
-    x: a.box ? (a.box.x0 + a.box.x1) / 2 : 50,
-    /* 고른 방은 이름표를 방 위쪽 끝으로 — 한가운데에 두면 그 방 핀 · 새로 떨어뜨린 핀을 가린다.
-       방을 고를 때 카메라가 그 방으로 다가가는 동안 함께 옮겨 가서 튀어 보이지 않는다 */
-    y: a.box
-      ? a.id === roomPick
-        ? Math.min(a.box.y0, a.box.y1) + Math.abs(a.box.y1 - a.box.y0) * 0.12
-        : (a.box.y0 + a.box.y1) / 2
-      : 50,
-    strong: a.id === roomPick,
-  }));
+  const labels = areas.map((a) => {
+    const cnt = compact ? countIn(a.id) : 0;
+    const upper = pieces.find((r) => r.id === a.id)?.floor === 1;
+    return {
+      id: a.id,
+      text: a.name,
+      x: a.box ? (a.box.x0 + a.box.x1) / 2 : 50,
+      /* 고른 방은 이름표를 방 위쪽 끝으로 — 한가운데에 두면 그 방 핀 · 새로 떨어뜨린 핀을 가린다.
+         방을 고를 때 카메라가 그 방으로 다가가는 동안 함께 옮겨 가서 튀어 보이지 않는다 */
+      y: a.box
+        ? a.id === roomPick
+          ? Math.min(a.box.y0, a.box.y1) + Math.abs(a.box.y1 - a.box.y0) * 0.12
+          : (a.box.y0 + a.box.y1) / 2
+        : 50,
+      h: compact && upper ? UPPER_FLOOR_LABEL_H : undefined,
+      strong: a.id === roomPick,
+      /* text 에 합치면 key 가 바뀌어 이름표가 미끄러지지 않으므로 별도 필드로 넘긴다 */
+      count: cnt > 0 ? cnt : undefined,
+    };
+  });
 
   const bar = listed.length > 0 ? (
     <RoomPinBar

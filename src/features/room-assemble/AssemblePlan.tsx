@@ -333,7 +333,7 @@ export function AssemblePlan({
     const cx = r.x + r.w / 2;
     const cy = r.y + r.h / 2;
     /* 글자 폭 — 한글은 글자 크기만큼, 숫자·기호는 그 절반 남짓 */
-    const hw = Math.max(r.name.length * px(13), `약 ${areaOf(r)}㎡`.length * px(11) * 0.6) / 2;
+    const hw = Math.max(r.name.length * px(14), `약 ${areaOf(r)}㎡`.length * px(12) * 0.6) / 2;
     const hh = px(15);
     return doorBoxes.some((b) => cx - hw < b.x1 && cx + hw > b.x0 && cy - hh < b.y1 && cy + hh > b.y0);
   };
@@ -389,7 +389,7 @@ export function AssemblePlan({
             const it = stairOf(r.id);
             return it ? stairSymbol(it.st, it.run) : null;
           })()}
-          <text x={r.x + r.w / 2} y={r.y + r.h / 2} className={styles.ghostLabel} style={{ fontSize: px(11) }}>
+          <text x={r.x + r.w / 2} y={r.y + r.h / 2} className={styles.ghostLabel} style={{ fontSize: px(12) }}>
             계단
           </text>
         </g>
@@ -427,10 +427,10 @@ export function AssemblePlan({
               })()}
             {/* 이름·넓이 두 줄을 한 덩어리로 방 가운데에 — 문 여닫는 자리에 걸리면 흐리게 */}
             <g className={styles.labels} opacity={labelHidden(r) ? 0.25 : 1}>
-              <text x={r.x + r.w / 2} y={r.y + r.h / 2 - px(8)} className={styles.label} style={{ fontSize: px(13) }}>
+              <text x={r.x + r.w / 2} y={r.y + r.h / 2 - px(8)} className={styles.label} style={{ fontSize: px(14) }}>
                 {r.name}
               </text>
-              <text x={r.x + r.w / 2} y={r.y + r.h / 2 + px(9)} className={styles.area} style={{ fontSize: px(11) }}>
+              <text x={r.x + r.w / 2} y={r.y + r.h / 2 + px(9)} className={styles.area} style={{ fontSize: px(12) }}>
                 약 {areaOf(r)}㎡
               </text>
             </g>

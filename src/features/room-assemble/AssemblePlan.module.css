@@ -86,7 +86,7 @@
 }
 
 .area {
-  fill: #8a8a8a;
+  fill: var(--text-secondary);
 }
 
 .handle {
@@ -227,7 +227,7 @@
 }
 
 .ghostLabel {
-  fill: #8a8a8a;
+  fill: var(--text-secondary);
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;

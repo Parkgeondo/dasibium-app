@@ -50,6 +50,12 @@ a {
   text-decoration: none;
 }
 
+/* b/strong 중첩 시 브라우저 기본 bolder 가 900 굵기를 만드는 것을 막는다 */
+b,
+strong {
+  font-weight: var(--font-weight-bold);
+}
+
 img {
   max-width: 100%;
   display: block;

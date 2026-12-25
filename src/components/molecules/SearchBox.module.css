@@ -32,7 +32,7 @@
   background: transparent;
   color: var(--input-text);
   font-size: var(--font-size-16);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
 }
 
 /* 전역 :focus-visible 테두리는 끈다 — 포커스 표시는 바깥 .search:focus-within 이 맡는다 */

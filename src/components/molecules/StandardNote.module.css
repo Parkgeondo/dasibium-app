@@ -23,7 +23,7 @@
   background: var(--border-tertiary);
   color: var(--border-primary);
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
   letter-spacing: -0.3px;
   white-space: nowrap;
@@ -100,7 +100,8 @@
   background: var(--brand-primary);
   color: var(--system-white);
   font-size: var(--font-size-12); /* 12px 하한 (결정 10) */
-  font-weight: var(--font-weight-medium);
+  /* 주황 채움 위 흰 글자 가독성을 위해 700 */
+  font-weight: var(--font-weight-bold);
   white-space: nowrap;
 }
 
@@ -142,7 +143,7 @@
 }
 
 .blockInput::placeholder {
-  color: var(--text-placeholder);
+  color: var(--input-placeholder);
 }
 
 .blockInput:focus {

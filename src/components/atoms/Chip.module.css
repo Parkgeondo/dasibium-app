@@ -13,7 +13,7 @@
   background: var(--bg-inverse);
   color: var(--text-primary);
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
   white-space: nowrap;
   touch-action: manipulation;
@@ -29,11 +29,12 @@
   background: var(--label-gray-press);
 }
 
-/* 필터 탭 선택 — 브랜드 채움 */
+/* 필터 탭 선택 — 브랜드 채움 위 흰 글자는 가독성 보완을 위해 700 */
 .filterOn {
   background: var(--chip-filter-fill-on);
   border-color: var(--chip-filter-fill-on);
   color: var(--chip-filter-text-on);
+  font-weight: var(--font-weight-bold);
 }
 .filterOn:active {
   background: var(--button-fill-brand-press);
@@ -43,6 +44,9 @@
 .select {
   color: var(--text-tertiary);
   font-weight: var(--font-weight-bold);
+}
+.select:active {
+  color: var(--text-primary);
 }
 
 /* 선택지 선택 — 브랜드 틴트 + 테두리, 글자는 텍스트용 브랜드색 */
@@ -54,6 +58,7 @@
 }
 .selectOn:active {
   background: var(--brand-tertiary);
+  color: var(--text-primary);
 }
 
 .count {

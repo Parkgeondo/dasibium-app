@@ -106,7 +106,8 @@
   background: none;
   border: 0;
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
+  /* 어두운 바탕(--bg-dark) 위에서는 밝은 --brand-primary 가 대비가 더 높다 */
   color: var(--brand-primary);
 }
 
@@ -117,7 +118,7 @@
   background: transparent;
   border: 0;
   color: var(--text-quaternary);
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-16);
   line-height: 1.45;
   resize: none;
   /* 어두운 말풍선 위에서는 틴트 포커스 링(밝은 --brand-quaternary)이 흰 네모로 보인다.
@@ -201,7 +202,7 @@
   background: transparent;
   border: 0;
   color: var(--text-quaternary);
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-16);
   resize: none;
   /* 어두운 말풍선 위에서는 틴트 포커스 링(밝은 --brand-quaternary)이 흰 네모로 보인다.
      여기 입력칸은 열리자마자 포커스되므로 링은 늘 떠 있게 되고, 디자인(Figma 1333:4227)에도 없다.
@@ -215,7 +216,7 @@
 
 .counter {
   text-align: right;
-  font-size: var(--font-size-11);
+  font-size: var(--font-size-12);
   color: var(--text-tertiary);
 }
 

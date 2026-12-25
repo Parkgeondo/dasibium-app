@@ -61,7 +61,8 @@
 .fabLabel {
   color: var(--bg-inverse);
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  /* 주황 채움 위 흰 글자 가독성을 위해 700 */
+  font-weight: var(--font-weight-bold);
   white-space: nowrap;
 }
 
@@ -145,5 +146,5 @@
 .itemLabel {
   color: var(--text-secondary);
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }

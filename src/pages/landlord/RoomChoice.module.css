@@ -124,8 +124,8 @@
 }
 
 .methodText span {
-  font-size: var(--font-size-13);
-  line-height: 18px;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
   color: var(--text-tertiary);
   word-break: keep-all;
 }

@@ -21,7 +21,7 @@
   gap: var(--margin-12);
   width: 100%;
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
 }
 
@@ -115,7 +115,7 @@
      (예전엔 여기 display:flex 가 한 번 더 있어 위의 none 을 덮어, 실기기에서도 9:41 이 보였다) */
   align-items: center;
   justify-content: space-between;
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-bold);
   letter-spacing: -0.2px;
   color: var(--text-primary);
@@ -234,7 +234,7 @@
 /* 오류 토스트 — 체크 자리에 빨간 원 + 느낌표 */
 .toastError {
   background: var(--semantic-error);
-  font-size: var(--font-size-13, 13px);
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-bold);
   line-height: 1;
 }

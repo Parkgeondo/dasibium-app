@@ -34,7 +34,7 @@
 }
 
 /* ── size ── */
-/* 주 CTA — 글자를 16(Title/T4_B) 으로 키워 오렌지 위 흰 글자의 가독을 보완한다 (결정 8) */
+/* 주 CTA — 글자를 16 으로 키우고, 브랜드 채움은 아래 .brand 에서 700 으로 보완한다 (결정 8) */
 .xl {
   height: var(--button-height-xl);
   font-size: var(--font-size-16);
@@ -56,6 +56,11 @@
 .brand {
   background: var(--button-fill-brand);
   color: var(--button-text-on-brand);
+  font-weight: var(--font-weight-bold);
+}
+/* xl 의 semibold 보다 브랜드 채움 가독성 보완(700)이 우선하도록 지정 */
+.xl.brand {
+  font-weight: var(--font-weight-bold);
 }
 .brand:active:not(:disabled) {
   background: var(--button-fill-brand-press);

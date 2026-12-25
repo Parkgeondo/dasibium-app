@@ -3,12 +3,12 @@
   font-family: var(--font-family);
 }
 
-/* Figma 텍스트 스타일 — Title 은 lineHeight 1.4, Body 는 1.45 */
+/* Figma 텍스트 스타일 — Title 은 lineHeight 1.4, Body 는 1.45 (크기 12/14/16/20, 굵기 400/600/700 단계로 정리) */
 .T1_B {
-  font-size: var(--font-size-24);
+  font-size: var(--font-size-20);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
-  letter-spacing: -0.24px;
+  letter-spacing: -0.2px;
 }
 .T2_B {
   font-size: var(--font-size-20);
@@ -17,7 +17,7 @@
   letter-spacing: -0.2px;
 }
 .T3_B {
-  font-size: var(--font-size-18);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
 }
@@ -28,17 +28,17 @@
 }
 .T4_M {
   font-size: var(--font-size-16);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
 }
 .B1_R {
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-14);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
 }
 .B1_M {
-  font-size: var(--font-size-15);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
 }
 .B2_R {
@@ -48,7 +48,7 @@
 }
 .B2_M {
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
 }
 .B2_B {
@@ -63,7 +63,7 @@
 }
 .B3_M {
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
 }
 .B4_R {

@@ -47,7 +47,7 @@
 }
 
 .memoEmpty {
-  color: var(--text-disable);
+  color: var(--text-tertiary);
 }
 
 /* 표시 없는 옛 기록 — 그때 적어 둔 사유 한 덩어리 */
@@ -64,7 +64,7 @@
   padding: 12px 0;
   font-size: var(--font-size-14);
   line-height: var(--line-height-body);
-  color: var(--text-disable);
+  color: var(--text-tertiary);
 }
 
 /* 시트 사진 위에 얹는 번호 점 (부모가 position:relative 인 사진 카드) */

@@ -64,25 +64,19 @@
 
   /* Font — Font_Family/KR_EN
      global.css 가 불러오는 CDN 웹폰트는 이름이 "Pretendard Variable" 이다.
-     "Pretendard" 는 PC 에 설치된 폰트만 찾으므로, 설치 안 된 기기에서는 웹폰트가 안 쓰였다. */
+     "Pretendard" 는 PC 에 설치된 폰트만 찾으므로, 설치 안 된 기기에서는 웹폰트가 안 쓰였다.
+     굵기는 400 / 600 / 700 세 단계만 쓴다. */
   --font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-weight-regular: 400;
-  --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
-  --font-weight-extrabold: 800;
 
-  /* Font_Number — 12 미만은 쓰지 않는다 (결정 10). 11 은 레거시 호환용으로만 남김 */
-  --font-size-11: 11px;
+  /* Font_Number — 12 / 14 / 16 / 20 / 32 다섯 단계만 쓴다 */
   --font-size-12: 12px;
-  --font-size-13: 13px;
   --font-size-14: 14px;
-  --font-size-15: 15px;
   --font-size-16: 16px;
-  --font-size-18: 18px;
   --font-size-20: 20px;
-  --font-size-24: 24px;
   --font-size-32: 32px;
 
   /* lineHeight — Title 1.4 / Body 1.45 */
@@ -112,6 +106,8 @@
   /* 흰 배경 위에 글자로 쓰는 브랜드 색 — 4.5:1 을 넘긴 값 (결정 8).
      채움(버튼·배지)은 --brand-primary, 글자·링크·숫자 강조는 이것 */
   --text-brand: #cc4e00;
+  /* 옅은 브랜드 바탕(--brand-quaternary) 위 글자용 브랜드 색 — #fbefe3 위 4.74:1. 채움색으로는 쓰지 않는다 */
+  --text-brand-on-tint: #b84600;
 
   /* Icon Color */
   --icon-primary: #313147;
@@ -249,7 +245,7 @@
   --chip-filter-text-on: var(--text-quaternary);
   --chip-select-fill-on: var(--brand-quaternary);
   --chip-select-border-on: var(--brand-primary);
-  --chip-select-text-on: var(--text-brand);
+  --chip-select-text-on: var(--text-brand-on-tint);
 
   /* Badge — Figma 상태 뱃지 */
   /* 글자와 박스가 한 줄로 서면, 박스는 테두리가 선으로 딱 서는데 글자는 자소 옆 여백 때문에
@@ -299,7 +295,9 @@
   --brand-secondary: #71bbf8;
   --brand-tertiary: #c9e3f9;
   --brand-quaternary: #ecf5fd;
-  --text-brand: #1479cc;
+  /* 옅은 파랑/회색 바탕 위에서도 4.5:1 이상을 확보하기 위해 글자색만 한 단계 진하게 */
+  --text-brand: #126cb6;
+  --text-brand-on-tint: var(--text-brand);
   --icon-brand: #1479cc;
   --label-focus: #2185ff;
   --label-brand-default: #1479cc;

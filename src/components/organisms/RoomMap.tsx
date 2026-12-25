@@ -48,6 +48,8 @@ export interface RoomMapFocus {
 
 /** Figma 좌표만 있는 핀이 떠 있을 높이 */
 const DEFAULT_PIN_H = 0.55;
+/** 단층·기본 방 이름표 높이 — 벽 꼭대기(1) 바로 위 */
+const DEFAULT_LABEL_H = 1.05;
 
 interface RoomMapProps {
   pins?: RoomPin[];
@@ -75,7 +77,7 @@ interface RoomMapProps {
   /** 카드 배경 없이 3D 모형만 — 사진 위에 떠 있게 */
   bare?: boolean;
   /** 방 이름표 — 카드 % 좌표. 주면 도면 위에 이름을 띄운다. id 를 주면 `onLabelClick` 으로 누를 수 있다 */
-  labels?: { text: string; x: number; y: number; strong?: boolean; id?: string }[];
+  labels?: { text: string; x: number; y: number; h?: number; strong?: boolean; id?: string; count?: number }[];
   onLabelClick?: (id: string) => void;
   /** 바깥에서 고른 핀 — 그 핀으로 다가가 펼친다 (`RoomScene`) */
   openPin?: number | string | null;
@@ -193,9 +195,19 @@ export function RoomMap({
     fresh: p.fresh,
     damage: p.damage,
   }));
-  /* 방 이름표는 핀 뒤에 붙인다 — 핀 번호(인덱스)가 흔들리지 않게 */
+  /* 방 이름표는 핀 뒤에 붙인다 — 핀 번호(인덱스)가 흔들리지 않게.
+     key 는 text 기준으로 두어 count 가 바뀌어도 이름표 이동 전환이 끊기지 않게 한다 */
   labels.forEach((l, i) =>
-    markers.push({ key: `label-${i}-${l.text}`, kind: 'label', label: l.text, ...toPlanFraction(l.x, l.y), h: 1.05, strong: l.strong, labelId: l.id }),
+    markers.push({
+      key: `label-${i}-${l.text}`,
+      kind: 'label',
+      label: l.text,
+      ...toPlanFraction(l.x, l.y),
+      h: l.h ?? DEFAULT_LABEL_H,
+      strong: l.strong,
+      labelId: l.id,
+      count: l.count,
+    }),
   );
 
   /* 3D 를 세우는 동안(그리고 flat 일 때) 보여줄 대체 화면 — src 가 없으면 로티 애니메이션 */

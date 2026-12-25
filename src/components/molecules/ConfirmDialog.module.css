@@ -59,7 +59,7 @@
 }
 
 .title {
-  font-size: var(--font-size-18);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-title);
   color: var(--text-primary);
@@ -92,7 +92,7 @@
   color: var(--text-secondary);
   font: inherit;
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;

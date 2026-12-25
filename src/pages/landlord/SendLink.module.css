@@ -21,7 +21,7 @@
 
 .lead em {
   font-style: normal;
-  color: var(--brand-primary);
+  color: var(--text-brand);
 }
 
 /* 이렇게 진행돼요 카드 */
@@ -38,7 +38,7 @@
 .cardTitle {
   margin: 0;
   font-size: var(--font-size-14);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-body);
   color: var(--text-secondary);
 }
