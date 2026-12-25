@@ -7,6 +7,7 @@ Figma `oFSpZkLvC32dyUnKwHMVbo`(임대인 섹션 `1048:3148`)의 전체 플로우
 npm run dev        # 개발 서버 (http://localhost:5173)
 npm run typecheck  # 타입 검사
 npm run check      # 라우트·화면 연결 검사 (죽은 버튼 찾기)
+npm run test:db    # Supabase 스키마·RLS·RPC 자동 시험
 npm run build      # 배포 번들
 ```
 

@@ -11,6 +11,7 @@
     "lint": "oxlint",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "check": "node scripts/check-routes.mjs",
+    "test:db": "node scripts/db-test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.16",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
