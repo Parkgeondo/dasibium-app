@@ -6,6 +6,7 @@ import { Checkbox } from '../../components/atoms/Primitives';
 import { CtaBar } from '../../components/molecules/BottomBar';
 import { BottomSheet } from '../../components/molecules/BottomSheet';
 import { NavBar } from '../../components/molecules/NavBar';
+import { StandardNote } from '../../components/molecules/StandardNote';
 import { RoomToolsMap } from '../../components/organisms/RoomToolsMap';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { freshPhotoRefs, photoPins } from '../../data/derive';
@@ -154,19 +155,21 @@ export default function TenantSign() {
                 {/* hidden 이 풀릴 때(display 가 돌아올 때) 애니메이션이 다시 돈다 */}
                 <div className={styles.itemList} id={`room-${room}`} hidden={!open} data-motion="reveal">
                   {roomItems.map((item) => (
-                    <Pressable
-                      feedback="dim"
-                      key={item.id}
-                      className={styles.itemRow}
-                      onClick={() => navigate(`/tenant/items/${item.id}`)}
-                    >
-                      <span className={styles.itemLeft}>
-                        <img src={photoSrc(item.photos[0]?.ref ?? 'wall')} alt="" loading="lazy" />
-                        <b>{item.name}</b>
-                        {objCount(item.id) > 0 && <span className={styles.objBadge}>이의 {objCount(item.id)}</span>}
-                      </span>
-                      <span>사진 {item.photos.length}장</span>
-                    </Pressable>
+                    <div key={item.id} className={styles.itemCard}>
+                      <Pressable
+                        feedback="dim"
+                        className={styles.itemRow}
+                        onClick={() => navigate(`/tenant/items/${item.id}`)}
+                      >
+                        <span className={styles.itemLeft}>
+                          <img src={photoSrc(item.photos[0]?.ref ?? 'wall')} alt="" loading="lazy" />
+                          <b>{item.name}</b>
+                          {objCount(item.id) > 0 && <span className={styles.objBadge}>이의 {objCount(item.id)}</span>}
+                        </span>
+                        <span>사진 {item.photos.length}장</span>
+                      </Pressable>
+                      <StandardNote>{item.standard}</StandardNote>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -175,13 +178,20 @@ export default function TenantSign() {
         </div>
 
         <div className={styles.agree} ref={agreeRef}>
+          {!locked && (
+            <p className={styles.agreeNotice}>
+              동의하면 기록과 이의를 더 이상 고칠 수 없고, 이 기록이 퇴거 정산의 기준이 돼요.
+            </p>
+          )}
           <Checkbox
             checked={locked || agreeState}
             onChange={(v) => !locked && setAgreeState(v)}
             invalid={showError}
             describedBy="agree-error"
           >
-            모든 항목의 입주 시점 상태에 동의합니다
+            {objections.length > 0
+              ? '이의를 남긴 항목을 뺀 나머지 항목의 입주 시점 상태에 동의합니다'
+              : '모든 항목의 입주 시점 상태에 동의합니다'}
           </Checkbox>
           <Checkbox
             checked={locked || agreeStandard}
@@ -218,7 +228,7 @@ export default function TenantSign() {
                 남긴 <b className={styles.sheetStrong}>이의 {objections.length}건</b>은 그대로 임대인에게 남아요.
               </>
             )}{' '}
-            동의하면 임대인에게 바로 전달되고, 이 기록이 퇴거 정산의 기준이 됩니다.
+            동의하면 임대인에게 바로 전달되고 더 이상 고칠 수 없어요. 이 기록이 퇴거 정산의 기준이 돼요.
           </>
         }
         footer={

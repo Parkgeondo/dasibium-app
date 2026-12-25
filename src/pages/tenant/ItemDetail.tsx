@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../../components/molecules/ConfirmDialog';
 import { DashedAddCard } from '../../components/molecules/BuildingCard';
 import { DetailLink } from '../../components/molecules/DetailLink';
 import { NavBar } from '../../components/molecules/NavBar';
+import { PhotoRowField } from '../../components/molecules/PhotoRowField';
 import { PinPicker } from '../../components/molecules/PinPicker';
 import { StepHead } from '../../components/molecules/RoomPinBar';
 import { SegmentedRadio } from '../../components/molecules/SegmentedRadio';
@@ -21,7 +22,6 @@ import { PinRow } from '../../components/organisms/PinRow';
 import { RoomToolsMap, pieceAtCard, randomSpotIn, type RoomCenter } from '../../components/organisms/RoomToolsMap';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
 import { freshPhotoRefs, photoPins, shortItemName } from '../../data/derive';
-import { NewDot } from '../../components/atoms/NewDot';
 import { useShareFocus } from '../../hooks/useShareFocus';
 import { objectionShotKey } from '../../data/photoKeys';
 import { TODAY } from '../../data/mock';
@@ -82,6 +82,8 @@ export default function TenantItemDetail() {
   const locked = useAppStore((s) => activeTenant(s).confirm.stage === 'done');
   const replied = useAppStore((s) => s.landlordReplied);
   const [pendingRemove, setPendingRemove] = useState<number | null>(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [clearCount, setClearCount] = useState(0);
   const shotSrc = useAppStore((s) => s.capturedPhotos[objectionShotKey(itemId)]);
   const addObjection = useAppStore((s) => s.addObjection);
   const tenantId = useAppStore((s) => activeTenant(s).id);
@@ -100,6 +102,7 @@ export default function TenantItemDetail() {
   const item = items.find((i) => i.id === itemId) ?? items[0];
   /* 도면 위 핀은 이 항목 사진들이 찍힌 자리 — 이의를 걸 때 고르는 후보이기도 하다 */
   const spots = photoPins([item]);
+  const unpinnedPhotos = item.photos.filter((p) => !p.pin);
   /* 새로 공유된 사진 — 사진·핀 모서리에 점 */
   const fresh = freshPhotoRefs(useAppStore((s) => activeTenant(s)), 'tenant');
   /* 대화방 공유 카드에서 눌러 들어왔을 때만 — 이번에 바뀐 사진·기준에 테두리.
@@ -111,9 +114,11 @@ export default function TenantItemDetail() {
   /* 화면에 들어올 때 이미 적어 둔 게 있었는지 — 아래 "다 작성했어요" 버튼을 떠오르게 할지 가른다 */
   const hadDone = useRef(itemObjections.length > 0);
 
-  const [verdict, setVerdict] = useState<Verdict>(
+  /* 첫 렌더 시점에 저장된 이의가 아직 비어 있을 수 있어 effect 대신 계산값으로 맞춘다 */
+  const [picked, setPicked] = useState<Verdict>(
     itemObjections.length > 0 ? 'raised' : 'none',
   );
+  const verdict: Verdict = itemObjections.length > 0 ? 'raised' : picked;
   const [lhOpen, setLhOpen] = useState(false);
 
   const [step, setStep] = useState<SheetStep | null>(null);
@@ -188,13 +193,6 @@ export default function TenantItemDetail() {
     commit();
   };
 
-  /* 바뀐 사진이 5장 뒤로 밀려 가려지지 않게 앞으로 */
-  const ordered = changedRefs.size
-    ? [...item.photos.filter((p) => changedRefs.has(p.ref)), ...item.photos.filter((p) => !changedRefs.has(p.ref))]
-    : item.photos;
-  const shown = ordered.slice(0, 5);
-  const rest = item.photos.length - shown.length;
-
   /* 촬영→강조→이 화면은 히스토리 한 칸으로 접는다 — 안 그러면 이의를 등록하고 뒤로 가도 이 화면이 한 번 더 나온다 */
   const goCamera = () => navigate(`/tenant/items/${item.id}/camera?next=objection`, { replace: true });
 
@@ -217,7 +215,7 @@ export default function TenantItemDetail() {
     setTarget(exitSheet.target);
     setPlace(exitSheet.place);
     setReason(exitSheet.reason);
-    setVerdict('raised');
+    setPicked('raised');
   }, [exitSheet, itemId]);
 
   /* 촬영(또는 사진 위 표시)을 마치고 돌아오면 바로 이의 사유 시트를 연다.
@@ -225,7 +223,7 @@ export default function TenantItemDetail() {
   useEffect(() => {
     if (search.get('shot') !== '1') return;
     const spot = Number(search.get('spot'));
-    setVerdict('raised');
+    setPicked('raised');
     setMode('new');
     setEditing(null);
     setTarget(Number.isFinite(spot) && spot > 0 ? spot : null);
@@ -242,25 +240,6 @@ export default function TenantItemDetail() {
     setPlace(o.beforePhoto ? null : { x: o.x, y: o.y, h: o.h });
     setReason(o.reason);
     setStep('reason');
-  };
-
-  /** 사진 한 장을 자세히 보기로 연다. 시트를 열어 둔 채면 적던 내용을 맡겨 두고 간다 */
-  const openPhoto = (ref: string) => {
-    if (step) {
-      setExitSheet({
-        screen: 'objection',
-        itemId,
-        step,
-        mode,
-        editing,
-        target,
-        place,
-        reason,
-        cost: 0,
-      });
-    }
-    /* 시트에서 왔으면(from=sheet) 사진 화면에 '이의 등록하기'를 달지 않는다 — 이미 이의를 적는 중이다 */
-    navigate(`/tenant/photos/${encodeURIComponent(ref)}?item=${item.id}${step ? '&from=sheet' : ''}`);
   };
 
   /** 시트 사진의 '자세히 보기' — 촬영 직후의 표시 화면으로 가서 표시를 더하거나 고친다 */
@@ -374,6 +353,16 @@ export default function TenantItemDetail() {
             if (spot) navigate(`/tenant/photos/${encodeURIComponent(spot.ref)}?item=${item.id}`);
           }}
           expandable
+          barFoot={
+            <>
+              <span className={styles.caption}>
+                {item.shotAt && `${item.shotAt}에 찍은 사진 `}
+                <em>{item.photos.length}장</em>
+              </span>
+              <DetailLink onClick={() => navigate(`/tenant/photos?item=${item.id}`)} />
+            </>
+          }
+          empty={item.photos.length === 0 ? '아직 입주기록이 없어요' : undefined}
         />
 
         <div className={styles.body}>
@@ -381,40 +370,21 @@ export default function TenantItemDetail() {
             {(id) => <Input id={id} defaultValue={item.name} readOnly />}
           </Field>
 
-          <div className={styles.photoField}>
-            <div className={styles.photoHead}>
-              <span className={styles.photoTitle}>
-                사진 <em>{item.photos.length}장</em>
-              </span>
-              <DetailLink onClick={() => navigate(`/tenant/photos?item=${item.id}`)} />
-            </div>
-
-            <div className={styles.thumbs}>
-              {shown.map((p, i) => {
-                const isLast = i === shown.length - 1 && rest > 0;
-                return (
-                  <Pressable
-                    feedback="card"
-                    key={`${p.ref}-${i}`}
-                    className={[
-                      styles.thumb,
-                      isLast && styles.thumbMore,
-                      changedRefs.has(p.ref) && styles.changed,
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    data-rest={isLast ? `+${rest}` : undefined}
-                    onClick={() => openPhoto(p.ref)}
-                  >
-                    <img src={photoSrc(p.ref)} alt="" loading="lazy" />
-                    {!focus && fresh.has(p.ref) && <NewDot className={styles.thumbNew} />}
-                  </Pressable>
-                );
-              })}
-            </div>
-
-            <p className={styles.caption}>{item.shotAt}에 찍은 사진</p>
-          </div>
+          {unpinnedPhotos.length > 0 && (
+            <PhotoRowField
+              photos={unpinnedPhotos.map((p) => ({ key: p.ref, src: photoSrc(p.ref) }))}
+              onMore={spots.length === 0 ? () => navigate(`/tenant/photos?item=${item.id}`) : undefined}
+              caption={
+                spots.length === 0
+                  ? item.shotAt
+                    ? `${item.shotAt}에 찍은 사진`
+                    : undefined
+                  : '위치를 남기지 않은 사진이에요'
+              }
+              fresh={focus ? undefined : fresh}
+              highlight={changedRefs}
+            />
+          )}
 
           {/* 임차인은 기준 문구를 고칠 수 없다 — 편집·초기화 버튼 없음 */}
           <StandardNoteBlock onLhClick={() => setLhOpen(true)} highlight={!!focus?.standardChanged}>
@@ -439,7 +409,12 @@ export default function TenantItemDetail() {
                   toast('최종 확인을 마쳐 수정할 수 없어요');
                   return;
                 }
-                setVerdict(v);
+                if (v === 'none' && itemObjections.length > 0) {
+                  setClearCount(itemObjections.length);
+                  setConfirmClearAll(true);
+                  return;
+                }
+                setPicked(v);
               }}
             />
 
@@ -635,8 +610,25 @@ export default function TenantItemDetail() {
         confirmLabel="삭제"
         onCancel={() => setPendingRemove(null)}
         onConfirm={() => {
-          if (pendingRemove !== null) removeObjection(pendingRemove);
+          if (pendingRemove !== null) {
+            removeObjection(pendingRemove);
+            /* 개별 삭제로 0건이 돼도 바로 다시 찍을 수 있게 '이의 있음'에 머문다 */
+            setPicked('raised');
+          }
           setPendingRemove(null);
+        }}
+      />
+      <ConfirmDialog
+        open={confirmClearAll}
+        title={`남긴 이의 ${clearCount}건을 지울까요?`}
+        description="지운 이의는 되돌릴 수 없어요. 임대인과의 대화에 보낸 내용은 남아 있어요."
+        confirmLabel="지우기"
+        onCancel={() => setConfirmClearAll(false)}
+        onConfirm={() => {
+          itemObjections.forEach((o) => removeObjection(o.no));
+          setPicked('none');
+          setConfirmClearAll(false);
+          toast('이의를 지웠어요');
         }}
       />
     </ScreenLayout>

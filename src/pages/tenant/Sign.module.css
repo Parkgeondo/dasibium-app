@@ -68,14 +68,24 @@
   padding-top: 4px;
 }
 
-.itemRow {
+.itemCard {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 10px;
   width: 100%;
   padding: 12px var(--margin-default);
   border-radius: var(--card-radius);
   background: var(--bg-inverse);
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--touch-target);
+  text-align: left;
 }
 
 .itemLeft {
@@ -118,9 +128,11 @@
   background: var(--bg-quaternary);
 }
 
-/* 두 줄 사이를 조금 좁힌다 — 줄 높이(터치 44)는 그대로 두고 6 만 겹친다 */
-.agree > button + button {
-  margin-top: calc(var(--margin-6) * -1);
+.agreeNotice {
+  margin: var(--margin-6) 0 var(--margin-4);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+  color: var(--text-secondary);
 }
 
 

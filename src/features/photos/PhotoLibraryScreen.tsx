@@ -6,6 +6,7 @@ import { Button } from '../../components/atoms/Button';
 import { Chip } from '../../components/atoms/Chip';
 import { Icon } from '../../components/atoms/Icon';
 import { CtaBar } from '../../components/molecules/BottomBar';
+import { BottomSheet } from '../../components/molecules/BottomSheet';
 import { EmptyState } from '../../components/molecules/EmptyState';
 import { NavBar } from '../../components/molecules/NavBar';
 import { ScreenLayout } from '../../components/templates/ScreenLayout';
@@ -54,6 +55,8 @@ export function PhotoLibraryScreen({ role }: { role: Role }) {
   const canEdit = role === 'landlord' && !locked;
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<PhotoRef[]>([]);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmCount, setConfirmCount] = useState(0);
   const deleteRecordMedia = useAppStore((s) => s.deleteRecordMedia);
   const toast = useToast((s) => s.show);
 
@@ -99,6 +102,21 @@ export function PhotoLibraryScreen({ role }: { role: Role }) {
   const toggle = (key: PhotoRef) =>
     setSelected((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
 
+  const confirmDelete = () => {
+    /* 고른 사진을 기록에서 실제로 뺀다 — 전에는 선택 모드만 닫혀 지워지지 않았다 */
+    deleteRecordMedia(selected);
+    setConfirming(false);
+    toast(`${selected.length}개를 삭제했어요`);
+    setSelectMode(false);
+    setSelected([]);
+    /* 지금 탭의 사진이 다 사라졌으면 전체로 */
+    if (
+      filter !== '전체' &&
+      all.filter((m) => m.itemId === filter && !selected.includes(m.key)).length === 0
+    )
+      setFilter('전체');
+  };
+
   return (
     <ScreenLayout
       gutter={false}
@@ -122,17 +140,8 @@ export function PhotoLibraryScreen({ role }: { role: Role }) {
               fullWidth
               disabled={selected.length === 0}
               onClick={() => {
-                /* 고른 사진을 기록에서 실제로 뺀다 — 전에는 선택 모드만 닫혀 지워지지 않았다 */
-                deleteRecordMedia(selected);
-                toast(`${selected.length}개를 삭제했어요`);
-                setSelectMode(false);
-                setSelected([]);
-                /* 지금 탭의 사진이 다 사라졌으면 전체로 */
-                if (
-                  filter !== '전체' &&
-                  all.filter((m) => m.itemId === filter && !selected.includes(m.key)).length === 0
-                )
-                  setFilter('전체');
+                setConfirmCount(selected.length);
+                setConfirming(true);
               }}
             >
               {selected.length}개 삭제
@@ -151,7 +160,15 @@ export function PhotoLibraryScreen({ role }: { role: Role }) {
         {/* 3D 지도는 뺐다(2026-10-15) — 이 화면은 사진을 훑어보는 곳이라 탭 + 사진 목록만. 자리는 항목 상세 지도에서 본다 */}
         <div className={styles.filters} ref={filterRow.ref} {...filterRow.dragProps}>
           {chips.map((c) => (
-            <Chip key={c.id} selected={filter === c.id} count={c.count} onClick={() => setFilter(c.id)}>
+            <Chip
+              key={c.id}
+              selected={filter === c.id}
+              count={c.count}
+              onClick={() => {
+                if (selectMode) setSelected([]);
+                setFilter(c.id);
+              }}
+            >
               {c.name}
             </Chip>
           ))}
@@ -230,6 +247,26 @@ export function PhotoLibraryScreen({ role }: { role: Role }) {
           })}
         </Stagger>
       </div>
+
+      <BottomSheet
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title={`기록 ${confirmCount}개를 삭제할까요?`}
+        footer={
+          <>
+            <Button design="lineGray" onClick={() => setConfirming(false)}>
+              취소
+            </Button>
+            <Button className={styles.danger} onClick={confirmDelete}>
+              삭제하기
+            </Button>
+          </>
+        }
+      >
+        <p className={styles.sheetText}>
+          사진에 남긴 표시와 메모도 함께 지워져요. 되돌릴 수 없어요.
+        </p>
+      </BottomSheet>
     </ScreenLayout>
   );
 }

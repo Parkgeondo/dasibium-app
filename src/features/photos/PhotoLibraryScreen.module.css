@@ -177,3 +177,12 @@
   border-radius: inherit;
   pointer-events: none;
 }
+
+.sheetText {
+  margin: 0;
+}
+
+/* 되돌릴 수 없는 동작이라 브랜드색 대신 경고색 */
+.danger {
+  background: var(--semantic-error);
+}
